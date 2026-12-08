@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LunarBand · Production manual · Sefika Ozturk</title>
+<meta name="description" content="How to build LunarBand: a 3D-printed crescent cuff that keeps you in touch with the Moon, wakes you gently, and tests whether your sleep follows the tides.">
+<meta property="og:title" content="LunarBand · Production manual">
+<meta property="og:description" content="A crescent cuff that keeps you in touch with the Moon. Parts, print files, firmware and step-by-step build.">
+<meta property="og:image" content="https://sefikaozturk.com/lunarband/files/bracelet.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌙</text></svg>">
+<link rel="stylesheet" href="/style.css">
+<!-- analytics -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+// Visit any page with ?notrack to stop counting your own visits in this browser (?track undoes it).
+try { var q = location.search; if (/[?&]notrack\b/.test(q)) { localStorage.setItem("umami.disabled", "1"); localStorage.setItem("va-disable", "1"); } else if (/[?&]track\b/.test(q)) { localStorage.removeItem("umami.disabled"); localStorage.removeItem("va-disable"); } } catch (e) {}
+window.va("beforeSend", function (e) { try { return localStorage.getItem("va-disable") ? null : e; } catch (_) { return e; } });</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="7a1683a8-131f-499f-bada-f7a5398f0317" data-domains="sefikaozturk.com,www.sefikaozturk.com"></script>
+<script defer src="/events.js"></script>
+<!-- /analytics -->
+<style>
+  .lb-table { width: 100%; border-collapse: collapse; margin: 0 0 20px; font-size: 15px; line-height: 1.45; }
+  .lb-table th { text-align: left; font-weight: 600; color: var(--soft); font-size: 13px; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--hair); }
+  .lb-table td { padding: 7px 10px 7px 0; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  .lb-table td:first-child { white-space: nowrap; }
+  .lb-steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+  .lb-steps > li { counter-increment: step; position: relative; padding: 0 0 8px 44px; margin: 0 0 20px; }
+  .lb-steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--ink); font: 15px/27px var(--serif); text-align: center; }
+  .lb-steps h3 { font: 400 19px/1.35 var(--serif); margin: 0 0 6px; }
+  .lb-steps ul, .lb-steps ol { margin-bottom: 8px; }
+  .lb-steps li li { margin-bottom: 4px; }
+  .lb-warn { border-left: 3px solid #a23a26; padding: 2px 0 2px 12px; margin: 8px 0 12px; }
+  .lb-status { font-size: 14px; color: var(--soft); border: 1px solid var(--hair); border-radius: 10px; padding: 10px 14px; margin: 0 0 24px; }
+  .lb-downloads { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; font-size: 15px; }
+  .lb-downloads li { margin: 0; }
+  .lb-downloads .size { color: var(--soft); font-size: 13px; }
+  .lb-figure { margin: 0 0 24px; }
+  .lb-figure img { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--hair); background: #fff; }
+  .lb-figure figcaption { font-size: 13px; color: var(--soft); margin-top: 6px; }
+  code { font: 14px ui-monospace, Menlo, monospace; background: rgba(60, 40, 20, 0.07); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  @media (max-width: 520px) { .lb-downloads { grid-template-columns: 1fr; } .lb-table td:first-child { white-space: normal; } }
+</style>
+</head>
+<body>
+<nav><a class="home" href="/">Sefika Ozturk</a><a href="/projects">Projects</a><a href="/writing">Writing</a><a href="/vibes">Vibes</a></nav>
+<main>
+<h1>LunarBand</h1>
+<p class="byline">Production manual · v2 · December 2026</p>
+<p>A 3D-printed crescent cuff that keeps you quietly in touch with the Moon. You feel a soft swell when it rises where you are, and another when it sets. New, quarter and full moon each have their own signal. At night it nudges you to wind down and breathes with you. In the morning it wakes you gently. It also logs your sleep, so you can test whether you fall asleep later when lunar gravity peaks, as a 2026 study found.</p>
+
+<figure class="lb-figure">
+<img src="/lunarband/files/bracelet.jpg" alt="Renders of the LunarBand cuff: assembled, seen down the arm showing its crescent profile, exploded with the core sliding onto a dovetail rail, and from the side showing engraved moon phases">
+<figcaption>The cuff, the electronics core on its dovetail rail, and the Moon's phases engraved along the arms.</figcaption>
+</figure>
+
+<p class="lb-status"><b>Status:</b> prototype. Design files and firmware are complete and tested in simulation. The first hardware build is in progress.</p>
+
+<h2>Downloads</h2>
+<ul class="lb-downloads">
+<li><a href="/lunarband/files/LunarBand.zip" download>Everything (zip)</a> <span class="size">1.8 MB</span></li>
+<li><a href="/lunarband/app">Companion app</a> <span class="size">opens in your browser</span></li>
+<li><a href="/lunarband/files/lunarband_cuff_S.stl" download>Cuff, size S</a> <span class="size">STL</span></li>
+<li><a href="/lunarband/files/lunarband_core.stl" download>Core</a> <span class="size">STL</span></li>
+<li><a href="/lunarband/files/lunarband_cuff_M.stl" download>Cuff, size M</a> <span class="size">STL</span></li>
+<li><a href="/lunarband/files/lunarband_lid.stl" download>Lid</a> <span class="size">STL</span></li>
+<li><a href="/lunarband/files/lunarband_cuff_L.stl" download>Cuff, size L</a> <span class="size">STL</span></li>
+<li><a href="/lunarband/files/lunarband_strap_adapter.stl" download>Strap adapter (optional)</a> <span class="size">STL</span></li>
+<li><a href="/lunarband/files/LunarBand.ino" download>Firmware</a> <span class="size">Arduino</span></li>
+<li><a href="/lunarband/files/wiring.svg">Wiring diagram</a> <span class="size">SVG</span></li>
+</ul>
+<p class="note">The zip also has the parametric case generator (<code>make_case.py</code>) for custom sizes, the app source, and the tests.</p>
+
+<h2>At a glance</h2>
+<table class="lb-table">
+<tr><td>Cost</td><td>About $25</td></tr>
+<tr><td>Time</td><td>~2.5 h of printing, plus an afternoon of soldering and assembly</td></tr>
+<tr><td>Skills</td><td>Basic soldering (about ten joints)</td></tr>
+<tr><td>Tools</td><td>3D printer, soldering iron, USB-C cable, computer with Arduino IDE</td></tr>
+<tr><td>Weight</td><td>~24 g (cuff 14 g, core and lid 10 g)</td></tr>
+</table>
+
+<h2>Parts</h2>
+<table class="lb-table">
+<tr><th>Part</th><th>Notes</th></tr>
+<tr><td>Seeed XIAO nRF52840 <b>Sense</b></td><td>Must be the Sense version: it has the motion sensor. Bluetooth and the battery charger are built in.</td></tr>
+<tr><td>LiPo battery, 3.7 V</td><td>120–200 mAh, at most 4 × 20 × 25 mm (e.g. "402025"), with a protection circuit</td></tr>
+<tr><td>Coin vibration motor</td><td>10 mm, 3 V, about 2.7 mm thick</td></tr>
+<tr><td>NPN transistor</td><td>2N2222, PN2222, BC547 or 2N3904</td></tr>
+<tr><td>1 kΩ resistor</td><td></td></tr>
+<tr><td>1N4148 diode</td><td></td></tr>
+<tr><td>PETG filament</td><td>About 25 g. PLA works for a test print but can crack from flexing.</td></tr>
+<tr><td>Wire, heat-shrink, foam tape</td><td>Thin hookup wire, double-sided foam tape</td></tr>
+</table>
+
+<h2>Build</h2>
+<ol class="lb-steps">
+
+<li><h3>Pick your size</h3>
+<p>Wrap a strip of paper around your wrist just above the wrist bone and measure it.</p>
+<table class="lb-table">
+<tr><th>Wrist</th><th>Size</th></tr>
+<tr><td>under 158 mm</td><td>S</td></tr>
+<tr><td>158–172 mm</td><td>M</td></tr>
+<tr><td>over 172 mm</td><td>L</td></tr>
+</table>
+<p class="note">For an exact fit, set <code>CUFF_SIZES</code> in <code>make_case.py</code> and run <code>python3 make_case.py</code>.</p></li>
+
+<li><h3>Print the parts</h3>
+<p>Use PETG with 0.2 mm layers, <b>4 walls</b> and 20% infill. Turn <b>supports off</b>.</p>
+<table class="lb-table">
+<tr><th>Part</th><th>On the bed</th><th>Time</th></tr>
+<tr><td>Cuff</td><td>Lying flat on its side, as exported</td><td>~1.5 h</td></tr>
+<tr><td>Core</td><td>Floor down</td><td>~45 min</td></tr>
+<tr><td>Lid</td><td>Crescent face down</td><td>~15 min</td></tr>
+</table></li>
+
+<li><h3>Check the fits</h3>
+<ul>
+<li><b>Dovetail:</b> slide the empty core onto the cuff from the cuff's back edge, with the open end of the core's groove leading. If it's too tight, raise <code>DT_FIT</code> by 0.05 mm and reprint the core. If it's loose, lower it.</li>
+<li><b>Lid:</b> press it into the core. Adjust <code>FIT</code> the same way if needed.</li>
+</ul></li>
+
+<li><h3>Flash the board</h3>
+<p>Do this before soldering, so you know the board works.</p>
+<ol>
+<li>In Arduino IDE → Settings → <i>Additional boards manager URLs</i>, add <code>https://files.seeedstudio.com/arduino/package_seeeduino_boards_index.json</code></li>
+<li>Boards Manager: install <b>Seeed nRF52 Boards</b> (the <b>non-mbed</b> one).</li>
+<li>Library Manager: install <b>Seeed Arduino LSM6DS3</b>.</li>
+<li>Select <b>Seeed XIAO nRF52840 Sense</b>, open <code>LunarBand.ino</code> and upload. If it fails, double-tap the reset button and try again.</li>
+</ol></li>
+
+<li><h3>Wire it</h3>
+<figure class="lb-figure"><img src="/lunarband/files/wiring.svg" alt="Wiring diagram: D0 through a 1 kΩ resistor to the transistor base, emitter to ground, collector to the motor's negative lead, motor positive to 3V3, a 1N4148 diode across the motor with its stripe toward 3V3, and the LiPo on the BAT+ and BAT− pads on the back of the board"></figure>
+<ul>
+<li>D0 → 1 kΩ → transistor base. Emitter → GND. Collector → motor (−). Motor (+) → 3V3.</li>
+<li>1N4148 across the motor, <b>stripe toward 3V3</b>.</li>
+<li>Battery red → BAT+, black → BAT−. These pads are on the back of the board.</li>
+</ul>
+<p class="lb-warn"><b>Check the battery polarity twice</b>: reversing it can destroy the board. Don't skip the diode either: without it, the motor's voltage spikes slowly kill the transistor. Transistor pinouts vary, so check your part's datasheet.</p></li>
+
+<li><h3>Test it</h3>
+<ul>
+<li>Power on. One rising swell means everything works. One long, flat buzz means the motion sensor didn't start (see <a href="#troubleshooting">Troubleshooting</a>).</li>
+<li>Open the <a href="/lunarband/app">app</a>, tap <b>Connect &amp; sync</b>, then try each <b>Feel it</b> button. Shake your wrist to stop a pattern.</li>
+</ul></li>
+
+<li><h3>Assemble the core</h3>
+<ol>
+<li>Press the motor into the pocket in the core's floor.</li>
+<li>Lay the battery flat on the floor on foam tape. Put another strip of tape on top of it.</li>
+<li>Press the board onto the battery with its <b>USB-C port lined up with the notch</b> in the wall.</li>
+<li>Tuck the transistor, resistor and diode above the motor. Press the lid on.</li>
+</ol></li>
+
+<li><h3>Mount and wear</h3>
+<ul>
+<li>Slide the core onto the cuff, USB end leading, until it stops. The port ends up flush with the cuff's front edge.</li>
+<li>To put the cuff on: turn it sideways, slip the opening over the narrow side of your wrist, then rotate it so the core sits on top.</li>
+<li>Prefer a strap? Print the strap adapter, slide the core onto it, and thread any 20 mm watch strap through its loops.</li>
+</ul></li>
+
+<li><h3>Set up the app</h3>
+<ul>
+<li>Open <a href="/lunarband/app">sefikaozturk.com/lunarband/app</a> in Chrome or Edge (desktop or Android), or in the Bluefy browser on iPhone.</li>
+<li>Set your location, wake time and wind-down time, then tap <b>Connect &amp; sync</b>.</li>
+<li><b>Sync at least once a week.</b> The band holds 21 days of Moon moments and 14 days of sleep data.</li>
+</ul></li>
+</ol>
+
+<h2>What you'll feel</h2>
+<table class="lb-table">
+<tr><th>Moment</th><th>Signal</th></tr>
+<tr><td>Moonrise</td><td>One swell that rises, then stops</td></tr>
+<tr><td>Moonset</td><td>One swell that fades away</td></tr>
+<tr><td>New moon</td><td>One long, slow breath of vibration</td></tr>
+<tr><td>First quarter</td><td>A small tap, then a bigger one</td></tr>
+<tr><td>Full moon</td><td>Four pulses that build</td></tr>
+<tr><td>Last quarter</td><td>A big tap, then a smaller one</td></tr>
+<tr><td>Wind-down</td><td>Three soft taps. On high-gravity nights: three slow swells, a little earlier.</td></tr>
+<tr><td>Breathing</td><td>Rises while you breathe in, goes still while you breathe out</td></tr>
+<tr><td>Wake-up</td><td>In the 30 minutes before your alarm, waits for you to stir, then builds slowly over 3 minutes</td></tr>
+</table>
+<p>Shake your wrist to stop anything. Nothing fires while you're asleep. Phase moments that happen overnight wait until 15 minutes after you wake.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<table class="lb-table">
+<tr><th>Problem</th><th>Fix</th></tr>
+<tr><td>Upload fails</td><td>Double-tap the reset button and upload again.</td></tr>
+<tr><td>Compile error on IMU settings</td><td>Delete the five <code>imu.settings</code> lines in <code>setup()</code>. The defaults work, just with slightly more power draw.</td></tr>
+<tr><td>One long buzz at power-on</td><td>The motion sensor didn't start. Check that the board is set to <b>Seeed XIAO nRF52840 Sense</b> on the non-mbed core.</td></tr>
+<tr><td>Motor never buzzes</td><td>Check the transistor pinout and the diode direction. The stripe goes to 3V3.</td></tr>
+<tr><td>App can't find the band</td><td>Use Chrome, Edge or Bluefy, turn Bluetooth on, stay within a few meters, and power-cycle the band.</td></tr>
+<tr><td>Core won't slide on</td><td>Raise <code>DT_FIT</code> and reprint the core.</td></tr>
+<tr><td>Cuff too tight or loose</td><td>Print the next size, or set a custom <code>CUFF_SIZES</code>.</td></tr>
+</table>
+
+<h2>The science, honestly</h2>
+<p>Rodríguez Ferrante et al. found that people's sleep onset tracks the combined tidal pull of the Moon and Sun. Sleep onset ran about 20–25 minutes later near the peaks, which come roughly every 15 days near new and full moon (<a href="https://doi.org/10.1073/pnas.2612981123" target="_blank" rel="noopener">PNAS, 2026</a>). It's a correlation with no known mechanism. LunarBand doesn't create any gravitational or magnetic effect. It predicts the cycle with the same kind of tide model the study used and logs your sleep, so you can see whether you follow it too.</p>
+</main>
+<footer><a href="https://calendly.com/sefika/30min" target="_blank" rel="noopener">Book a time</a><a href="mailto:sefika.n.ozturk@vanderbilt.edu">Email</a><a href="https://github.com/sefikaozturk" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/sefikaozturk" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/sefika_ozturk_" target="_blank" rel="noopener">X</a><a href="https://www.admonymous.co/%C5%9Fefika" target="_blank" rel="noopener">Anonymous feedback</a><a href="/intersections">Intersections</a></footer>
+</body>
+</html>

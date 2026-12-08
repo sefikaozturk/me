@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="14">
+  <rect width="960" height="540" fill="#ffffff"/>
+  <text x="24" y="34" font-size="20" font-weight="600" fill="#191919">LunarBand wiring</text>
+  <text x="24" y="56" fill="#666">Only 3 parts besides the board, battery and motor. Red = 3V3, black = GND, blue = signal.</text>
+
+  <!-- XIAO board -->
+  <rect x="60" y="110" width="210" height="260" rx="14" fill="#1f3a2a" stroke="#0e2417" stroke-width="2"/>
+  <rect x="133" y="96" width="64" height="26" rx="6" fill="#b9bec6" stroke="#7d828a"/>
+  <text x="165" y="114" text-anchor="middle" font-size="11" fill="#333">USB-C</text>
+  <text x="165" y="225" text-anchor="middle" fill="#e8f3ea" font-weight="600">XIAO nRF52840</text>
+  <text x="165" y="245" text-anchor="middle" fill="#e8f3ea" font-weight="600">Sense</text>
+  <text x="165" y="268" text-anchor="middle" fill="#a9c9b1" font-size="12">(IMU + Bluetooth + charger built in)</text>
+  <!-- left pins -->
+  <g fill="#d8b45a" stroke="#8a6d22">
+    <circle cx="60" cy="140" r="7"/><circle cx="60" cy="175" r="7"/><circle cx="60" cy="210" r="7"/>
+    <circle cx="270" cy="140" r="7"/><circle cx="270" cy="175" r="7"/><circle cx="270" cy="210" r="7"/>
+  </g>
+  <text x="76" y="145" fill="#e8f3ea" font-size="13">D0</text>
+  <text x="76" y="180" fill="#9fb8a6" font-size="13">D1</text>
+  <text x="76" y="215" fill="#9fb8a6" font-size="13">D2</text>
+  <text x="254" y="145" text-anchor="end" fill="#9fb8a6" font-size="13">5V</text>
+  <text x="254" y="180" text-anchor="end" fill="#e8f3ea" font-size="13">GND</text>
+  <text x="254" y="215" text-anchor="end" fill="#e8f3ea" font-size="13">3V3</text>
+  <!-- battery pads on the back -->
+  <rect x="95" y="318" width="54" height="30" rx="4" fill="#d8b45a" stroke="#8a6d22"/>
+  <rect x="181" y="318" width="54" height="30" rx="4" fill="#d8b45a" stroke="#8a6d22"/>
+  <text x="122" y="338" text-anchor="middle" font-size="12" fill="#3a2b05">BAT+</text>
+  <text x="208" y="338" text-anchor="middle" font-size="12" fill="#3a2b05">BAT−</text>
+  <text x="310" y="338" font-size="12" fill="#666">on the BACK of the board</text>
+
+  <!-- LiPo -->
+  <rect x="80" y="430" width="170" height="60" rx="8" fill="#eef1f6" stroke="#9aa3b2" stroke-width="1.5"/>
+  <text x="165" y="456" text-anchor="middle" font-weight="600" fill="#191919">LiPo 3.7 V, ~150 mAh</text>
+  <text x="165" y="476" text-anchor="middle" font-size="12" fill="#666">e.g. 402025 (4 × 20 × 25 mm)</text>
+  <path d="M122 348 V 430" stroke="#d62828" stroke-width="3" fill="none"/>
+  <path d="M208 348 V 430" stroke="#191919" stroke-width="3" fill="none"/>
+  <text x="114" y="418" text-anchor="end" font-size="12" fill="#d62828">red</text>
+  <text x="216" y="418" font-size="12" fill="#191919">black</text>
+
+  <!-- signal: D0 -> resistor -> base -->
+  <path d="M53 140 H 30 V 86 H 470 V 250 H 500" stroke="#2370cd" stroke-width="3" fill="none"/>
+  <rect x="380" y="76" width="60" height="20" rx="4" fill="#e9dcc3" stroke="#8a6d22"/>
+  <text x="410" y="70" text-anchor="middle" font-size="12" fill="#191919">1 kΩ resistor</text>
+
+  <!-- transistor -->
+  <circle cx="540" cy="250" r="34" fill="#f6f6f6" stroke="#191919" stroke-width="2"/>
+  <path d="M520 228 V 272" stroke="#191919" stroke-width="3"/>
+  <path d="M500 250 H 520" stroke="#191919" stroke-width="2"/>
+  <path d="M520 238 L 552 216 V 190" stroke="#191919" stroke-width="2" fill="none"/>
+  <path d="M520 262 L 552 284 V 330" stroke="#191919" stroke-width="2" fill="none"/>
+  <path d="M542 270 L 552 284 L 536 282" stroke="#191919" stroke-width="2" fill="none"/>
+  <text x="600" y="300" font-weight="600" fill="#191919">2N2222 / PN2222</text>
+  <text x="600" y="318" font-size="12" fill="#666">NPN, TO-92. Check your part's</text>
+  <text x="600" y="334" font-size="12" fill="#666">pinout: E-B-C is common, not universal</text>
+  <text x="560" y="200" font-size="12" fill="#666">C</text>
+  <text x="560" y="322" font-size="12" fill="#666">E</text>
+  <text x="490" y="242" font-size="12" fill="#666">B</text>
+
+  <!-- emitter to GND -->
+  <path d="M552 330 V 420 H 300 V 175 H 277" stroke="#191919" stroke-width="3" fill="none"/>
+
+  <!-- motor + diode -->
+  <circle cx="552" cy="150" r="26" fill="#cfd5de" stroke="#5c6470" stroke-width="2"/>
+  <text x="552" y="155" text-anchor="middle" font-weight="700" fill="#191919">M</text>
+  <text x="700" y="120" font-weight="600" fill="#191919">10 mm coin vibration motor</text>
+  <text x="700" y="138" font-size="12" fill="#666">3 V ERM. Red lead (+) to 3V3</text>
+  <path d="M552 176 V 190" stroke="#191919" stroke-width="2"/>
+  <!-- motor + to 3V3 -->
+  <path d="M552 124 V 105 H 330 V 210 H 277" stroke="#d62828" stroke-width="3" fill="none"/>
+  <!-- diode across motor -->
+  <path d="M552 112 H 640 V 136" stroke="#191919" stroke-width="2" fill="none"/>
+  <path d="M552 186 H 640 V 164" stroke="#191919" stroke-width="2" fill="none"/>
+  <path d="M628 164 L 652 164 L 640 140 Z" fill="#191919"/>
+  <path d="M626 138 H 654" stroke="#191919" stroke-width="3"/>
+  <text x="700" y="176" font-size="12" fill="#191919" font-weight="600">1N4148</text>
+  <text x="700" y="192" font-size="12" fill="#666">stripe (cathode) toward 3V3.</text>
+  <text x="700" y="208" font-size="12" fill="#666">Protects the transistor from</text>
+  <text x="700" y="224" font-size="12" fill="#666">the motor's voltage kick.</text>
+
+  <text x="430" y="482" font-size="13" fill="#191919" font-weight="600">Checklist before closing the case</text>
+  <text x="430" y="502" font-size="12" fill="#444">1. One rising swell at power-on = all good. One long flat buzz = IMU problem.</text>
+  <text x="430" y="520" font-size="12" fill="#444">2. In the app, try each "Feel it" button. Shake your wrist to stop.</text>
+</svg>
