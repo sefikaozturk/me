@@ -77,14 +77,14 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <tr><td>Time</td><td>~2.5 h of printing, plus an afternoon of soldering and assembly</td></tr>
 <tr><td>Skills</td><td>Basic soldering (about ten joints)</td></tr>
 <tr><td>Tools</td><td>3D printer, soldering iron, USB-C cable, computer with Arduino IDE</td></tr>
-<tr><td>Weight</td><td>~24 g (cuff 14 g, core and lid 10 g)</td></tr>
+<tr><td>Weight</td><td>~25 g (cuff 15 g, core and lid 10 g)</td></tr>
 </table>
 
 <h2>Parts</h2>
 <table class="lb-table">
 <tr><th>Part</th><th>Notes</th></tr>
 <tr><td>Seeed XIAO nRF52840 <b>Sense</b></td><td>Must be the Sense version: it has the motion sensor. Bluetooth and the battery charger are built in.</td></tr>
-<tr><td>LiPo battery, 3.7 V</td><td>120–200 mAh, at most 4 × 20 × 25 mm (e.g. "402025"), with a protection circuit</td></tr>
+<tr><td>LiPo battery, 3.7 V</td><td>About 150 mAh, a "402025" cell with a protection circuit: at most 28.5 × 21 × 4.3 mm (e.g. Adafruit #1317)</td></tr>
 <tr><td>Coin vibration motor</td><td>10 mm, 3 V, about 2.7 mm thick</td></tr>
 <tr><td>NPN transistor</td><td>2N2222, PN2222, BC547 or 2N3904</td></tr>
 <tr><td>1 kΩ resistor</td><td></td></tr>
@@ -135,7 +135,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <ul>
 <li>D0 → 1 kΩ → transistor base. Emitter → GND. Collector → motor (−). Motor (+) → 3V3.</li>
 <li>1N4148 across the motor, <b>stripe toward 3V3</b>.</li>
-<li>Battery red → BAT+, black → BAT−. These pads are on the back of the board.</li>
+<li>Battery red → BAT+, black → BAT−. These pads are on the back of the board. If your battery has a plug, cut it off <b>one wire at a time</b>, so the cutters never touch both wires at once.</li>
 </ul>
 <p class="lb-warn"><b>Check the battery polarity twice</b>: reversing it can destroy the board. Don't skip the diode either: without it, the motor's voltage spikes slowly kill the transistor. Transistor pinouts vary, so check your part's datasheet.</p></li>
 

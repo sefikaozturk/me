@@ -31,7 +31,7 @@
   <!-- LiPo -->
   <rect x="80" y="430" width="170" height="60" rx="8" fill="#eef1f6" stroke="#9aa3b2" stroke-width="1.5"/>
   <text x="165" y="456" text-anchor="middle" font-weight="600" fill="#191919">LiPo 3.7 V, ~150 mAh</text>
-  <text x="165" y="476" text-anchor="middle" font-size="12" fill="#666">e.g. 402025 (4 × 20 × 25 mm)</text>
+  <text x="165" y="476" text-anchor="middle" font-size="12" fill="#666">e.g. 402025 (≤ 28.5 × 21 × 4.3 mm)</text>
   <path d="M122 348 V 430" stroke="#d62828" stroke-width="3" fill="none"/>
   <path d="M208 348 V 430" stroke="#191919" stroke-width="3" fill="none"/>
   <text x="114" y="418" text-anchor="end" font-size="12" fill="#d62828">red</text>
