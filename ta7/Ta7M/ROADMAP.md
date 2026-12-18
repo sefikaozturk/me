@@ -64,7 +64,12 @@ No `sorry`, no `native_decide`.
 
 - **`mem_gens`** (Gens.lean, page 12): the generator list of a norm is complete.
 
-About 3,850 lines of Lean, all checked.
+- **`square_points`** (Square.lean, page 14): from a Lagrange-reduced basis (computed by
+  untrusted code, three integer conditions checked), a small square with `2ℓ² < H` holds only
+  multiples of the first basis vector. If that vector is outside the square, the square is
+  empty. This gives a constant-time emptiness test after reduction, replacing enumeration.
+
+About 3,950 lines of Lean, all checked.
 
 ## Remaining (plan, Dec 18)
 
@@ -92,7 +97,16 @@ already proved). To prove: completeness of the divisor rule (the local rule at e
 Run in chunks with `native_decide` (one theorem per chunk, compiled with
 `precompileModules`) on a rented many-core machine.
 
-**Cost model** (from Astra's logs, Mac part of the run alone: ~1.3·10¹² lattice tests,
+**Benchmark (Dec 18, Astra's C++ on this machine, one core).** Row index → equalities found,
+search time, multiples-test time: 50 → 5.9M, 8.4 s, 40.3 s; 500 → 588k, 1.2 s, 4.6 s;
+2,000 → 538k, 1.4 s, 3.7 s; 10,000 → 183k, 1.4 s, 1.2 s; 30,000 → 28k, 0.55 s, 0.15 s;
+100,000 → 2.3k, 0.57 s, 0.01 s; 300,000 → 32, 0.14 s, 0 s. About half the equalities have
+K₀ = 1 (no rescaling beyond n itself). The multiples test costs about 7 µs per equality.
+Integrated over all 586,839 rows: about 1·10¹⁰ equalities, about 55 CPU-hours of search and
+20 of multiples tests, so **about 75 CPU-hours in C++**. A verified checker at 3–15× C++
+speed then needs about 250–1,100 CPU-hours: a few hours to about 6 hours on a 192-core machine.
+
+**Older cost model** (from Astra's logs, Mac part of the run alone: ~1.3·10¹² lattice tests,
 ~5·10⁹ emitted equalities, ~1.3·10¹¹ denominator tests). The verified code is about 15×
 slower than C++. The estimate is 2,000–6,000 CPU-hours, i.e. one or two days on a 192-core
 spot instance (roughly $100–300). Speed-ups that would need more proofs: the per-H split
