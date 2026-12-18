@@ -16,6 +16,15 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/ta7/(.*)\\.(lean|md)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        }
+      ]
     }
   ]
 }
