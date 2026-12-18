@@ -83,7 +83,22 @@ No `sorry`, no `native_decide`.
   share a sixth. Tested on row v = 8629: the pipeline finds Astra's equalities
   (507441, 412652, 500382, 422921) and (714613, 380637, 702175, 419595).
 
-About 4,500 lines of Lean, all checked.
+- **Rescaling (pages 16–18), complete.** RescaleNT.lean (`sum_form`: s = tα³/δ with t ∣ 3n, by a
+  prime-by-prime argument), RescaleEnum.lean (`mem_triples`: every reduced triple x³+y³ = nλ³
+  with λ ≤ K₀ is enumerated; `tripleTest_complete`), RescaleCount.lean (`count_sound`: with a
+  complete triple list, the lcm-closure count rules out seven representations of every g³n).
+  Tested on Boyer's paths: for the primitive sums scaled by 7³, 14³ and 2121³, `rescaleOKL T n`
+  is `true` (nothing below T) and `rescaleOKL (T+1) n` is `false` (it finds T's seven pairs).
+- **`ta7_of_checks`** (Final.lean): **the whole proof is reduced to three Boolean checks.**
+  `tableOK tab = true`, `areaOK tab amax VM = true` and `∀ v ≤ VM, checkRow tab amax okFn v = true`
+  imply `HasReps T 7 ∧ ∀ n < T, ¬HasReps n 7`, i.e. Ta(7) = T. Axioms: propext, Classical.choice,
+  Quot.sound. No sorry anywhere.
+
+**What remains is computation.** Evaluate the row checks (compiled), split into chunks.
+Before that, speed up the untrusted parts: factor 3n from its known pieces (a+b, a²−ab+b²),
+factor D = 3Δ·M with a per-row sieve, and prune the t, α loops of the rescaling (page 17 rule).
+
+About 5,000 lines of Lean, all checked.
 
 ## Remaining (plan, Dec 18)
 
