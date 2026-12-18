@@ -102,7 +102,19 @@ About 4,500 lines of Lean, all checked.
    + `found_in_latticePoints` + `table_sound` give that every such equality is emitted.
 5. Each emitted equality goes through the rescaling test (B).
 
-**B. Rescaling test** (pages 16–18): factor `s₀ = a+b`, `s₁/m`, `W` (all < 2⁶³) with
+**B. Rescaling test — design (next).** Need `rescaleOK a b c d : Bool` with
+`IsPrimEq a b c d → n < T → rescaleOK = true → ∀ g, g³n < T → ¬HasReps (g³n) 7`, then
+`ok := !(IsPrimEq ∧ n<T) || rescaleOK` and `SearchClaim` follows from `search_sound`.
+Plan: enumerate reduced triples x³+y³ = nλ³ (λ ≤ K₀) via s = x+y = t·α³/δ, then use the proved
+closure lemmas (Rescale.lean). Completeness argument (valuations, only what is needed):
+for a reduced triple put α = ∏_{p∣λ, p∣s} p^{v_p(λ)}, β = λ/α (coprime to s). At p ∣ α the
+pair is p-coprime so v_p(Q) ≤ [p=3], hence v_p(s) ≥ 3v_p(λ) − [p=3]; with δ = 3 if 3 ∣ α
+(else 1), t = δs/α³ is an integer dividing 3n·(…); bounds X₀λ ≤ s ≤ Y₀λ give the α, β ranges;
+the discriminant 4(nλ³/s) − s² = 3(x−y)² recovers the pair. Factor n as (a+b)(a²−ab+b²)
+(both < 2⁶⁴) with `factorList` + `checkPrime`. Efficiency target: Astra's exact local rule
+(page 17) cuts the t list; start with the relaxed rule (t ∣ 3n) and measure.
+
+**Old note on B** (pages 16–18): factor `s₀ = a+b`, `s₁/m`, `W` (all < 2⁶³) with
 `factorList` and certify every prime with `checkPrime`. Enumerate the reduced triples
 `x³+y³ = nλ³`, `λ ≤ K₀`, by the divisor rule, then run the lcm closure (`mem_closure` is
 already proved). To prove: completeness of the divisor rule (the local rule at each prime).
