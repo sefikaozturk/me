@@ -44,16 +44,23 @@ No `sorry`, no `native_decide`.
   plus a rational point on the right side of `S³+3St² = 4` bounds its normalized sum. Pure
   integer inequalities, no cube roots. This is the primitive the verified table builder uses.
 
-About 2,400 lines of Lean, all checked.
+- **`table_sound`** (Table.lean, pages 9–10): the bound table is no longer trusted. `tableOK tab`
+  rebuilds the page-4 bounds on all 49,536 rectangles with exact rational arithmetic
+  (RectReal.lean: brackets for S from the curve alone, intervals for z, Xⱼ, wⱼ, and an exact
+  algebraic secant identity `z(x₁²+x₁x₂+x₂²+3y₁²) = 3x₂(y₁+y₂)(y₂−y₁)` for the diagonal), and
+  checks that the table dominates them. Soundness: every primitive equality below T with both
+  pairs in one sixth has a minimizing projection that passes `admissible`. `tableOK buildTable`
+  evaluates to `true` (about 6 minutes in the Lean interpreter). Resulting limits:
+  v ≤ 3,404,796 and Δ ≤ 1,242,417 (Astra's table: 3,402,778 and 1,252,474).
+- Cells.lean: the sixth of a pair is its 1/768 cell divided by 128; cells bracket t exactly.
+
+About 3,500 lines of Lean, all checked.
 
 ## Remaining
 1. Glue: wire `normalize_*` into `projection_covered`, and connect to `latticePoints_complete`. This is mechanical.
 2. ~~Page 4 and page 3~~ done.
-3. Page 9–10: soundness of the pruning table. Plan: do not trust Astra's table. The checker
-   rebuilds every rectangle's bounds with verified rational interval arithmetic (built on
-   `sum_bounds` and `page4`), which costs seconds next to the search. Still to prove: interval
-   bounds for z, Xᵢ, wᵢ (with the secant argument near the diagonal), the integer identity
-   2KG = 3((v+u)Y_C + ΔY_B − vh) and its partner for HF, and the page 8 split B = gcd(H,Δ). Without it the checker is complete but far too slow.
+3. ~~Pages 9–10 main table~~ done (`table_sound`). Optional, for speed only: the separate
+   ellipse limits on KG and HF (page 9) and the split B = gcd(H,Δ) (page 8). Without it the checker is complete but far too slow.
 4. Pages 16–18: rescaling (all multiples g³n below T).
 5. The checker as one Lean function, its soundness theorem, then the compiled run in chunks on a rented server.
 
