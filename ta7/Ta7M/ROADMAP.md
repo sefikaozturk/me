@@ -58,7 +58,11 @@ No `sorry`, no `native_decide`.
   Factors come from untrusted Pollard rho; each claimed prime is proved prime by a Pratt
   certificate generated on the fly and checked against Mathlib's `lucas_primality`.
 
-About 3,750 lines of Lean, all checked.
+- **`sieve_complete`** (SieveMath.lean, page 13): for coprime u, v, every prime p ≠ 3 dividing
+  v²+vu+u² is ≡ 1 mod 3, and u lies in one of the two residue classes ωv, (−1−ω)v the sieve
+  marks. This is the mathematical core of the per-row factorization of M.
+
+About 3,850 lines of Lean, all checked.
 
 ## Remaining (plan, Dec 18)
 

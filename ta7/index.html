@@ -24,7 +24,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <main>
 <article>
 <h1>Ta(7) in Lean</h1>
-<p class="byline"><time datetime="2026-12-18">December 18, 2026</time> · work in progress</p>
+<p class="byline"><time datetime="2026-12-18">Updated December 18, 2026</time> · work in progress</p>
 <p>The seventh taxicab number, Ta(7), is the smallest positive integer that is a sum of two positive cubes in seven different ways. Since 2006 the best known candidate has been Christian Boyer’s <b>24,885,189,317,885,898,975,235,988,544</b> = 101³ × Ta(6). Nobody has proved that no smaller number works.</p>
 <p>This page holds a Lean 4 formalization of a computer-assisted method for proving that minimality. <b>It is not a finished proof of Ta(7).</b> What is here is checked by Lean’s kernel using only the standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>), with no <code>sorry</code> and no <code>native_decide</code>. Pieces are still missing (see below).</p>
 <h2>What is proved</h2>
@@ -42,13 +42,14 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li>Assembling one verified checker and running it on all 586,839 rows.</li>
 </ul>
 <h2>Files</h2>
-<p><a href="ta7-lean.zip">Download everything (zip)</a>. 3,750 lines of Lean in total.</p>
+<p><a href="ta7-lean.zip">Download everything (zip)</a>. 3,824 lines of Lean in total.</p>
 <ul>
 <li><a href="Ta7M/Bracket.lean">Bracket.lean</a> Bounding a pair’s normalized sum with integer inequalities only (page 10) <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Cells.lean">Cells.lean</a> Each sixth split into 128 cells; integer cell brackets (page 10) <span class="byline">(96 lines)</span></li>
 <li><a href="Ta7M/RectReal.lean">RectReal.lean</a> Interval bounds on one rectangle, including the exact secant identity (page 10) <span class="byline">(447 lines)</span></li>
 <li><a href="Ta7M/RectBridge.lean">RectBridge.lean</a> A primitive equality as a normalized point; page-4 bounds on a rectangle <span class="byline">(283 lines)</span></li>
 <li><a href="Ta7M/Table.lean">Table.lean</a> The bound table rebuilt and checked; <code>table_sound</code> (pages 9–10) <span class="byline">(321 lines)</span></li>
+<li><a href="Ta7M/SieveMath.lean">SieveMath.lean</a> The row sieve finds every prime factor of v²+vu+u² (page 13) <span class="byline">(84 lines)</span></li>
 <li><a href="Ta7M/Choose.lean">Choose.lean</a> The minimizing projection and both page-4 inequalities <span class="byline">(113 lines)</span></li>
 <li><a href="Ta7M/Core/Basic.lean">Core/Basic.lean</a> Statement; the seven representations of T; sixths of the interval; pigeonhole <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Core/Eisenstein.lean">Core/Eisenstein.lean</a> ℤ[ρ] arithmetic, the matrix J, norm identities, <code>lattice_coverage</code> <span class="byline">(260 lines)</span></li>
@@ -67,7 +68,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/Normalize.lean">Normalize.lean</a> Generators in the 30° sector (up to sign for β) <span class="byline">(172 lines)</span></li>
 <li><a href="Ta7M/Pratt.lean">Pratt.lean</a> Verified primality certificates for the rescaling step <span class="byline">(170 lines)</span></li>
 <li><a href="Ta7M/ProjFacts.lean">ProjFacts.lean</a> The three projections satisfy the coverage hypotheses <span class="byline">(89 lines)</span></li>
-<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(103 lines)</span></li>
+<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(107 lines)</span></li>
 <li><a href="Ta7M/Rescale.lean">Rescale.lean</a> Representations of n·k³ ↔ reduced triples; lcm closure (pages 16, 18) <span class="byline">(139 lines)</span></li>
 </ul>
 <h2>Building</h2>
