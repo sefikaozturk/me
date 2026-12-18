@@ -62,6 +62,8 @@ No `sorry`, no `native_decide`.
   v²+vu+u² is ≡ 1 mod 3, and u lies in one of the two residue classes ωv, (−1−ω)v the sieve
   marks. This is the mathematical core of the per-row factorization of M.
 
+- **`mem_gens`** (Gens.lean, page 12): the generator list of a norm is complete.
+
 About 3,850 lines of Lean, all checked.
 
 ## Remaining (plan, Dec 18)
