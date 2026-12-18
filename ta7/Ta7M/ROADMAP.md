@@ -54,9 +54,45 @@ No `sorry`, no `native_decide`.
   v ≤ 3,404,796 and Δ ≤ 1,242,417 (Astra's table: 3,402,778 and 1,252,474).
 - Cells.lean: the sixth of a pair is its 1/768 cell divided by 128; cells bracket t exactly.
 
-About 3,500 lines of Lean, all checked.
+- **`checkPrime_sound`** (Pratt.lean): verified primality for the factorizations needed later.
+  Factors come from untrusted Pollard rho; each claimed prime is proved prime by a Pratt
+  certificate generated on the fly and checked against Mathlib's `lucas_primality`.
 
-## Remaining
+About 3,750 lines of Lean, all checked.
+
+## Remaining (plan, Dec 18)
+
+**A. Search checker** (`checkRow tab v : Bool`, one row of 586,839, executed compiled):
+1. Generators: all `r ≥ s ≥ 0` with `r²+rs+s² = v` (bounded loop; completeness is a simple lemma).
+2. For each `u` with `1 ≤ v−u ≤ Δmax(v)`, `gcd(u,v) = 1`, `u` a norm: skip unless some split
+   `B·C = v−u` passes `admissible` (sound by `table_sound`; Δ factored by a verified
+   smallest-prime-factor table up to 1.25·10⁶).
+3. Divisors H of `D = 3(v³−u³)`: factor `M = v²+vu+u²` with a per-row sieve over u. Only
+   primes `p ≡ 1 (mod 3)` up to `√(3v²)` can divide it, and its roots in u are `ωv` and `ω²v`
+   mod p. A cofactor left after sieving is below `p_max²`, so it is 1 or prime. To prove:
+   the sieve misses no prime (at most two roots mod p, from Mathlib's `ZMod` polynomial facts).
+4. For each sector `α`, `β` (both signs) and `H`, run the verified `latticePoints` with bound
+   `6vR`, decode γ to (x,y,z,w) as on page 15, and keep the primitive equalities that lie in a
+   shared sixth and whose minimizing projection is this row. Soundness: `covered_normalized`
+   + `found_in_latticePoints` + `table_sound` give that every such equality is emitted.
+5. Each emitted equality goes through the rescaling test (B).
+
+**B. Rescaling test** (pages 16–18): factor `s₀ = a+b`, `s₁/m`, `W` (all < 2⁶³) with
+`factorList` and certify every prime with `checkPrime`. Enumerate the reduced triples
+`x³+y³ = nλ³`, `λ ≤ K₀`, by the divisor rule, then run the lcm closure (`mem_closure` is
+already proved). To prove: completeness of the divisor rule (the local rule at each prime).
+
+**C. Assembly**: `SearchClaim` from (A)+(B) for all rows; `ta7_of_search` then gives Ta(7) = T.
+Run in chunks with `native_decide` (one theorem per chunk, compiled with
+`precompileModules`) on a rented many-core machine.
+
+**Cost model** (from Astra's logs, Mac part of the run alone: ~1.3·10¹² lattice tests,
+~5·10⁹ emitted equalities, ~1.3·10¹¹ denominator tests). The verified code is about 15×
+slower than C++. The estimate is 2,000–6,000 CPU-hours, i.e. one or two days on a 192-core
+spot instance (roughly $100–300). Speed-ups that would need more proofs: the per-H split
+B = gcd(H,Δ) (page 8) and the separate KG, HF limits (page 9).
+
+## Earlier list (superseded)
 1. Glue: wire `normalize_*` into `projection_covered`, and connect to `latticePoints_complete`. This is mechanical.
 2. ~~Page 4 and page 3~~ done.
 3. ~~Pages 9–10 main table~~ done (`table_sound`). Optional, for speed only: the separate
