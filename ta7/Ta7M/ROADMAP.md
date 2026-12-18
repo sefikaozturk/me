@@ -69,7 +69,12 @@ No `sorry`, no `native_decide`.
   multiples of the first basis vector. If that vector is outside the square, the square is
   empty. This gives a constant-time emptiness test after reduction, replacing enumeration.
 
-About 3,950 lines of Lean, all checked.
+- **`latticePointsR_complete`** (LatticeR.lean, pages 13–14): the lattice search now enumerates in
+  a Lagrange-reduced basis. Untrusted code reduces; only a determinant ±1 is checked. Measured
+  in the Lean interpreter on row v = 516, u = 511 (all 2·d(D) lattices, 3,751,108 points):
+  47.4 s with the raw basis vs 2.6 s reduced, **18× faster**, same output.
+
+About 4,030 lines of Lean, all checked.
 
 ## Remaining (plan, Dec 18)
 
@@ -105,6 +110,13 @@ K₀ = 1 (no rescaling beyond n itself). The multiples test costs about 7 µs pe
 Integrated over all 586,839 rows: about 1·10¹⁰ equalities, about 55 CPU-hours of search and
 20 of multiples tests, so **about 75 CPU-hours in C++**. A verified checker at 3–15× C++
 speed then needs about 250–1,100 CPU-hours: a few hours to about 6 hours on a 192-core machine.
+
+**Where the points come from.** For small rows nearly all lattice points come from H = 1,
+where the bound N(γ) ≤ 6vR/D still allows millions of γ, and most of them decode to genuine
+equalities with small roots: Astra's row 50 visits 5.9 million equalities. So the work is close
+to proportional to the number of equalities, about 10¹⁰ in all. A verified per-point cost of
+about 1 µs compiled gives roughly 30 CPU-hours of enumeration, and the multiples test then
+dominates. Page 8–9 caps would trim the useless points of the larger rows.
 
 **Older cost model** (from Astra's logs, Mac part of the run alone: ~1.3·10¹² lattice tests,
 ~5·10⁹ emitted equalities, ~1.3·10¹¹ denominator tests). The verified code is about 15×
