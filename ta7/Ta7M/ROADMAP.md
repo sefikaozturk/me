@@ -74,11 +74,20 @@ No `sorry`, no `native_decide`.
   in the Lean interpreter on row v = 516, u = 511 (all 2·d(D) lattices, 3,751,108 points):
   47.4 s with the raw basis vs 2.6 s reduced, **18× faster**, same output.
 
-About 4,030 lines of Lean, all checked.
+- **`search_sound`** (Checker.lean, CheckerSound.lean): **the whole search is verified.**
+  `checkRow` runs one row: gaps up to the table's area bound, the admissibility split,
+  all sector generators and signs, every divisor H of 3(v³−u³) (Divisors.lean: untrusted
+  factoring, Pratt-certified primes, `mem_divisorsOf` completeness), the reduced lattice search,
+  and decoding each point to four absolute values. Theorem: if `tableOK`, `areaOK` and every row
+  up to VM pass, then `ok a b c d = true` for every primitive equality below T whose pairs
+  share a sixth. Tested on row v = 8629: the pipeline finds Astra's equalities
+  (507441, 412652, 500382, 422921) and (714613, 380637, 702175, 419595).
+
+About 4,500 lines of Lean, all checked.
 
 ## Remaining (plan, Dec 18)
 
-**A. Search checker** (`checkRow tab v : Bool`, one row of 586,839, executed compiled):
+**A. Search checker** — DONE (`search_sound`); remaining work there is speed (row sieve for M, compiled run) (`checkRow tab v : Bool`, one row of 586,839, executed compiled):
 1. Generators: all `r ≥ s ≥ 0` with `r²+rs+s² = v` (bounded loop; completeness is a simple lemma).
 2. For each `u` with `1 ≤ v−u ≤ Δmax(v)`, `gcd(u,v) = 1`, `u` a norm: skip unless some split
    `B·C = v−u` passes `admissible` (sound by `table_sound`; Δ factored by a verified

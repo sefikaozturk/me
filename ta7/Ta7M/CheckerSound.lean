@@ -1,0 +1,270 @@
+import Ta7M.Checker
+/-! Soundness of the row checker (see Checker.lean). -/
+set_option linter.unusedSectionVars false
+namespace Ta7E
+theorem found_in_latticePointsR (u v R D : ℤ) (α β γ η : Ta7.E) (t : ℤ) (ht : t ≠ 0)
+    (hJ : Ta7.Je u v α β γ = ⟨t * η.x, t * η.y⟩) (hD : (t.natAbs : ℤ) ∣ D)
+    (hb : D / t.natAbs * γ.norm + t.natAbs * η.norm ≤ 6 * v * R)
+    (L : List (ℤ × ℤ))
+    (hL : Ta7.latticePointsR (Ta7.Je u v α β ⟨1, 0⟩).x (Ta7.Je u v α β ⟨0, 1⟩).x
+            (Ta7.Je u v α β ⟨1, 0⟩).y (Ta7.Je u v α β ⟨0, 1⟩).y D t.natAbs (t.natAbs * (6 * v * R)) = some L) :
+    (γ.x, γ.y) ∈ L := by
+  have hlin := Ta7.Je_linear u v α β γ
+  rw [hJ] at hlin
+  simp only [Ta7.E.mk.injEq] at hlin
+  obtain ⟨l1, l2⟩ := hlin
+  have hH : (0 : ℤ) < t.natAbs := by have := Int.natAbs_pos.mpr ht; exact_mod_cast this
+  have hHt : (t.natAbs : ℤ) ∣ t := Int.natAbs_dvd.mpr (dvd_refl t)
+  apply Ta7.latticePointsR_complete _ _ _ _ D t.natAbs _ γ.x γ.y hH L hL
+  · rw [mul_comm (Ta7.Je u v α β ⟨1, 0⟩).x, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).x, ← l1]
+    exact dvd_mul_of_dvd_left hHt _
+  · rw [mul_comm (Ta7.Je u v α β ⟨1, 0⟩).y, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).y, ← l2]
+    exact dvd_mul_of_dvd_left hHt _
+  · unfold Ta7.Qform
+    rw [mul_comm (Ta7.Je u v α β ⟨1, 0⟩).x, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).x, ← l1,
+        mul_comm (Ta7.Je u v α β ⟨1, 0⟩).y, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).y, ← l2]
+    obtain ⟨q, hq⟩ := hD
+    have hqd : D / (t.natAbs : ℤ) = q := by rw [hq]; exact Int.mul_ediv_cancel_left q hH.ne'
+    rw [hqd] at hb
+    have ht2 : (t.natAbs : ℤ) * t.natAbs = t * t := by
+      rw [← Int.natCast_mul, Int.natAbs_mul_self]
+    have key : D * Ta7.E.norm ⟨γ.x, γ.y⟩ + Ta7.E.norm ⟨t * η.x, t * η.y⟩
+        = t.natAbs * (q * γ.norm + t.natAbs * η.norm) := by
+      have n1 : Ta7.E.norm ⟨t * η.x, t * η.y⟩ = (t * t) * η.norm := by simp only [Ta7.E.norm]; ring
+      have n2 : Ta7.E.norm ⟨γ.x, γ.y⟩ = γ.norm := rfl
+      rw [n1, n2, hq, ← ht2]; ring
+    rw [key]
+    exact mul_le_mul_of_nonneg_left hb hH.le
+end Ta7E
+
+namespace Ta7K
+open Ta7T Ta7C Ta7P
+
+lemma eta_sign {t : ℤ} (ht : t ≠ 0) (η J : Ta7.E) (hJ : J = ⟨t * η.x, t * η.y⟩) :
+    (⟨J.x / (t.natAbs : ℤ), J.y / (t.natAbs : ℤ)⟩ : Ta7.E) = η ∨
+    (⟨J.x / (t.natAbs : ℤ), J.y / (t.natAbs : ℤ)⟩ : Ta7.E) = Ta7.E.neg η := by
+  subst hJ
+  obtain ⟨n, hn⟩ : ∃ n, t.natAbs = n := ⟨_, rfl⟩
+  have hn0 : (n : ℤ) ≠ 0 := by have := Int.natAbs_pos.mpr ht; omega
+  rw [hn]
+  rcases Int.natAbs_eq_iff.mp hn with h | h <;> subst h
+  · left; ext <;> simp only <;> exact Int.mul_ediv_cancel_left _ hn0
+  · right; ext <;> simp only [Ta7.E.neg]
+    · rw [show -(n : ℤ) * η.x = n * (-η.x) by ring]; exact Int.mul_ediv_cancel_left _ hn0
+    · rw [show -(n : ℤ) * η.y = n * (-η.y) by ring]; exact Int.mul_ediv_cancel_left _ hn0
+
+lemma mul_neg_mid (α η γ : Ta7.E) :
+    Ta7.E.mul (Ta7.E.mul α (Ta7.E.neg η)) γ = Ta7.E.neg (Ta7.E.mul (Ta7.E.mul α η) γ) := by
+  ext <;> simp only [Ta7.E.mul, Ta7.E.neg] <;> ring
+
+lemma dec_neg (Z : Ta7.E) : (decX (Ta7.E.neg Z)).natAbs = (decX Z).natAbs ∧
+    (decY (Ta7.E.neg Z)).natAbs = (decY Z).natAbs := by
+  simp only [decX, decY, Ta7.E.neg]
+  constructor
+  · rw [show -Z.y + -Z.x = -(Z.y + Z.x) by ring, Int.natAbs_neg]
+  · exact Int.natAbs_neg _
+
+lemma dec_pair (x y : ℤ) : decX (Ta7.pairE x y) = x ∧ decY (Ta7.pairE x y) = y := by
+  simp [decX, decY, Ta7.pairE]
+
+/-- The four absolute values decoded at a point, up to the sign of `η`. -/
+lemma decoded_abs {α β η γ : Ta7.E} {t : ℤ} (ht : t ≠ 0) (J : Ta7.E) (hJ : J = ⟨t * η.x, t * η.y⟩)
+    {x y z w : ℤ} (h1 : Ta7.E.mul (Ta7.E.mul α η) γ = Ta7.pairE x y)
+    (h2 : Ta7.E.mul (Ta7.E.mul β η) (Ta7.E.conj γ) = Ta7.pairE z w) :
+    let η' : Ta7.E := ⟨J.x / (t.natAbs : ℤ), J.y / (t.natAbs : ℤ)⟩
+    (decX (Ta7.E.mul (Ta7.E.mul α η') γ)).natAbs = x.natAbs ∧
+    (decY (Ta7.E.mul (Ta7.E.mul α η') γ)).natAbs = y.natAbs ∧
+    (decX (Ta7.E.mul (Ta7.E.mul β η') (Ta7.E.conj γ))).natAbs = z.natAbs ∧
+    (decY (Ta7.E.mul (Ta7.E.mul β η') (Ta7.E.conj γ))).natAbs = w.natAbs := by
+  intro η'
+  have p1 := dec_pair x y
+  have p2 := dec_pair z w
+  rcases eta_sign ht η J hJ with h | h
+  · simp only [η'] at h ⊢; rw [h, h1, h2, p1.1, p1.2, p2.1, p2.2]; simp
+  · simp only [η'] at h ⊢
+    rw [h, mul_neg_mid, mul_neg_mid, h1, h2]
+    rw [(dec_neg _).1, (dec_neg _).2, (dec_neg _).1, (dec_neg _).2, p1.1, p1.2, p2.1, p2.2]
+    simp
+
+
+section bridge
+variable {a b c d : ℕ} (hb : 0 < b) (hbd : b < d) (hdc : d ≤ c) (hca : c < a)
+  (heq : a ^ 3 + b ^ 3 = c ^ 3 + d ^ 3)
+include hb hbd hdc hca heq
+
+lemma zw_cast (i : Fin 3) : (Ta7E.proj (a : ℤ) b c d i).z + (Ta7E.proj (a : ℤ) b c d i).w = (Y b c d i : ℤ) ∧
+    ((Ta7E.proj (a : ℤ) b c d i).z + (Ta7E.proj (a : ℤ) b c d i).w) -
+      ((Ta7E.proj (a : ℤ) b c d i).x + (Ta7E.proj (a : ℤ) b c d i).y) = (hgap a b c d : ℤ) := by
+  have := Ta7.sum_lt_of_eq hbd hdc hca heq
+  have hg : (hgap a b c d : ℤ) = (c : ℤ) + d - a - b := by
+    unfold hgap; rw [Nat.cast_sub (by omega), Nat.cast_sub (by omega)]; push_cast; ring
+  fin_cases i <;> simp only [Ta7E.proj, Y, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk] <;>
+    refine ⟨?_, ?_⟩ <;> push_cast [Nat.cast_sub hbd.le, Nat.cast_sub (show b ≤ c by omega)] <;>
+    (try rw [hg]) <;> ring
+
+lemma proj_bridge (i : Fin 3) :
+    let P := Ta7E.proj (a : ℤ) b c d i
+    let s := P.x + P.y
+    let h := (P.z + P.w) - s
+    (s + h) / (Int.gcd s h : ℤ) = (v a b c d i : ℤ) ∧
+    s / (Int.gcd s h : ℤ) = ((v a b c d i - Δ a b c d i : ℕ) : ℤ) := by
+  intro P s h
+  obtain ⟨hz, hh⟩ := zw_cast hb hbd hdc hca heq i
+  have hsh : s + h = (Y b c d i : ℤ) := by simp only [h, s, P]; rw [← hz]; ring
+  have hh' : h = (hgap a b c d : ℤ) := hh
+  have hs : s = (Y b c d i : ℤ) - (hgap a b c d : ℤ) := by rw [← hh', ← hsh]; ring
+  have hgcd : (Int.gcd s h : ℤ) = (A a b c d i : ℤ) := by
+    rw [hs, hh', Int.gcd_sub_self_left, Int.gcd_natCast_natCast]; rfl
+  have hAv := A_mul_v a b c d i
+  have hAD := A_mul_Δ a b c d i
+  have hpos := pos_facts hb hbd hdc hca heq i
+  have hA0 : (A a b c d i : ℤ) ≠ 0 := by have := hpos.2.1; omega
+  have hY : (Y b c d i : ℤ) = (A a b c d i : ℤ) * (v a b c d i : ℤ) := by exact_mod_cast hAv.symm
+  have hH : (hgap a b c d : ℤ) = (A a b c d i : ℤ) * (Δ a b c d i : ℤ) := by exact_mod_cast hAD.symm
+  -- Δ ≤ v
+  have hΔv : Δ a b c d i ≤ v a b c d i := by
+    have hYh : hgap a b c d ≤ Y b c d i := by
+      have := Ta7.sum_lt_of_eq hbd hdc hca heq
+      fin_cases i <;> simp [Y, hgap] <;> omega
+    rw [← hAv, ← hAD] at hYh
+    exact Nat.le_of_mul_le_mul_left hYh hpos.2.1
+  refine ⟨?_, ?_⟩
+  · rw [hsh, hgcd, hY]; exact Int.mul_ediv_cancel_left _ hA0
+  · rw [hgcd, hs, hY, hH, Nat.cast_sub hΔv, ← mul_sub]; exact Int.mul_ediv_cancel_left _ hA0
+
+end bridge
+
+lemma perms_mem (a b c d : ℕ) (i : Fin 3) (c1 c2 : Bool) :
+    let P := Ta7E.proj (a : ℤ) b c d i
+    (a, b, c, d) ∈ perms4 (if c1 then P.y else P.x).natAbs (if c1 then P.x else P.y).natAbs
+      (if c2 then P.w else P.z).natAbs (if c2 then P.z else P.w).natAbs := by
+  intro P
+  fin_cases i <;> cases c1 <;> cases c2 <;> simp [P, Ta7E.proj, perms4]
+
+/-- **Soundness of the row checker.** -/
+theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ → ℕ → Bool)
+    (hT : tableOK tab = true) (hA : areaOK tab amax VM = true)
+    (hrows : ∀ v, v ≤ VM → checkRow tab amax ok v = true)
+    {a b c d : ℕ} (hP : Ta7.IsPrimEq a b c d) (hn : a ^ 3 + b ^ 3 < Ta7.T) : ok a b c d = true := by
+  -- a real cube root of n
+  set n := a ^ 3 + b ^ 3 with hndef
+  have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
+  set X : ℝ := (n : ℝ) ^ ((3 : ℕ)⁻¹ : ℝ) with hXdef
+  have hX3' : X ^ 3 = (n : ℝ) := Real.rpow_inv_natCast_pow hn0 (by norm_num)
+  have hbpos : 0 < b := hP.1
+  have hnpos : (0 : ℝ) < n := by have : 0 < n := by positivity
+                                 exact_mod_cast this
+  have hX : 0 < X := Real.rpow_pos_of_pos hnpos _
+  have hX3 : X ^ 3 = (a : ℝ) ^ 3 + (b : ℝ) ^ 3 := by rw [hX3', hndef]; push_cast; ring
+  obtain ⟨i, hi, hsplit, hadm⟩ := table_sound tab hT hP hn hX hX3
+  obtain ⟨hb, hbd, hdc, hca, heq, hgcd, hbin⟩ := hP
+  have hprim := prim_of_gcd hgcd
+  set vv := Ta7C.v a b c d i with hvdef
+  set DD := Ta7C.Δ a b c d i with hΔdef
+  have hpos := pos_facts hb hbd hdc hca heq i
+  have hadm0 := hadm
+  -- facts from the admissibility test
+  unfold admissible at hadm
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hadm
+  obtain ⟨⟨⟨⟨hbk, hv1⟩, -⟩, -⟩, harea⟩ := hadm
+  unfold areaOK at hA
+  simp only [List.all_eq_true, List.mem_range, Bool.and_eq_true, decide_eq_true_eq] at hA
+  obtain ⟨hA1, hA2⟩ := hA _ hbk
+  have hvVM : vv ≤ VM := hv1.trans hA2
+  have hrow := hrows vv hvVM
+  -- DD is in the gap range
+  have hΔpos : 0 < DD := by
+    rw [hsplit]
+    exact Nat.mul_pos (pos_facts hb hbd hdc hca heq _).2.1 (pos_facts hb hbd hdc hca heq _).2.1
+  have hbr := proj_bridge hb hbd hdc hca heq i
+  have hΔv : DD < vv := by
+    have hYh : hgap a b c d < Y b c d i := by
+      have := Ta7.sum_lt_of_eq hbd hdc hca heq
+      fin_cases i <;> simp [Y, hgap] <;> omega
+    rw [← A_mul_v a b c d i, ← A_mul_Δ a b c d i] at hYh
+    exact Nat.lt_of_mul_lt_mul_left hYh
+  have hvv : 0 < vv * vv := Nat.mul_pos hpos.2.2 hpos.2.2
+  have hΔa : DD ≤ amax / (vv * vv) := by
+    rw [Nat.le_div_iff_mul_le hvv]; rw [mul_comm]; exact harea.trans hA1
+  unfold checkRow at hrow
+  rw [List.all_eq_true] at hrow
+  have hr := hrow DD (List.mem_range'_1.mpr ⟨hΔpos, by omega⟩)
+  simp only [Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not,
+    List.all_eq_true] at hr
+  -- projection facts and coverage
+  have hRz : (a : ℤ) ≤ Rz := by
+    have : a < 2919534756 := by
+      by_contra hc
+      have : 2919534756 ^ 3 ≤ a ^ 3 := Nat.pow_le_pow_left (not_lt.mp hc) 3
+      have : Ta7.T ≤ a ^ 3 := le_trans Rc_cube (by unfold Rc; exact this)
+      omega
+    unfold Rz; omega
+  have hprimZ : ∀ p : ℕ, p.Prime → ((p : ℤ) ∣ a ∧ (p : ℤ) ∣ b ∧ (p : ℤ) ∣ c ∧ (p : ℤ) ∣ d) → False := by
+    intro p hp ⟨h1, h2, h3, h4⟩
+    exact hprim p hp (Int.natCast_dvd_natCast.mp h1) (Int.natCast_dvd_natCast.mp h2)
+      (Int.natCast_dvd_natCast.mp h3) (Int.natCast_dvd_natCast.mp h4)
+  have hpf := Ta7E.proj_facts (a : ℤ) b c d Rz (by exact_mod_cast hb) (by exact_mod_cast hbd)
+    (by exact_mod_cast hdc) (by exact_mod_cast hca) (by exact_mod_cast heq) hRz hprimZ i
+  simp only at hpf hbr
+  obtain ⟨pe, pA, pu, puv, ps1, ps2, pcop, pprim, pR⟩ := hpf
+  obtain ⟨bv, bu⟩ := hbr
+  simp only [bv, bu] at puv ps2 pcop pu ps1
+  set u := vv - DD with hudef
+  have hcov := Ta7E.covered_normalized _ _ _ _ _ _ _ Rz pe pA pu puv ps1 ps2 pcop pprim pR
+  obtain ⟨c1, c2, sg, hsg, αs, βs, η, γ, hα, hβ, hnα, hnβ, t, ht, hZ1, hZ2, htD, htx, hty, hbd6, hJ⟩ := hcov
+  -- the guard of the gap loop is passed
+  have hguard : Nat.gcd u vv = 1 ∧ hasSplit tab vv DD = true := by
+    refine ⟨?_, ?_⟩
+    · have := pcop; rw [Int.gcd_natCast_natCast] at this; exact this
+    · unfold hasSplit
+      rw [List.any_eq_true]
+      set B := min (A a b c d (i + 1)) (A a b c d (i + 2))
+      set C := max (A a b c d (i + 1)) (A a b c d (i + 2))
+      have hBC : B * C = DD := by
+        rw [hsplit]; simp only [B, C]
+        rcases le_total (A a b c d (i + 1)) (A a b c d (i + 2)) with h | h
+        · rw [min_eq_left h, max_eq_right h]
+        · rw [min_eq_right h, max_eq_left h, mul_comm]
+      have hB0 : 0 < B := lt_min (pos_facts hb hbd hdc hca heq _).2.1 (pos_facts hb hbd hdc hca heq _).2.1
+      have hBC' : B ≤ C := min_le_max
+      refine ⟨B, List.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_sqrt.mpr ?_)), ?_⟩
+      · rw [← hBC]; exact Nat.mul_le_mul_left _ hBC'
+      · simp only [Bool.and_eq_true, decide_eq_true_eq]
+        refine ⟨⟨hB0, ?_⟩, ?_⟩
+        · rw [← hBC]; simp
+        · have hCeq : DD / B = C := by rw [← hBC]; exact Nat.mul_div_cancel_left C hB0
+          rw [hCeq]; exact hadm0
+  have hr2 := hr.resolve_left (by
+    intro h; rcases h with h | h
+    · exact h hguard.1
+    · rw [hguard.2] at h; exact absurd h (by decide))
+  have hDpos : 0 < 3 * (vv ^ 3 - u ^ 3) := by
+    have : u ^ 3 < vv ^ 3 := Nat.pow_lt_pow_left (by omega) (by norm_num)
+    omega
+  have hDcast : ((3 * (vv ^ 3 - u ^ 3) : ℕ) : ℤ) = 3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3) := by
+    have : u ^ 3 ≤ vv ^ 3 := Nat.pow_le_pow_left (by omega) 3
+    push_cast [Nat.cast_sub this]; ring
+  have hHmem : t.natAbs ∈ divisorsOf (3 * (vv ^ 3 - u ^ 3)) := by
+    apply mem_divisorsOf hDpos
+    rw [← Int.natCast_dvd_natCast, hDcast]; exact htD
+  have hl := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) sg
+    (by rcases hsg with h | h <;> simp [h]) t.natAbs hHmem
+  unfold latticeOK at hl
+  simp only at hl
+  split at hl
+  · rename_i L hL
+    have hmem := Ta7E.found_in_latticePointsR (u : ℤ) (vv : ℤ) Rz (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3))
+      (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt sg * βs)) (Ta7E.toCore γ) (Ta7E.toCore η) t ht hJ htD hbd6 L hL
+    rw [List.all_eq_true] at hl
+    have hp := hl _ hmem
+    unfold pointOK at hp
+    simp only [List.all_eq_true] at hp
+    have hdec := decoded_abs (α := Ta7E.toCore αs) (β := Ta7E.toCore (Ta7E.E.ofInt sg * βs))
+      (η := Ta7E.toCore η) (γ := Ta7E.toCore γ) ht _ hJ hZ1 hZ2
+    simp only at hdec
+    have hγ : (⟨(Ta7E.toCore γ).x, (Ta7E.toCore γ).y⟩ : Ta7.E) = Ta7E.toCore γ := rfl
+    rw [hγ, hdec.1, hdec.2.1, hdec.2.2.1, hdec.2.2.2] at hp
+    exact hp _ (perms_mem a b c d i c1 c2)
+  · exact absurd hl (by simp)
+
+end Ta7K

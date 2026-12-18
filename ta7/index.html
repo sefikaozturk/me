@@ -33,16 +33,17 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><b>The algebraic heart of the method.</b> Every such primitive equality factors in the Eisenstein integers ℤ[ρ] as Z₁ = αηγ, Z₂ = βηγ̄; the generators can be normalized; and the resulting point γ is listed by a lattice-search function that is itself proved complete (<code>covered_normalized</code>, <code>found_in_latticePoints</code>).</li>
 <li><b>Choosing the projection (page 4).</b> Every equality has a projection of minimal score, and that projection satisfies both of the paper’s inequalities, proved in exact integer form (<code>page4</code>).</li>
 <li><b>The pruning table (pages 9–10).</b> The stored table is not trusted. A checker rebuilds the bounds on all 49,536 rectangles with exact rational arithmetic and confirms that the table covers them, and <code>table_sound</code> proves this check sound. The check passes in about 6 minutes.</li>
+<li><b>The search (pages 11–15).</b> A checker for one row of the search, and <code>search_sound</code>: if the table check and every row pass, the multiples test is run on every primitive equality below the bound whose pairs share a sixth.</li>
 <li><b>Supporting number theory.</b> A₀A₁A₂ = h, v₀v₁v₂ = a² + ah + h²/3, splitting of primes in ℤ[ρ], and the correspondence between representations of n·k³ and reduced triples, with its lcm closure.</li>
 </ul>
 <h2>What remains</h2>
 <ul>
 
 <li>Completeness of the reduced-triple enumeration. Verified primality (Pratt certificates) is done.</li>
-<li>Assembling one verified checker and running it on all 586,839 rows.</li>
+<li>Running the verified checker on all rows (compiled, on a rented machine).</li>
 </ul>
 <h2>Files</h2>
-<p><a href="ta7-lean.zip">Download everything (zip)</a>. 4,045 lines of Lean in total.</p>
+<p><a href="ta7-lean.zip">Download everything (zip)</a>. 4,472 lines of Lean in total.</p>
 <ul>
 <li><a href="Ta7M/Bracket.lean">Bracket.lean</a> Bounding a pair’s normalized sum with integer inequalities only (page 10) <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Cells.lean">Cells.lean</a> Each sixth split into 128 cells; integer cell brackets (page 10) <span class="byline">(96 lines)</span></li>
@@ -51,6 +52,9 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/Square.lean">Square.lean</a> Fast emptiness test for small lattice squares from a reduced basis (page 14) <span class="byline">(91 lines)</span></li>
 <li><a href="Ta7M/Table.lean">Table.lean</a> The bound table rebuilt and checked; <code>table_sound</code> (pages 9–10) <span class="byline">(321 lines)</span></li>
 <li><a href="Ta7M/SieveMath.lean">SieveMath.lean</a> The row sieve finds every prime factor of v²+vu+u² (page 13) <span class="byline">(84 lines)</span></li>
+<li><a href="Ta7M/Checker.lean">Checker.lean</a> The row checker: the whole search for one row <span class="byline">(63 lines)</span></li>
+<li><a href="Ta7M/CheckerSound.lean">CheckerSound.lean</a> <code>search_sound</code>: the search misses no primitive equality <span class="byline">(270 lines)</span></li>
+<li><a href="Ta7M/Divisors.lean">Divisors.lean</a> Complete divisor lists from certified factorizations <span class="byline">(94 lines)</span></li>
 <li><a href="Ta7M/Choose.lean">Choose.lean</a> The minimizing projection and both page-4 inequalities <span class="byline">(113 lines)</span></li>
 <li><a href="Ta7M/Core/Basic.lean">Core/Basic.lean</a> Statement; the seven representations of T; sixths of the interval; pigeonhole <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Core/Eisenstein.lean">Core/Eisenstein.lean</a> ℤ[ρ] arithmetic, the matrix J, norm identities, <code>lattice_coverage</code> <span class="byline">(260 lines)</span></li>
@@ -71,7 +75,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/Normalize.lean">Normalize.lean</a> Generators in the 30° sector (up to sign for β) <span class="byline">(172 lines)</span></li>
 <li><a href="Ta7M/Pratt.lean">Pratt.lean</a> Verified primality certificates for the rescaling step <span class="byline">(170 lines)</span></li>
 <li><a href="Ta7M/ProjFacts.lean">ProjFacts.lean</a> The three projections satisfy the coverage hypotheses <span class="byline">(89 lines)</span></li>
-<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(135 lines)</span></li>
+<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(144 lines)</span></li>
 <li><a href="Ta7M/Rescale.lean">Rescale.lean</a> Representations of n·k³ ↔ reduced triples; lcm closure (pages 16, 18) <span class="byline">(139 lines)</span></li>
 </ul>
 <h2>Building</h2>

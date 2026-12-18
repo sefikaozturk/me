@@ -1,0 +1,63 @@
+import Ta7M.Table
+import Ta7M.LatticeR
+import Ta7M.Divisors
+import Ta7M.Gens
+import Ta7M.Cover2
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
+/-!
+# The row checker and its soundness
+
+`checkRow tab amax ok v` runs the whole search for one row `v`: every admissible gap, every
+pair of sector generators and sign, every divisor `H` of `3(v³−u³)`, every point of the reduced
+lattice search. Each point is decoded to four integers. `ok` is called on all 24 orderings of
+their absolute values; it is meant to be the multiples test, guarded by `IsPrimEq`.
+
+`search_sound`: if the table check passes and every row up to `VM` passes, then `ok a b c d`
+holds for every primitive equality below `T` whose pairs share a sixth.
+-/
+set_option linter.unusedSectionVars false
+
+namespace Ta7K
+open Ta7T Ta7C Ta7P
+
+def Rz : ℤ := 2919534756
+
+def perms4 (p q r s : ℕ) : List (ℕ × ℕ × ℕ × ℕ) := [(p, q, r, s), (p, q, s, r), (p, r, q, s), (p, r, s, q), (p, s, q, r), (p, s, r, q), (q, p, r, s), (q, p, s, r), (q, r, p, s), (q, r, s, p), (q, s, p, r), (q, s, r, p), (r, p, q, s), (r, p, s, q), (r, q, p, s), (r, q, s, p), (r, s, p, q), (r, s, q, p), (s, p, q, r), (s, p, r, q), (s, q, p, r), (s, q, r, p), (s, r, p, q), (s, r, q, p)]
+
+def decX (Z : Ta7.E) : ℤ := Z.y + Z.x
+def decY (Z : Ta7.E) : ℤ := Z.x
+
+/-- Work done for one lattice point `γ = (g0, g1)`. -/
+def pointOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : Ta7.E) (H : ℤ) (g : ℤ × ℤ) : Bool :=
+  let γ : Ta7.E := ⟨g.1, g.2⟩
+  let J := Ta7.Je u v α β γ
+  let η : Ta7.E := ⟨J.x / H, J.y / H⟩
+  let Z1 := Ta7.E.mul (Ta7.E.mul α η) γ
+  let Z2 := Ta7.E.mul (Ta7.E.mul β η) (Ta7.E.conj γ)
+  (perms4 (decX Z1).natAbs (decY Z1).natAbs (decX Z2).natAbs (decY Z2).natAbs).all
+    fun t => ok t.1 t.2.1 t.2.2.1 t.2.2.2
+
+/-- One lattice: generators `α`, `β` (sign included) and divisor `H`. -/
+def latticeOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : Ta7.E) (H : ℤ) : Bool :=
+  let D := 3 * (v ^ 3 - u ^ 3)
+  let c1 := Ta7.Je u v α β ⟨1, 0⟩
+  let c2 := Ta7.Je u v α β ⟨0, 1⟩
+  match Ta7.latticePointsR c1.x c2.x c1.y c2.y D H (H * (6 * v * Rz)) with
+  | some L => L.all (pointOK ok u v α β H)
+  | none => false
+
+def hasSplit (tab : Array Ent) (v Δ : ℕ) : Bool :=
+  (List.range (Nat.sqrt Δ + 1)).any fun B => decide (0 < B) && decide (Δ % B = 0) && admissible tab v Δ B (Δ / B)
+
+def checkRow (tab : Array Ent) (amax : ℕ) (ok : ℕ → ℕ → ℕ → ℕ → Bool) (v : ℕ) : Bool :=
+  (List.range' 1 (min (v - 1) (amax / (v * v)))).all fun Δ =>
+    let u := v - Δ
+    !(decide (Nat.gcd u v = 1) && hasSplit tab v Δ) ||
+    (Ta7E.gens v).all fun αs => (Ta7E.gens u).all fun βs => [(1 : ℤ), -1].all fun s =>
+      (divisorsOf (3 * (v ^ 3 - u ^ 3))).all fun H =>
+        latticeOK ok u v (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt s * βs)) H
+
+def areaOK (tab : Array Ent) (amax VM : ℕ) : Bool :=
+  (List.range 2048).all fun b => decide ((tab.getD b default).area ≤ amax) && decide ((tab.getD b default).vmax ≤ VM)
+
+end Ta7K
