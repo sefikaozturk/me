@@ -31,17 +31,20 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <ul>
 <li><b>The top-level reduction.</b> <code>ta7_of_search</code>: if every primitive equality a³+b³ = c³+d³ whose two pairs share a sixth of [0, 1) passes the rescaling check, then Ta(7) = 24,885,189,317,885,898,975,235,988,544. The seven representations are checked by the kernel.</li>
 <li><b>The algebraic heart of the method.</b> Every such primitive equality factors in the Eisenstein integers ℤ[ρ] as Z₁ = αηγ, Z₂ = βηγ̄; the generators can be normalized; and the resulting point γ is listed by a lattice-search function that is itself proved complete (<code>covered_normalized</code>, <code>found_in_latticePoints</code>).</li>
+<li><b>Choosing the projection (page 4).</b> Every equality has a projection of minimal score, and that projection satisfies both of the paper’s inequalities, proved in exact integer form (<code>page4</code>).</li>
 <li><b>Supporting number theory.</b> A₀A₁A₂ = h, v₀v₁v₂ = a² + ah + h²/3, splitting of primes in ℤ[ρ], and the correspondence between representations of n·k³ and reduced triples, with its lcm closure.</li>
 </ul>
 <h2>What remains</h2>
 <ul>
-<li>The pruning bounds (the minimizing projection and the certified bound table), which make the checker fast enough to run.</li>
+<li>The pruning bounds of pages 9–10. Instead of trusting the stored table, the checker will rebuild it with verified interval arithmetic. The basic step (<code>sum_bounds</code>) is proved.</li>
 <li>Completeness of the reduced-triple enumeration, with verified factorization.</li>
 <li>Assembling one verified checker and running it on all 586,839 rows.</li>
 </ul>
 <h2>Files</h2>
-<p><a href="ta7-lean.zip">Download everything (zip)</a>. 2,227 lines of Lean in total.</p>
+<p><a href="ta7-lean.zip">Download everything (zip)</a>. 2,423 lines of Lean in total.</p>
 <ul>
+<li><a href="Ta7M/Bracket.lean">Bracket.lean</a> Bounding a pair’s normalized sum with integer inequalities only (page 10) <span class="byline">(83 lines)</span></li>
+<li><a href="Ta7M/Choose.lean">Choose.lean</a> The minimizing projection and both page-4 inequalities <span class="byline">(113 lines)</span></li>
 <li><a href="Ta7M/Core/Basic.lean">Core/Basic.lean</a> Statement; the seven representations of T; sixths of the interval; pigeonhole <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Core/Eisenstein.lean">Core/Eisenstein.lean</a> ℤ[ρ] arithmetic, the matrix J, norm identities, <code>lattice_coverage</code> <span class="byline">(260 lines)</span></li>
 <li><a href="Ta7M/Core/Ellipse.lean">Core/Ellipse.lean</a> Complete enumeration of integer points in an ellipse <span class="byline">(85 lines)</span></li>
@@ -58,7 +61,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/GcdProduct.lean">GcdProduct.lean</a> A₀A₁A₂ = h and v₀v₁v₂ = a² + ah + h²/3 (page 3) <span class="byline">(204 lines)</span></li>
 <li><a href="Ta7M/Normalize.lean">Normalize.lean</a> Generators in the 30° sector (up to sign for β) <span class="byline">(172 lines)</span></li>
 <li><a href="Ta7M/ProjFacts.lean">ProjFacts.lean</a> The three projections satisfy the coverage hypotheses <span class="byline">(89 lines)</span></li>
-<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(48 lines)</span></li>
+<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(60 lines)</span></li>
 <li><a href="Ta7M/Rescale.lean">Rescale.lean</a> Representations of n·k³ ↔ reduced triples; lcm closure (pages 16, 18) <span class="byline">(139 lines)</span></li>
 </ul>
 <h2>Building</h2>

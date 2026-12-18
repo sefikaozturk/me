@@ -36,12 +36,24 @@ No `sorry`, no `native_decide`.
 - **`triple_of_rep`, `rep_of_triple`, `triple_injective`** (Rescale.lean, page 16): representations of n·k³ ↔ reduced triples with λ ∣ k.
 - **`mem_closure`, `closure_witness`** (page 18): the checker's lcm closure contains, for any multiplier k ≤ K₀ with seven representations, a divisor of k that already has all seven.
 
-About 2,100 lines of Lean, all checked.
+- **`page4`** (Choose.lean, page 4): every primitive equality has a projection whose score
+  `v(13v+250Δ)` is minimal, and for it `score³·h² ≤ Π Yⱼ(13Yⱼ+250h)` and
+  `score·Aⱼ² ≤ Yⱼ(13Yⱼ+250h)` for each j. Integer form of both inequalities on page 4, via the
+  exact identity `score₀score₁score₂·h² = Π Yⱼ(13Yⱼ+250h)`.
+- **`sum_bounds`** (Bracket.lean, page 10): a rational bound on a pair's normalized difference
+  plus a rational point on the right side of `S³+3St² = 4` bounds its normalized sum. Pure
+  integer inequalities, no cube roots. This is the primitive the verified table builder uses.
+
+About 2,400 lines of Lean, all checked.
 
 ## Remaining
 1. Glue: wire `normalize_*` into `projection_covered`, and connect to `latticePoints_complete`. This is mechanical.
-2. Page 4: the minimizing projection and its inequalities. Page 3: gcd product A₀A₁A₂ = h.
-3. Page 9–10: soundness of the pruning table. Without it the checker is complete but far too slow.
+2. ~~Page 4 and page 3~~ done.
+3. Page 9–10: soundness of the pruning table. Plan: do not trust Astra's table. The checker
+   rebuilds every rectangle's bounds with verified rational interval arithmetic (built on
+   `sum_bounds` and `page4`), which costs seconds next to the search. Still to prove: interval
+   bounds for z, Xᵢ, wᵢ (with the secant argument near the diagonal), the integer identity
+   2KG = 3((v+u)Y_C + ΔY_B − vh) and its partner for HF, and the page 8 split B = gcd(H,Δ). Without it the checker is complete but far too slow.
 4. Pages 16–18: rescaling (all multiples g³n below T).
 5. The checker as one Lean function, its soundness theorem, then the compiled run in chunks on a rented server.
 
