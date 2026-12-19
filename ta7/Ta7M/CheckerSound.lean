@@ -142,6 +142,13 @@ lemma perms_mem (a b c d : ℕ) (i : Fin 3) (c1 c2 : Bool) :
   intro P
   fin_cases i <;> cases c1 <;> cases c2 <;> simp [P, Ta7E.proj, perms4]
 
+lemma abs_le_a {a b c d : ℕ} (hbd : b < d) (hdc : d ≤ c) (hca : c < a) (i : Fin 3) (c1 c2 : Bool) :
+    let P := Ta7E.proj (a : ℤ) b c d i
+    max (max (if c1 then P.y else P.x).natAbs (if c1 then P.x else P.y).natAbs)
+      (max (if c2 then P.w else P.z).natAbs (if c2 then P.z else P.w).natAbs) ≤ a := by
+  intro P
+  fin_cases i <;> cases c1 <;> cases c2 <;> simp [P, Ta7E.proj] <;> omega
+
 /-- **Soundness of the row checker.** -/
 theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ → ℕ → Bool)
     (hT : tableOK tab = true) (hA : areaOK tab amax VM = true)
@@ -245,8 +252,8 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   have hDcast : ((3 * (vv ^ 3 - u ^ 3) : ℕ) : ℤ) = 3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3) := by
     have : u ^ 3 ≤ vv ^ 3 := Nat.pow_le_pow_left (by omega) 3
     push_cast [Nat.cast_sub this]; ring
-  have hHmem : t.natAbs ∈ divisorsOf (3 * (vv ^ 3 - u ^ 3)) := by
-    apply mem_divisorsOf hDpos
+  have hHmem : t.natAbs ∈ divisorsOfH (3 * (vv ^ 3 - u ^ 3)) (3 :: (factorList DD ++ factorList (vv ^ 2 + vv * u + u ^ 2))) := by
+    apply mem_divisorsOfH _ hDpos
     rw [← Int.natCast_dvd_natCast, hDcast]; exact htD
   have hl := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) sg
     (by rcases hsg with h | h <;> simp [h]) t.natAbs hHmem
@@ -265,6 +272,15 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
     simp only at hdec
     have hγ : (⟨(Ta7E.toCore γ).x, (Ta7E.toCore γ).y⟩ : Ta7.E) = Ta7E.toCore γ := rfl
     rw [hγ, hdec.1, hdec.2.1, hdec.2.2.1, hdec.2.2.2] at hp
+    have haR : a < 2919534756 := by
+      by_contra hc
+      have : 2919534756 ^ 3 ≤ a ^ 3 := Nat.pow_le_pow_left (not_lt.mp hc) 3
+      have : Ta7.T ≤ a ^ 3 := le_trans Rc_cube (by unfold Rc; exact this)
+      omega
+    have hmax := abs_le_a hbd hdc hca i c1 c2
+    simp only at hmax
+    rw [if_neg (by omega)] at hp
+    simp only [List.all_eq_true] at hp
     exact hp _ (perms_mem a b c d i c1 c2)
   · exact absurd hl (by simp)
 

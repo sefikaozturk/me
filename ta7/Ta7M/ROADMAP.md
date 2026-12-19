@@ -94,6 +94,14 @@ No `sorry`, no `native_decide`.
   imply `HasReps T 7 ∧ ∀ n < T, ¬HasReps n 7`, i.e. Ta(7) = T. Axioms: propext, Classical.choice,
   Quot.sound. No sorry anywhere.
 
+**Speed status (Dec 19, compiled `ta7run`, row v = 8629):** verified search 521 s vs Astra's C++
+1.1 s. Profile: 825,100 lattices (Astra 268,130), 213 M points (Astra 30.9 M); lattice setup
+65 s; per-point decode ~1.9 µs (Astra ~36 ns). Points whose roots exceed R are now rejected
+before the 24 orderings (397 s). Next: (1) page 8–9 caps (≈7× fewer points, 3× fewer
+lattices), (2) a cheap norm pre-filter v·N(η)·N(γ) < 3R² before decoding, (3) linear J via
+precomputed columns (`Je_linear`). Multiples test: 6–126 ms per equality vs 7 µs; next is
+the page-17 local rule.
+
 **What remains is computation.** Evaluate the row checks (compiled), split into chunks.
 Before that, speed up the untrusted parts: factor 3n from its known pieces (a+b, a²−ab+b²),
 factor D = 3Δ·M with a per-row sieve, and prune the t, α loops of the rescaling (page 17 rule).

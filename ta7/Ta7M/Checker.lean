@@ -33,8 +33,12 @@ def pointOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : Ta7
   let η : Ta7.E := ⟨J.x / H, J.y / H⟩
   let Z1 := Ta7.E.mul (Ta7.E.mul α η) γ
   let Z2 := Ta7.E.mul (Ta7.E.mul β η) (Ta7.E.conj γ)
-  (perms4 (decX Z1).natAbs (decY Z1).natAbs (decX Z2).natAbs (decY Z2).natAbs).all
-    fun t => ok t.1 t.2.1 t.2.2.1 t.2.2.2
+  let q1 := (decX Z1).natAbs
+  let q2 := (decY Z1).natAbs
+  let q3 := (decX Z2).natAbs
+  let q4 := (decY Z2).natAbs
+  if 2919534756 ≤ max (max q1 q2) (max q3 q4) then true else
+  (perms4 q1 q2 q3 q4).all fun t => ok t.1 t.2.1 t.2.2.1 t.2.2.2
 
 /-- One lattice: generators `α`, `β` (sign included) and divisor `H`. -/
 def latticeOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : Ta7.E) (H : ℤ) : Bool :=
@@ -53,7 +57,7 @@ def checkRow (tab : Array Ent) (amax : ℕ) (ok : ℕ → ℕ → ℕ → ℕ �
     let u := v - Δ
     !(decide (Nat.gcd u v = 1) && hasSplit tab v Δ) ||
     (Ta7E.gens v).all fun αs => (Ta7E.gens u).all fun βs => [(1 : ℤ), -1].all fun s =>
-      (divisorsOf (3 * (v ^ 3 - u ^ 3))).all fun H =>
+      (divisorsOfH (3 * (v ^ 3 - u ^ 3)) (3 :: (factorList Δ ++ factorList (v ^ 2 + v * u + u ^ 2)))).all fun H =>
         latticeOK ok u v (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt s * βs)) H
 
 def areaOK (tab : Array Ent) (amax VM : ℕ) : Bool :=
