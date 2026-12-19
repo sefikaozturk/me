@@ -12,14 +12,14 @@ then `T` is the seventh taxicab number. What remains is to evaluate those checks
 namespace Ta7F
 open Ta7T Ta7K Ta7N Ta7R Ta7P
 
-def rescaleOKL (lim n : ℕ) : Bool :=
+def rescaleOKL (lim n : ℕ) (hint : List ℕ := []) : Bool :=
   let K0 := icbrt ((lim - 1) / n)
   let X0 := icbrt n
   let Y0 := icbrt (4 * n) + 1
   decide (0 < n) && decide (lim ≤ (K0 + 1) ^ 3 * n) && decide (0 < X0) && decide (X0 ^ 3 ≤ n) &&
-    decide (4 * n ≤ Y0 ^ 3) && countOK K0 (triples n K0 X0 Y0 (divisorsOf (3 * n))).dedup
+    decide (4 * n ≤ Y0 ^ 3) && countOK K0 (triples n K0 X0 Y0 (divisorsOfH (3 * n) hint)).dedup
 
-def rescaleOK (n : ℕ) : Bool := rescaleOKL Ta7.T n
+def rescaleOK (n : ℕ) (hint : List ℕ := []) : Bool := rescaleOKL Ta7.T n hint
 
 lemma tripleTest_pos {n lam s : ℕ} {p : ℕ × ℕ} (h : tripleTest n lam s = some p) : 0 < p.1 := by
   unfold tripleTest at h
@@ -39,28 +39,29 @@ lemma triples_pos {n K0 X0 Y0 : ℕ} {ts : List ℕ} : ∀ p ∈ triples n K0 X0
     obtain ⟨β, -, hβ⟩ := List.mem_filterMap.mp hp
     exact tripleTest_pos hβ
 
-theorem rescale_soundL {lim n : ℕ} (h : rescaleOKL lim n = true) :
+theorem rescale_soundL {lim n : ℕ} {hint : List ℕ} (h : rescaleOKL lim n hint = true) :
     ∀ g, 0 < g → g ^ 3 * n < lim → ¬ Ta7.HasReps (g ^ 3 * n) 7 := by
   unfold rescaleOKL at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨hn, hK⟩, hX0⟩, hX⟩, hY⟩, hc⟩ := h
   intro g hg hgT
   apply count_sound n _ _ (fun lam x y ht hl => List.mem_dedup.mpr (mem_triples hn hX0 (by omega) hX hY
-    (fun d hd => mem_divisorsOf (by omega) hd) ht hl)) (fun p hp => triples_pos p (List.mem_dedup.mp hp)) hc g hg
+    (fun d hd => mem_divisorsOfH hint (by omega) hd) ht hl)) (fun p hp => triples_pos p (List.mem_dedup.mp hp)) hc g hg
   by_contra hgK
   push Not at hgK
   have : (icbrt ((lim - 1) / n) + 1) ^ 3 * n ≤ g ^ 3 * n :=
     Nat.mul_le_mul_right _ (Nat.pow_le_pow_left hgK 3)
   omega
 
-theorem rescale_sound {n : ℕ} (h : rescaleOK n = true) :
+theorem rescale_sound {n : ℕ} {hint : List ℕ} (h : rescaleOK n hint = true) :
     ∀ g, 0 < g → g ^ 3 * n < Ta7.T → ¬ Ta7.HasReps (g ^ 3 * n) 7 := rescale_soundL h
 
 def guard (a b c d : ℕ) : Bool :=
   decide (0 < b) && decide (b < d) && decide (d ≤ c) && decide (c < a) &&
     decide (a ^ 3 + b ^ 3 = c ^ 3 + d ^ 3) && decide (a ^ 3 + b ^ 3 < Ta7.T)
 
-def okFn (a b c d : ℕ) : Bool := !(guard a b c d) || rescaleOK (a ^ 3 + b ^ 3)
+def okFn (a b c d : ℕ) : Bool := !(guard a b c d) ||
+  rescaleOK (a ^ 3 + b ^ 3) (3 :: (factorList (a + b) ++ factorList (a ^ 2 + b ^ 2 - a * b)))
 
 /-- **Ta(7) from the checks.** -/
 theorem ta7_of_checks (tab : Array Ent) (amax VM : ℕ) (hT : tableOK tab = true)

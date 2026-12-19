@@ -92,3 +92,22 @@ theorem mem_divisorsOf {n d : ℕ} (hn : 0 < n) (hd : d ∣ n) : d ∈ divisorsO
       Nat.mod_eq_zero_of_dvd hd⟩
 
 end Ta7P
+
+namespace Ta7P
+
+/-- Divisors from an untrusted factor hint (falls back to `divisorsOf`). -/
+def divisorsOfH (n : ℕ) (hint : List ℕ) : List ℕ :=
+  let L := group (hint.mergeSort (· ≤ ·))
+  if ppOK n L then gen L else divisorsOf n
+
+theorem mem_divisorsOfH {n d : ℕ} (hint : List ℕ) (hn : 0 < n) (hd : d ∣ n) : d ∈ divisorsOfH n hint := by
+  unfold divisorsOfH
+  simp only
+  split_ifs with h
+  · simp only [ppOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
+    obtain ⟨⟨hprod, hprime⟩, hsort⟩ := h
+    apply mem_gen _ (fun pe hpe => checkPrime_sound 64 _ (hprime pe hpe)) hsort
+    rw [hprod]; exact hd
+  · exact mem_divisorsOf hn hd
+
+end Ta7P

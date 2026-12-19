@@ -41,7 +41,8 @@ def alphaMax (t δ Y0 K0 : ℕ) : ℕ :=
 
 def triples (n K0 X0 Y0 : ℕ) (ts : List ℕ) : List (ℕ × ℕ) :=
   ts.flatMap fun t => [1, 3].flatMap fun δ =>
-    (List.range' 1 (alphaMax t δ Y0 K0)).flatMap fun α =>
+    let alo := max 1 (Nat.sqrt (δ * X0 / t))
+    (List.range' alo (alphaMax t δ Y0 K0 + 1 - alo)).flatMap fun α =>
       if t * α ^ 3 % δ ≠ 0 then [] else
       let s := t * α ^ 3 / δ
       let lo := s / (Y0 * α)
@@ -131,7 +132,21 @@ theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X
       have : α ^ 3 < (icbrt (δ * Y0 * K0 / t) + 1) ^ 3 := lt_of_le_of_lt hαM hc
       exact Nat.lt_succ_iff.mp ((Nat.pow_lt_pow_iff_left (by norm_num)).mp this)
     · exact hαK
-  refine ⟨α, List.mem_range'_1.mpr ⟨hα0, by omega⟩, ?_⟩
+  have hαlo : Nat.sqrt (δ * X0 / t) ≤ α := by
+    have h1 : δ * X0 ≤ t * α ^ 2 := by
+      have : δ * (X0 * α) ≤ δ * s := Nat.mul_le_mul_left _ (le_trans
+        (Nat.mul_le_mul_left _ (Nat.le_of_dvd hl ⟨β, hab.symm⟩)) hsX)
+      have h2 : δ * X0 * α ≤ t * α ^ 2 * α := by
+        calc δ * X0 * α = δ * (X0 * α) := by ring
+          _ ≤ δ * s := this
+          _ = t * α ^ 3 := htα.symm
+          _ = t * α ^ 2 * α := by ring
+      exact Nat.le_of_mul_le_mul_right h2 hα0
+    have h3 : δ * X0 / t ≤ α * α := by
+      apply Nat.div_le_of_le_mul; rw [show t * (α * α) = t * α ^ 2 by ring]; exact h1
+    calc Nat.sqrt (δ * X0 / t) ≤ Nat.sqrt (α * α) := Nat.sqrt_le_sqrt h3
+      _ = α := Nat.sqrt_eq α
+  refine ⟨α, List.mem_range'_1.mpr ⟨max_le hα0 hαlo, by omega⟩, ?_⟩
   have hmod : t * α ^ 3 % δ = 0 := by rw [htα]; exact Nat.mul_mod_right _ _
   have hs' : t * α ^ 3 / δ = s := by rw [htα]; exact Nat.mul_div_cancel_left _ hδ0
   simp only [hmod, ne_eq, not_true_eq_false, ite_false, hs']

@@ -1,4 +1,5 @@
 import Ta7M.Checker
+import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-! Soundness of the row checker (see Checker.lean). -/
 set_option linter.unusedSectionVars false
 namespace Ta7E

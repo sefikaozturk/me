@@ -3,7 +3,6 @@ import Ta7M.LatticeR
 import Ta7M.Divisors
 import Ta7M.Gens
 import Ta7M.Cover2
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # The row checker and its soundness
 
