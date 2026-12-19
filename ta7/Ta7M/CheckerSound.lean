@@ -69,6 +69,39 @@ theorem found_in_latticeAllS (u v R D : ℤ) (α β γ η : Ta7.E) (t : ℤ) (ht
       rw [n1, n2, hq, ← ht2]; ring
     rw [key]
     exact mul_le_mul_of_nonneg_left hb hH.le
+theorem found_in_latticeAllT (u v R D : ℤ) (α β γ η : Ta7.E) (t : ℤ) (ht : t ≠ 0)
+    (hJ : Ta7.Je u v α β γ = ⟨t * η.x, t * η.y⟩) (hD : (t.natAbs : ℤ) ∣ D)
+    (hb : D / t.natAbs * γ.norm + t.natAbs * η.norm ≤ 6 * v * R)
+    (f : ℤ × ℤ → Bool)
+    (hL : Ta7.latticeAllT (Ta7.Je u v α β ⟨1, 0⟩).x (Ta7.Je u v α β ⟨0, 1⟩).x
+            (Ta7.Je u v α β ⟨1, 0⟩).y (Ta7.Je u v α β ⟨0, 1⟩).y D t.natAbs (6 * v * R) f = true) :
+    f (γ.x, γ.y) = true := by
+  have hlin := Ta7.Je_linear u v α β γ
+  rw [hJ] at hlin
+  simp only [Ta7.E.mk.injEq] at hlin
+  obtain ⟨l1, l2⟩ := hlin
+  have hH : (0 : ℤ) < t.natAbs := by have := Int.natAbs_pos.mpr ht; exact_mod_cast this
+  have hHt : (t.natAbs : ℤ) ∣ t := Int.natAbs_dvd.mpr (dvd_refl t)
+  apply Ta7.latticeAllT_complete _ _ _ _ D t.natAbs _ γ.x γ.y f hL hH
+  · rw [mul_comm (Ta7.Je u v α β ⟨1, 0⟩).x, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).x, ← l1]
+    exact dvd_mul_of_dvd_left hHt _
+  · rw [mul_comm (Ta7.Je u v α β ⟨1, 0⟩).y, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).y, ← l2]
+    exact dvd_mul_of_dvd_left hHt _
+  · unfold Ta7.Qform
+    rw [mul_comm (Ta7.Je u v α β ⟨1, 0⟩).x, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).x, ← l1,
+        mul_comm (Ta7.Je u v α β ⟨1, 0⟩).y, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).y, ← l2]
+    obtain ⟨q, hq⟩ := hD
+    have hqd : D / (t.natAbs : ℤ) = q := by rw [hq]; exact Int.mul_ediv_cancel_left q hH.ne'
+    rw [hqd] at hb
+    have ht2 : (t.natAbs : ℤ) * t.natAbs = t * t := by
+      rw [← Int.natCast_mul, Int.natAbs_mul_self]
+    have key : D * Ta7.E.norm ⟨γ.x, γ.y⟩ + Ta7.E.norm ⟨t * η.x, t * η.y⟩
+        = t.natAbs * (q * γ.norm + t.natAbs * η.norm) := by
+      have n1 : Ta7.E.norm ⟨t * η.x, t * η.y⟩ = (t * t) * η.norm := by simp only [Ta7.E.norm]; ring
+      have n2 : Ta7.E.norm ⟨γ.x, γ.y⟩ = γ.norm := rfl
+      rw [n1, n2, hq, ← ht2]; ring
+    rw [key]
+    exact mul_le_mul_of_nonneg_left hb hH.le
 end Ta7E
 
 namespace Ta7K
@@ -309,7 +342,7 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   have hl := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) t.natAbs hHmem
   unfold latticeOK at hl
   simp only at hl
-  have hp := Ta7E.found_in_latticeAllS (u : ℤ) (vv : ℤ) Rz (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3))
+  have hp := Ta7E.found_in_latticeAllT (u : ℤ) (vv : ℤ) Rz (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3))
     (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs)) (Ta7E.toCore γ) (Ta7E.toCore η) t ht hJ htD hbd6 _ hl
   unfold pointOK at hp
   rw [Jlin_eq] at hp

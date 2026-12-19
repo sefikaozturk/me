@@ -149,6 +149,25 @@ factor D = 3Δ·M with a per-row sieve, and prune the t, α loops of the rescali
 
 About 5,000 lines of Lean, all checked.
 
+## Small-number lattice step (Dec 19, night)
+
+`LatticeT.lean` (proved): a Hermite basis of {γ : H ∣ Jγ} with entries ≤ H (`congStep`,
+`hnfBasis`, modular inverse checked at run time), reduction and enumeration with the form
+F = K·N(γ) + H·N(η) = Qform/H (`qform_split`), so numbers stay near L = 6vR instead of H·L.
+`latticeAllT_complete` has the same statement as before; the checker uses it. Result: ~1.5×.
+Row v = 1,694,061: 237 s → 154 s. Same answers on all test lattices.
+
+Lattice counts, ours vs C++: v = 1,694,061: 9.4M vs 3.2M; v = 538,707: 34.3M vs 13.5M;
+v = 8,629: 0.41M vs 0.27M. Per lattice ~16 µs vs ~45 ns.
+
+What remains for an affordable run (both needed):
+1. Page 8 split: B = gcd(H/k, Δ), C = gcd(K/k, Δ) with (B, C) the table's split. Our proved
+   identities `ident_minus`/`ident_plus` give 3(vP − uQ) = −2tF and 3(vP + uQ) = −2KG; what is
+   missing is B·C = Δ for the cross-sum gcds and the p-adic argument of page 8. Then only H whose
+   gap part is admissible are tried, and only multiples of 3 when 3 ∣ Δ (≈3× fewer lattices).
+2. A 64-bit lattice kernel (Int64 with checked bounds, falling back to the Int version), for
+   another ~10×.
+
 ## Search speed, measured honestly (Dec 19, evening)
 
 Changes today, all proved: `gens` in O(√v) steps; `gens v` and the divisor list hoisted out of the

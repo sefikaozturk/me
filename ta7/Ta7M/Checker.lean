@@ -1,5 +1,6 @@
 import Ta7M.Table
 import Ta7M.LatticeFast
+import Ta7M.LatticeT
 import Ta7M.Divisors
 import Ta7M.Gens
 import Ta7M.Cover2
@@ -58,7 +59,7 @@ def latticeOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : T
   let D := 3 * (v ^ 3 - u ^ 3)
   let c1 := Ta7.Je u v α β ⟨1, 0⟩
   let c2 := Ta7.Je u v α β ⟨0, 1⟩
-  Ta7.latticeAllS c1.x c2.x c1.y c2.y D H (H * (6 * v * Rz)) (pointOK ok u v α β H c1 c2)
+  Ta7.latticeAllT c1.x c2.x c1.y c2.y D H (6 * v * Rz) (pointOK ok u v α β H c1 c2)
 
 /-- The part of `admissible` that does not depend on the split (cheap, tested first). -/
 def bucketOK (tab : Array Ent) (v Δ : ℕ) : Bool :=

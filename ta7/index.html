@@ -43,7 +43,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 
 </ul>
 <h2>Files</h2>
-<p><a href="ta7-lean.zip">Download everything (zip)</a>. 6,907 lines of Lean in total.</p>
+<p><a href="ta7-lean.zip">Download everything (zip)</a>. 7,245 lines of Lean in total.</p>
 <ul>
 <li><a href="Ta7M/Bracket.lean">Bracket.lean</a> Bounding a pair’s normalized sum with integer inequalities only (page 10) <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Cells.lean">Cells.lean</a> Each sixth split into 128 cells; integer cell brackets (page 10) <span class="byline">(96 lines)</span></li>
@@ -68,8 +68,9 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/Scan.lean">Scan.lean</a> Loops that accumulate results without building lists, with membership lemmas <span class="byline">(86 lines)</span></li>
 <li><a href="Ta7M/FastFloat.lean">FastFloat.lean</a> Untrusted fast conversion of large integers to floating point <span class="byline">(20 lines)</span></li>
 <li><a href="Ta7M/FastSqrt.lean">FastSqrt.lean</a> Compiled Nat.sqrt from a checked floating-point guess, proved equal (csimp) <span class="byline">(41 lines)</span></li>
-<li><a href="Ta7M/Checker.lean">Checker.lean</a> The row checker: the whole search for one row <span class="byline">(91 lines)</span></li>
-<li><a href="Ta7M/CheckerSound.lean">CheckerSound.lean</a> <code>search_sound</code>: the search misses no primitive equality <span class="byline">(335 lines)</span></li>
+<li><a href="Ta7M/LatticeT.lean">LatticeT.lean</a> Lattice step with small numbers: Hermite basis with entries at most H, form Qform/H (proved complete) <span class="byline">(304 lines)</span></li>
+<li><a href="Ta7M/Checker.lean">Checker.lean</a> The row checker: the whole search for one row <span class="byline">(92 lines)</span></li>
+<li><a href="Ta7M/CheckerSound.lean">CheckerSound.lean</a> <code>search_sound</code>: the search misses no primitive equality <span class="byline">(368 lines)</span></li>
 <li><a href="Ta7M/Divisors.lean">Divisors.lean</a> Complete divisor lists from certified factorizations <span class="byline">(113 lines)</span></li>
 <li><a href="Ta7M/Choose.lean">Choose.lean</a> The minimizing projection and both page-4 inequalities <span class="byline">(113 lines)</span></li>
 <li><a href="Ta7M/Core/Basic.lean">Core/Basic.lean</a> Statement; the seven representations of T; sixths of the interval; pigeonhole <span class="byline">(83 lines)</span></li>
@@ -91,7 +92,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/Normalize.lean">Normalize.lean</a> Generators in the 30° sector (up to sign for β) <span class="byline">(172 lines)</span></li>
 <li><a href="Ta7M/Pratt.lean">Pratt.lean</a> Verified primality: a table below 2¹⁷, trial division below 2³⁴, Pratt certificates above <span class="byline">(286 lines)</span></li>
 <li><a href="Ta7M/ProjFacts.lean">ProjFacts.lean</a> The three projections satisfy the coverage hypotheses <span class="byline">(89 lines)</span></li>
-<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(260 lines)</span></li>
+<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(279 lines)</span></li>
 <li><a href="Ta7M/Rescale.lean">Rescale.lean</a> Representations of n·k³ ↔ reduced triples; lcm closure (pages 16, 18) <span class="byline">(139 lines)</span></li>
 </ul>
 <h2>Building</h2>
