@@ -119,7 +119,23 @@ Z₁ = αηγ and flips the sign s on β. For k = 1 the trace argument forces π
 works. For k = 3 the sign is the one with Tr α ≡ Tr β (mod 3), and only H divisible by 3 occur.
 This halves the lattices everywhere, and more for 3 ∣ Δ. Plan: a lemma `flip_pi` (decomposition
 with π ∣ γ or π ∣ η ↦ one with −s, still primitive), then `covered_signed` (s = +1 for k = 1,
-s = prescribed for k = 3), then drop the sign loop in `checkRow`. Multiples test: 6–126 ms per equality vs 7 µs; next is
+s = prescribed for k = 3), then drop the sign loop in `checkRow`.
+
+Proof plan (written Dec 19, to execute next):
+* Facts in ℤ[ρ] with π = 2ρ−1: Z ≡ a−b (mod π) for Z = a+bρ; π ∣ Z ⟺ 3 ∣ Tr Z = 2a+b
+  ⟺ 3 ∣ N(Z); Tr(pairE x y) = x+y; γ̄ ≡ γ (mod π); quotient by π: Z/π = −Zπ/3.
+* Where to insert: in `covered_normalized` (Cover2.lean) after `normalize_beta` gives
+  (s, β₂, η₂, γ₂) with Z₁ = α₁η₂γ₂, Z₂ = (sβ₂)η₂γ̄₂ and η₂, γ₂ primitive; `lattice_part`
+  accepts any such decomposition.
+* Not both π ∣ η₂ and π ∣ γ₂ (else 3 ∣ Z₁, Z₂, contradicting `hprim`).
+* Flip (FlipPi.lean): if π ∣ γ₂, use (πη₂, γ₂/π) with −s; if π ∣ η₂, use (η₂/π, πγ₂). The new
+  pair stays primitive: a prime p ∣ πη₂ gives p ∣ 3η₂, and p = 3 would force π ∣ η₂.
+* k = 1 (3 ∤ Δ): x³+y³ = z³+w³ gives 3 ∣ h = AΔ, so 3 ∣ A and 3 divides both traces Au, Av, so
+  π ∣ Z₁, Z₂. u ≢ v (mod 3) and norms are 0 or 1 mod 3, so one of α, β is prime to π, which
+  forces π ∣ η₂γ₂. Flip if s = −1, giving s = +1.
+* k = 3 (3 ∣ Δ): u ≡ v ≢ 0 (mod 3), so π ∤ α, β. If π ∤ η₂γ₂: Z₁ ≡ −Au, Z₂ ≡ −Av (mod π),
+  3 ∤ A, and α ≡ sβ (mod π), i.e. Tr α ≡ s·Tr β (mod 3). If π ∣ η₂γ₂: flip to that sign.
+* Checker: s := 1 if 3 ∤ Δ, else the s with Tr α ≡ s Tr β (mod 3). Multiples test: 6–126 ms per equality vs 7 µs; next is
 the page-17 local rule.
 
 **What remains is computation.** Evaluate the row checks (compiled), split into chunks.
