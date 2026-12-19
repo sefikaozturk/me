@@ -110,7 +110,16 @@ Astra on row 8629: 268,130 lattices, 30.9 M points, 1.1 s.
 Done so far (Dec 19): one sorted call per point instead of 24 orderings (`sort_mem`), and J from
 precomputed columns (`Jlin_eq`). Row 8629: points 461 s → 148 s, total 521 s → 216 s. A list-free enumeration
 (LatticeFast.lean, proved equal) gave no further gain: the remaining ~1 µs per point is the
-enumeration and decoding itself. Next gains must come from fewer points: k = 3, page 8, page 9. Multiples test: 6–126 ms per equality vs 7 µs; next is
+enumeration and decoding itself. Next gains must come from fewer points: k = 3, page 8, page 9.
+
+**Analysis of k = 3 (page 7), Dec 19.** Dividing J by 3 does not by itself remove any point:
+D'N(γ)+N(J'γ) ≤ H'·2vR is the same ellipse as DN(γ)+N(Jγ) ≤ H·6vR with H = 3H'. The real
+saving is the sign. Since π̄ = −π for π = 2ρ−1, moving a factor π between η and γ keeps
+Z₁ = αηγ and flips the sign s on β. For k = 1 the trace argument forces π ∣ ηγ, so s = +1 always
+works. For k = 3 the sign is the one with Tr α ≡ Tr β (mod 3), and only H divisible by 3 occur.
+This halves the lattices everywhere, and more for 3 ∣ Δ. Plan: a lemma `flip_pi` (decomposition
+with π ∣ γ or π ∣ η ↦ one with −s, still primitive), then `covered_signed` (s = +1 for k = 1,
+s = prescribed for k = 3), then drop the sign loop in `checkRow`. Multiples test: 6–126 ms per equality vs 7 µs; next is
 the page-17 local rule.
 
 **What remains is computation.** Evaluate the row checks (compiled), split into chunks.
