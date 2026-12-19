@@ -97,9 +97,16 @@ No `sorry`, no `native_decide`.
 **Speed status (Dec 19, compiled `ta7run`, row v = 8629):** verified search 521 s vs Astra's C++
 1.1 s. Profile: 825,100 lattices (Astra 268,130), 213 M points (Astra 30.9 M); lattice setup
 65 s; per-point decode ~1.9 µs (Astra ~36 ns). Points whose roots exceed R are now rejected
-before the 24 orderings (397 s). Next: (1) page 8–9 caps (≈7× fewer points, 3× fewer
-lattices), (2) a cheap norm pre-filter v·N(η)·N(γ) < 3R² before decoding, (3) linear J via
-precomputed columns (`Je_linear`). Multiples test: 6–126 ms per equality vs 7 µs; next is
+before the 24 orderings (397 s). A norm pre-filter (v·N(η)·N(γ) ≤ 3R²) was tried and removed:
+nearly all of the 213 M points pass it, so they are not large-root junk. The gap is structural.
+Astra's `work()` (conics.hpp) differs in four ways, all to be formalized:
+(a) k = 3 when 3 ∣ Δ (J/3, D/9, bound 2vR instead of 6vR);
+(b) page 8: H = m·b, K = t·c with (b,c) a table-admissible split of Δ and m·t = M, instead of
+every divisor of D;
+(c) page 9 caps per bucket: K ≤ L_G, H ≤ L_F, G ≤ L_G/K, F ≤ L_F/H, P ≤ L_P;
+(d) orientation: enumerate γ (lattice mod H) or η (adjugate lattice mod K), whichever side is
+smaller.
+Astra on row 8629: 268,130 lattices, 30.9 M points, 1.1 s. Multiples test: 6–126 ms per equality vs 7 µs; next is
 the page-17 local rule.
 
 **What remains is computation.** Evaluate the row checks (compiled), split into chunks.
