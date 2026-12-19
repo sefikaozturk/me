@@ -1,6 +1,8 @@
 import Ta7M.RescaleNT
 import Ta7M.RescaleCount
 import Ta7M.Divisors
+import Ta7M.AllowedGen
+import Ta7M.Prefilter
 /-!
 # Pages 16–18: enumerating reduced triples, and the complete multiples test
 
@@ -25,14 +27,17 @@ def tripleTest (n lam s : ℕ) : Option (ℕ × ℕ) :=
   let y := (s + d) / 2
   if 0 < x ∧ x ≤ y ∧ x ^ 3 + y ^ 3 = N ∧ Nat.gcd (Nat.gcd x y) lam = 1 then some (lam, x) else none
 
-/-- Untrusted integer cube root (floor), by bisection. -/
-def icbrt (M : ℕ) : ℕ := go 0 (M + 1) 128
+/-- Untrusted integer cube root (floor): a floating-point guess, corrected by a few steps. -/
+def icbrt (M : ℕ) : ℕ :=
+  let c0 := (Float.ofNat M).cbrt.floor.toUInt64.toNat
+  down (up c0 64) 64
 where
-  go (lo hi : ℕ) : ℕ → ℕ
-    | 0 => lo
-    | f + 1 => if hi ≤ lo + 1 then lo else
-        let mid := (lo + hi) / 2
-        if mid ^ 3 ≤ M then go mid hi f else go lo mid f
+  up (c : ℕ) : ℕ → ℕ
+    | 0 => c
+    | f + 1 => if (c + 1) ^ 3 ≤ M then up (c + 1) f else c
+  down (c : ℕ) : ℕ → ℕ
+    | 0 => c
+    | f + 1 => if M < c ^ 3 ∧ 0 < c then down (c - 1) f else c
 
 def alphaMax (t δ Y0 K0 : ℕ) : ℕ :=
   let M := δ * Y0 * K0 / t
@@ -40,14 +45,17 @@ def alphaMax (t δ Y0 K0 : ℕ) : ℕ :=
   if M < (c + 1) ^ 3 then min K0 c else K0
 
 def triples (n K0 X0 Y0 : ℕ) (ts : List ℕ) : List (ℕ × ℕ) :=
+  let n4 := 4 * n % 623645
   ts.flatMap fun t => [1, 3].flatMap fun δ =>
     let alo := max 1 (Nat.sqrt (δ * X0 / t))
     (List.range' alo (alphaMax t δ Y0 K0 + 1 - alo)).flatMap fun α =>
-      if t * α ^ 3 % δ ≠ 0 then [] else
+      if t * α ^ 3 % δ ≠ 0 ∨ (δ = 3) ≠ (α % 3 = 0) then [] else
       let s := t * α ^ 3 / δ
       let lo := s / (Y0 * α)
       let hi := min (K0 / α) (s / (X0 * α))
-      (List.range' lo (hi + 1 - lo)).filterMap fun β => tripleTest n (α * β) s
+      let lo' := lo + (7 - lo % 6) % 6
+      (List.range' lo' (if lo' ≤ hi then (hi - lo') / 6 + 1 else 0) 6).filterMap fun β =>
+        if preOK n4 t δ β s then tripleTest n (α * β) s else none
 
 lemma sum_cube_le (x y : ℕ) : (x + y) ^ 3 ≤ 4 * (x ^ 3 + y ^ 3) := by
   nlinarith [sq_nonneg ((x : ℤ) - y), mul_self_nonneg ((x : ℤ) + y), sq_nonneg ((x:ℤ)+y),
@@ -83,7 +91,10 @@ theorem tripleTest_complete {n lam x y : ℕ} (ht : IsTriple n lam x y) :
 
 
 theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X0) (hY0 : 0 < Y0)
-    (hX : X0 ^ 3 ≤ n) (hY : 4 * n ≤ Y0 ^ 3) (hts : ∀ d, d ∣ 3 * n → d ∈ ts)
+    (hX : X0 ^ 3 ≤ n) (hY : 4 * n ≤ Y0 ^ 3)
+    (hts : ∀ d, d ∣ 3 * n → (∀ p, p.Prime →
+      ruleB p ((3 * n).factorization p) (d.factorization p) = true) →
+      X0 / K0 ^ 2 ≤ d → d ≤ 3 * Y0 * K0 → d ∈ ts)
     {lam x y : ℕ} (ht : IsTriple n lam x y) (hK : lam ≤ K0) : (lam, x) ∈ triples n K0 X0 Y0 ts := by
   have ht' := ht
   obtain ⟨hx, hxy, hl, heq, hred⟩ := ht'
@@ -115,12 +126,48 @@ theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X
     exact (Nat.pow_le_pow_iff_left (by norm_num)).mp h1
   unfold triples
   rw [List.mem_flatMap]
-  refine ⟨t, hts t htd, ?_⟩
+  have hrule : ∀ p, p.Prime →
+      ruleB p ((3 * n).factorization p) (t.factorization p) = true := by
+    intro p hp
+    unfold ruleB
+    by_cases hp3 : p = 3
+    · rw [if_pos hp3, hp3]
+      have f3 : (3 * n).factorization 3 - 1 = n.factorization 3 := by
+        rw [Nat.factorization_mul (by norm_num) hn.ne', Finsupp.add_apply,
+          Nat.Prime.factorization_self Nat.prime_three]; omega
+      rw [f3]
+      exact allowed3B_of (local_rule3 ht hab hcop hαs htα)
+    rw [if_neg hp3]
+    have f3 : (3 * n).factorization p = n.factorization p := by
+      rw [Nat.factorization_mul (by norm_num) hn.ne', Finsupp.add_apply,
+        Nat.factorization_eq_zero_of_not_dvd (fun h => hp3 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h)),
+        zero_add]
+    rw [f3]
+    exact allowedB_of (local_rule hp hp3 ht hab hcop hαs htα)
+  have hαK : α ≤ K0 := le_trans (Nat.le_of_dvd hl ⟨β, hab.symm⟩) hK
+  have hδ3 : δ ≤ 3 := by rw [hδ]; split_ifs <;> norm_num
+  have htlo : X0 / K0 ^ 2 ≤ t := by
+    apply Nat.div_le_of_le_mul
+    have h1 : X0 * α ≤ s := le_trans (Nat.mul_le_mul_left _ (Nat.le_of_dvd hl ⟨β, hab.symm⟩)) hsX
+    have h2 : X0 * α ≤ t * α ^ 2 * α := by
+      calc X0 * α ≤ s := h1
+        _ ≤ δ * s := Nat.le_mul_of_pos_left _ hδ0
+        _ = t * α ^ 3 := htα.symm
+        _ = t * α ^ 2 * α := by ring
+    have h3 : X0 ≤ t * α ^ 2 := Nat.le_of_mul_le_mul_right h2 hα0
+    calc X0 ≤ t * α ^ 2 := h3
+      _ ≤ t * K0 ^ 2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hαK 2)
+      _ = K0 ^ 2 * t := by ring
+  have hthi : t ≤ 3 * Y0 * K0 := by
+    calc t ≤ t * α ^ 3 := Nat.le_mul_of_pos_right _ hα3
+      _ = δ * s := htα
+      _ ≤ 3 * (Y0 * lam) := Nat.mul_le_mul hδ3 hsY
+      _ ≤ 3 * Y0 * K0 := by rw [mul_assoc]; exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hK)
+  refine ⟨t, hts t htd hrule htlo hthi, ?_⟩
   rw [List.mem_flatMap]
   refine ⟨δ, by rw [hδ]; split_ifs <;> simp, ?_⟩
   rw [List.mem_flatMap]
   -- α is in range
-  have hαK : α ≤ K0 := le_trans (Nat.le_of_dvd hl ⟨β, hab.symm⟩) hK
   have hαM : α ^ 3 ≤ δ * Y0 * K0 / t := by
     rw [Nat.le_div_iff_mul_le ht0, mul_comm, htα]
     calc δ * s ≤ δ * (Y0 * lam) := Nat.mul_le_mul_left _ hsY
@@ -149,19 +196,55 @@ theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X
   refine ⟨α, List.mem_range'_1.mpr ⟨max_le hα0 hαlo, by omega⟩, ?_⟩
   have hmod : t * α ^ 3 % δ = 0 := by rw [htα]; exact Nat.mul_mod_right _ _
   have hs' : t * α ^ 3 / δ = s := by rw [htα]; exact Nat.mul_div_cancel_left _ hδ0
-  simp only [hmod, ne_eq, not_true_eq_false, ite_false, hs']
+  have hδα : (δ = 3) = (α % 3 = 0) := by
+    apply propext; rw [hδ]
+    by_cases h3 : 3 ∣ α
+    · simp [h3, Nat.mod_eq_zero_of_dvd h3]
+    · simp only [h3, if_false]; constructor
+      · intro h; omega
+      · intro h; exact absurd (Nat.dvd_of_mod_eq_zero h) h3
+  have hcond : ¬ (t * α ^ 3 % δ ≠ 0 ∨ (δ = 3) ≠ (α % 3 = 0)) := by
+    rw [hmod, hδα]; simp
+  rw [if_neg hcond]
+  simp only [hs']
   rw [List.mem_filterMap]
-  refine ⟨β, List.mem_range'_1.mpr ⟨?_, ?_⟩, ?_⟩
-  · apply Nat.div_le_of_le_mul; rw [← hab] at hsY; calc s ≤ Y0 * (α * β) := hsY
+  have hb6 : β % 6 = 1 := beta_mod6 ht hab hcop
+  have hβlo : s / (Y0 * α) ≤ β := by
+    apply Nat.div_le_of_le_mul; rw [← hab] at hsY; calc s ≤ Y0 * (α * β) := hsY
       _ = Y0 * α * β := by ring
-  · have h1 : β ≤ K0 / α := by
+  have hβhi : β ≤ min (K0 / α) (s / (X0 * α)) := by
+    have h1 : β ≤ K0 / α := by
       rw [Nat.le_div_iff_mul_le hα0]; rw [← hab] at hK; linarith [mul_comm α β]
     have h2 : β ≤ s / (X0 * α) := by
       rw [Nat.le_div_iff_mul_le (Nat.mul_pos hX0 hα0)]; rw [← hab] at hsX
       calc β * (X0 * α) = X0 * (α * β) := by ring
         _ ≤ s := hsX
-    have := le_min h1 h2
+    exact le_min h1 h2
+  -- the prefilter passes
+  have hle : x * y ≤ x ^ 2 + y ^ 2 := by nlinarith
+  have hN : n * lam ^ 3 = s * (x ^ 2 + y ^ 2 - x * y) := by rw [← heq]; exact (sQ x y).symm
+  have hnQ : n * δ * β ^ 3 = t * (x ^ 2 + y ^ 2 - x * y) := by
+    have h1 : α ^ 3 * (n * δ * β ^ 3) = α ^ 3 * (t * (x ^ 2 + y ^ 2 - x * y)) := by
+      calc α ^ 3 * (n * δ * β ^ 3) = δ * (n * (α * β) ^ 3) := by ring
+        _ = δ * (s * (x ^ 2 + y ^ 2 - x * y)) := by rw [hab, hN]
+        _ = (δ * s) * (x ^ 2 + y ^ 2 - x * y) := by ring
+        _ = (t * α ^ 3) * (x ^ 2 + y ^ 2 - x * y) := by rw [htα]
+        _ = α ^ 3 * (t * (x ^ 2 + y ^ 2 - x * y)) := by ring
+    exact Nat.eq_of_mul_eq_mul_left hα3 h1
+  have h4Q : 4 * (x ^ 2 + y ^ 2 - x * y) = s ^ 2 + 3 * (y - x) ^ 2 := by
+    rw [hsdef]; zify [hle, hxy]; ring
+  have hpre : 4 * n * δ * β ^ 3 = t * s ^ 2 + 3 * t * (y - x) ^ 2 := by
+    calc 4 * n * δ * β ^ 3 = 4 * (n * δ * β ^ 3) := by ring
+      _ = t * (4 * (x ^ 2 + y ^ 2 - x * y)) := by rw [hnQ]; ring
+      _ = t * s ^ 2 + 3 * t * (y - x) ^ 2 := by rw [h4Q]; ring
+  refine ⟨β, ?_, ?_⟩
+  · rw [List.mem_range']
+    set lo := s / (Y0 * α)
+    set hi := min (K0 / α) (s / (X0 * α))
+    have hlo' : lo + (7 - lo % 6) % 6 ≤ β := by omega
+    refine ⟨(β - (lo + (7 - lo % 6) % 6)) / 6, ?_, by omega⟩
+    rw [if_pos (by omega)]
     omega
-  · rw [hab]; exact tripleTest_complete ht
+  · rw [if_pos (preOK_of hpre), hab]; exact tripleTest_complete ht
 
 end Ta7N

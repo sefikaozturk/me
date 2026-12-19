@@ -149,6 +149,20 @@ factor D = 3Δ·M with a per-row sieve, and prune the t, α loops of the rescali
 
 About 5,000 lines of Lean, all checked.
 
+## Multiples test speed-up (Dec 19)
+
+All proved, axioms still propext, Classical.choice, Quot.sound:
+* `local_rule` (p ≠ 3) and `local_rule3` (p = 3): the exponent of each prime in t is restricted.
+* `genR` / `mem_genR`: only permitted t in [X₀/K₀², 3Y₀K₀] are generated, with pruning.
+* `beta_mod6`: β ≡ 1 (mod 6), so the β loop steps by 6.
+* `preOK_of`: a square test modulo 623,645 = 5·11·17·23·29 runs before the exact test.
+* `icbrt` now starts from a floating-point guess (untrusted; every use is checked).
+
+Compiled timings per equality: row 2000 (v = 8629) 50 ms → 1.4 ms; row 100000 6 ms → 0.6 ms.
+The Boyer paths still give "no multiple below T" and find the seven pairs at T.
+Next: cheaper factoring and prime certificates (now most of the cost on high rows), and the
+search caps of pages 8–9.
+
 ## Remaining (plan, Dec 18)
 
 **A. Search checker** — DONE (`search_sound`); remaining work there is speed (row sieve for M, compiled run) (`checkRow tab v : Bool`, one row of 586,839, executed compiled):

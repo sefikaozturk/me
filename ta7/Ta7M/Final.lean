@@ -17,7 +17,7 @@ def rescaleOKL (lim n : ℕ) (hint : List ℕ := []) : Bool :=
   let X0 := icbrt n
   let Y0 := icbrt (4 * n) + 1
   decide (0 < n) && decide (lim ≤ (K0 + 1) ^ 3 * n) && decide (0 < X0) && decide (X0 ^ 3 ≤ n) &&
-    decide (4 * n ≤ Y0 ^ 3) && countOK K0 (triples n K0 X0 Y0 (divisorsOfH (3 * n) hint)).dedup
+    decide (4 * n ≤ Y0 ^ 3) && countOK K0 (triples n K0 X0 Y0 (tsRange (3 * n) (X0 / K0 ^ 2) (3 * Y0 * K0) hint)).dedup
 
 def rescaleOK (n : ℕ) (hint : List ℕ := []) : Bool := rescaleOKL Ta7.T n hint
 
@@ -33,11 +33,13 @@ lemma triples_pos {n K0 X0 Y0 : ℕ} {ts : List ℕ} : ∀ p ∈ triples n K0 X0
   unfold triples at hp
   simp only [List.mem_flatMap] at hp
   obtain ⟨t, -, δ, -, α, -, hp⟩ := hp
-  by_cases hc : t * α ^ 3 % δ ≠ 0
+  by_cases hc : (t * α ^ 3 % δ ≠ 0 ∨ (δ = 3) ≠ (α % 3 = 0))
   · rw [if_pos hc] at hp; simp at hp
   · rw [if_neg hc] at hp
     obtain ⟨β, -, hβ⟩ := List.mem_filterMap.mp hp
-    exact tripleTest_pos hβ
+    split at hβ
+    · exact tripleTest_pos hβ
+    · simp at hβ
 
 theorem rescale_soundL {lim n : ℕ} {hint : List ℕ} (h : rescaleOKL lim n hint = true) :
     ∀ g, 0 < g → g ^ 3 * n < lim → ¬ Ta7.HasReps (g ^ 3 * n) 7 := by
@@ -46,7 +48,7 @@ theorem rescale_soundL {lim n : ℕ} {hint : List ℕ} (h : rescaleOKL lim n hin
   obtain ⟨⟨⟨⟨⟨hn, hK⟩, hX0⟩, hX⟩, hY⟩, hc⟩ := h
   intro g hg hgT
   apply count_sound n _ _ (fun lam x y ht hl => List.mem_dedup.mpr (mem_triples hn hX0 (by omega) hX hY
-    (fun d hd => mem_divisorsOfH hint (by omega) hd) ht hl)) (fun p hp => triples_pos p (List.mem_dedup.mp hp)) hc g hg
+    (fun d hd hall hlo hhi => mem_tsRange hint (by omega) hd hall hlo hhi) ht hl)) (fun p hp => triples_pos p (List.mem_dedup.mp hp)) hc g hg
   by_contra hgK
   push Not at hgK
   have : (icbrt ((lim - 1) / n) + 1) ^ 3 * n ≤ g ^ 3 * n :=
