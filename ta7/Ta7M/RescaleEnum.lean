@@ -3,6 +3,7 @@ import Ta7M.RescaleCount
 import Ta7M.Divisors
 import Ta7M.AllowedGen
 import Ta7M.Prefilter
+import Ta7M.Scan
 /-!
 # Pages 16–18: enumerating reduced triples, and the complete multiples test
 
@@ -15,7 +16,7 @@ namespace Ta7N
 open Ta7R Ta7P
 
 def tripleTest (n lam s : ℕ) : Option (ℕ × ℕ) :=
-  let N := n * lam ^ 3
+  let N := n * (lam * lam * lam)
   if s = 0 ∨ lam = 0 ∨ N % s ≠ 0 then none else
   let Q := N / s
   if 4 * Q < s * s then none else
@@ -25,7 +26,7 @@ def tripleTest (n lam s : ℕ) : Option (ℕ × ℕ) :=
   if d * d ≠ D / 3 ∨ s < d ∨ (s - d) % 2 ≠ 0 then none else
   let x := (s - d) / 2
   let y := (s + d) / 2
-  if 0 < x ∧ x ≤ y ∧ x ^ 3 + y ^ 3 = N ∧ Nat.gcd (Nat.gcd x y) lam = 1 then some (lam, x) else none
+  if 0 < x ∧ x ≤ y ∧ x * x * x + y * y * y = N ∧ Nat.gcd (Nat.gcd x y) lam = 1 then some (lam, x) else none
 
 /-- Untrusted integer cube root (floor): a floating-point guess, corrected by a few steps. -/
 def icbrt (M : ℕ) : ℕ :=
@@ -34,28 +35,64 @@ def icbrt (M : ℕ) : ℕ :=
 where
   up (c : ℕ) : ℕ → ℕ
     | 0 => c
-    | f + 1 => if (c + 1) ^ 3 ≤ M then up (c + 1) f else c
+    | f + 1 => if (c + 1) * (c + 1) * (c + 1) ≤ M then up (c + 1) f else c
   down (c : ℕ) : ℕ → ℕ
     | 0 => c
-    | f + 1 => if M < c ^ 3 ∧ 0 < c then down (c - 1) f else c
+    | f + 1 => if M < c * c * c ∧ 0 < c then down (c - 1) f else c
 
 def alphaMax (t δ Y0 K0 : ℕ) : ℕ :=
   let M := δ * Y0 * K0 / t
   let c := icbrt M
-  if M < (c + 1) ^ 3 then min K0 c else K0
+  if M < (c + 1) * (c + 1) * (c + 1) then min K0 c else K0
+
+/-- One value of `α` (with its `δ`): scan `β ≡ 1 (mod 6)` in range, two square prefilters, then
+the exact test. `n41 = 4n mod R₁`, `n42 = 4n mod R₂`. -/
+def alphaBody (n K0 X0 Y0 t δ n41 n42 α : ℕ) (acc : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  let ta := t * (α * α * α)
+  if ta % δ ≠ 0 then acc else
+  let s := ta / δ
+  let lo := s / (Y0 * α)
+  let hi := min (K0 / α) (s / (X0 * α))
+  let lo' := lo + (7 - lo % 6) % 6
+  let nd1 := n41 * δ % R1
+  let nd2 := n42 * δ % R2
+  let t31 := 3 * t % R1
+  let t32 := 3 * t % R2
+  let c1 := cOf R1 t s
+  let c2 := cOf R2 t s
+  scan (fun β acc => consOpt (if preCore R1 sqTabR nd1 t31 c1 β && preCore R2 sqTabR2 nd2 t32 c2 β
+      then tripleTest n (α * β) s else none) acc) 6 lo' (if lo' ≤ hi then (hi - lo') / 6 + 1 else 0) acc
+
+/-- One `t`: `δ = 1` with `3 ∤ α`, and `δ = 3` with `3 ∣ α`. -/
+def tBody (n K0 X0 Y0 n41 n42 t : ℕ) (acc : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
+  let alo1 := max 1 (Nat.sqrt (1 * X0 / t))
+  let am1 := alphaMax t 1 Y0 K0
+  let acc := scan (fun α acc => if α % 3 = 0 then acc else alphaBody n K0 X0 Y0 t 1 n41 n42 α acc)
+    1 alo1 (am1 + 1 - alo1) acc
+  let alo3 := max 1 (Nat.sqrt (3 * X0 / t))
+  let a0 := alo3 + (3 - alo3 % 3) % 3
+  let am3 := alphaMax t 3 Y0 K0
+  scan (fun α acc => alphaBody n K0 X0 Y0 t 3 n41 n42 α acc) 3 a0
+    (if a0 ≤ am3 then (am3 - a0) / 3 + 1 else 0) acc
 
 def triples (n K0 X0 Y0 : ℕ) (ts : List ℕ) : List (ℕ × ℕ) :=
-  let n4 := 4 * n % 623645
-  ts.flatMap fun t => [1, 3].flatMap fun δ =>
-    let alo := max 1 (Nat.sqrt (δ * X0 / t))
-    (List.range' alo (alphaMax t δ Y0 K0 + 1 - alo)).flatMap fun α =>
-      if t * α ^ 3 % δ ≠ 0 ∨ (δ = 3) ≠ (α % 3 = 0) then [] else
-      let s := t * α ^ 3 / δ
-      let lo := s / (Y0 * α)
-      let hi := min (K0 / α) (s / (X0 * α))
-      let lo' := lo + (7 - lo % 6) % 6
-      (List.range' lo' (if lo' ≤ hi then (hi - lo') / 6 + 1 else 0) 6).filterMap fun β =>
-        if preOK n4 t δ β s then tripleTest n (α * β) s else none
+  let n41 := 4 * n % R1
+  let n42 := 4 * n % R2
+  ts.foldl (fun acc t => tBody n K0 X0 Y0 n41 n42 t acc) []
+
+lemma alphaBody_mono (n K0 X0 Y0 t δ n41 n42 α : ℕ) (acc : List (ℕ × ℕ)) (x : ℕ × ℕ)
+    (h : x ∈ acc) : x ∈ alphaBody n K0 X0 Y0 t δ n41 n42 α acc := by
+  unfold alphaBody; simp only
+  by_cases hc : t * (α * α * α) % δ ≠ 0
+  · rw [if_pos hc]; exact h
+  · rw [if_neg hc]; exact scan_mono _ 6 (fun a acc x h => consOpt_mono _ _ _ h) _ _ _ _ h
+
+lemma tBody_mono (n K0 X0 Y0 n41 n42 t : ℕ) (acc : List (ℕ × ℕ)) (x : ℕ × ℕ)
+    (h : x ∈ acc) : x ∈ tBody n K0 X0 Y0 n41 n42 t acc := by
+  unfold tBody; simp only
+  apply scan_mono _ 3 (fun a acc x h => alphaBody_mono _ _ _ _ _ _ _ _ _ _ _ h)
+  apply scan_mono _ 1 (fun a acc x h => by split_ifs; exact h; exact alphaBody_mono _ _ _ _ _ _ _ _ _ _ _ h)
+  exact h
 
 lemma sum_cube_le (x y : ℕ) : (x + y) ^ 3 ≤ 4 * (x ^ 3 + y ^ 3) := by
   nlinarith [sq_nonneg ((x : ℤ) - y), mul_self_nonneg ((x : ℤ) + y), sq_nonneg ((x:ℤ)+y),
@@ -67,9 +104,9 @@ theorem tripleTest_complete {n lam x y : ℕ} (ht : IsTriple n lam x y) :
   have hsQ := sQ x y
   set Q0 := x ^ 2 + y ^ 2 - x * y
   have hs0 : x + y ≠ 0 := by omega
-  have hN : n * lam ^ 3 = (x + y) * Q0 := by rw [hsQ, heq]
-  have hQ : n * lam ^ 3 / (x + y) = Q0 := by rw [hN]; exact Nat.mul_div_cancel_left _ (by omega)
-  have hmod : n * lam ^ 3 % (x + y) = 0 := by rw [hN]; exact Nat.mul_mod_right _ _
+  have hN : n * (lam * lam * lam) = (x + y) * Q0 := by rw [hsQ, heq]; ring
+  have hQ : n * (lam * lam * lam) / (x + y) = Q0 := by rw [hN]; exact Nat.mul_div_cancel_left _ (by omega)
+  have hmod : n * (lam * lam * lam) % (x + y) = 0 := by rw [hN]; exact Nat.mul_mod_right _ _
   have hle : x * y ≤ x ^ 2 + y ^ 2 := by nlinarith
   have hQc : (Q0 : ℤ) = (x : ℤ) ^ 2 + (y : ℤ) ^ 2 - x * y := by
     simp only [Q0]; push_cast [Nat.cast_sub hle]; ring
@@ -87,8 +124,39 @@ theorem tripleTest_complete {n lam x y : ℕ} (ht : IsTriple n lam x y) :
   have e2 : x + y + (y - x) = 2 * y := by omega
   rw [e1, e2, if_neg (by omega)]
   simp only [Nat.mul_mod_right, Nat.mul_div_cancel_left _ (by norm_num : 0 < 2)]
-  rw [if_pos ⟨hx, hxy, heq, hred⟩]
+  rw [if_pos ⟨hx, hxy, by linear_combination heq, hred⟩]
 
+
+lemma tripleTest_pos {n lam s : ℕ} {p : ℕ × ℕ} (h : tripleTest n lam s = some p) : 0 < p.1 := by
+  unfold tripleTest at h
+  simp only at h
+  split_ifs at h with h1 h2 h3 h4 h5
+  simp only [Option.some.injEq] at h
+  rw [← h]; simp only; omega
+
+lemma alphaBody_mem {n K0 X0 Y0 t δ α β s w : ℕ} {p : ℕ × ℕ} (hmod : t * (α * α * α) % δ = 0)
+    (hs' : t * (α * α * α) / δ = s) (hb6 : β % 6 = 1) (hβlo : s / (Y0 * α) ≤ β)
+    (hβhi : β ≤ min (K0 / α) (s / (X0 * α))) (hpre : 4 * n * δ * β ^ 3 = t * s ^ 2 + 3 * t * w ^ 2)
+    (htt : tripleTest n (α * β) s = some p) :
+    ∀ acc, p ∈ alphaBody n K0 X0 Y0 t δ (4 * n % R1) (4 * n % R2) α acc := by
+  intro acc
+  delta alphaBody
+  simp only
+  rw [if_neg (show ¬ (t * (α * α * α) % δ ≠ 0) from fun h => h hmod), hs']
+  set lo := s / (Y0 * α)
+  set hi := min (K0 / α) (s / (X0 * α))
+  have hlo' : lo + (7 - lo % 6) % 6 ≤ β := by omega
+  apply scan_mem _ 6 (fun a acc x h => consOpt_mono _ _ _ h) _ _ acc _
+    ((β - (lo + (7 - lo % 6) % 6)) / 6) (by rw [if_pos (by omega)]; omega)
+  intro acc'
+  apply consOpt_mem _ acc'
+  rw [show lo + (7 - lo % 6) % 6 + 6 * ((β - (lo + (7 - lo % 6) % 6)) / 6) = β by omega]
+  have e1 : preCore R1 sqTabR (4 * n % R1 * δ % R1) (3 * t % R1) (cOf R1 t s) β = true := by
+    rw [nd_eq, cOf_eq]; exact preCore_of (by norm_num [R1]) sqTabR_sq hpre
+  have e2 : preCore R2 sqTabR2 (4 * n % R2 * δ % R2) (3 * t % R2) (cOf R2 t s) β = true := by
+    rw [nd_eq, cOf_eq]; exact preCore_of (by norm_num [R2]) sqTabR2_sq hpre
+  rw [e1, e2]
+  exact htt
 
 theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X0) (hY0 : 0 < Y0)
     (hX : X0 ^ 3 ≤ n) (hY : 4 * n ≤ Y0 ^ 3)
@@ -124,8 +192,6 @@ theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X
         _ = x ^ 3 + y ^ 3 := heq.symm
         _ ≤ s ^ 3 := by rw [hsdef]; nlinarith [Nat.zero_le (x * y), Nat.zero_le (x * y * (x + y))]
     exact (Nat.pow_le_pow_iff_left (by norm_num)).mp h1
-  unfold triples
-  rw [List.mem_flatMap]
   have hrule : ∀ p, p.Prime →
       ruleB p ((3 * n).factorization p) (t.factorization p) = true := by
     intro p hp
@@ -163,10 +229,7 @@ theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X
       _ = δ * s := htα
       _ ≤ 3 * (Y0 * lam) := Nat.mul_le_mul hδ3 hsY
       _ ≤ 3 * Y0 * K0 := by rw [mul_assoc]; exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hK)
-  refine ⟨t, hts t htd hrule htlo hthi, ?_⟩
-  rw [List.mem_flatMap]
-  refine ⟨δ, by rw [hδ]; split_ifs <;> simp, ?_⟩
-  rw [List.mem_flatMap]
+  have htmem := hts t htd hrule htlo hthi
   -- α is in range
   have hαM : α ^ 3 ≤ δ * Y0 * K0 / t := by
     rw [Nat.le_div_iff_mul_le ht0, mul_comm, htα]
@@ -176,7 +239,7 @@ theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X
     unfold alphaMax; simp only
     split_ifs with hc
     · refine le_min hαK ?_
-      have : α ^ 3 < (icbrt (δ * Y0 * K0 / t) + 1) ^ 3 := lt_of_le_of_lt hαM hc
+      have : α ^ 3 < (icbrt (δ * Y0 * K0 / t) + 1) ^ 3 := lt_of_le_of_lt hαM (by rw [pow_three']; exact hc)
       exact Nat.lt_succ_iff.mp ((Nat.pow_lt_pow_iff_left (by norm_num)).mp this)
     · exact hαK
   have hαlo : Nat.sqrt (δ * X0 / t) ≤ α := by
@@ -193,21 +256,9 @@ theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X
       apply Nat.div_le_of_le_mul; rw [show t * (α * α) = t * α ^ 2 by ring]; exact h1
     calc Nat.sqrt (δ * X0 / t) ≤ Nat.sqrt (α * α) := Nat.sqrt_le_sqrt h3
       _ = α := Nat.sqrt_eq α
-  refine ⟨α, List.mem_range'_1.mpr ⟨max_le hα0 hαlo, by omega⟩, ?_⟩
-  have hmod : t * α ^ 3 % δ = 0 := by rw [htα]; exact Nat.mul_mod_right _ _
-  have hs' : t * α ^ 3 / δ = s := by rw [htα]; exact Nat.mul_div_cancel_left _ hδ0
-  have hδα : (δ = 3) = (α % 3 = 0) := by
-    apply propext; rw [hδ]
-    by_cases h3 : 3 ∣ α
-    · simp [h3, Nat.mod_eq_zero_of_dvd h3]
-    · simp only [h3, if_false]; constructor
-      · intro h; omega
-      · intro h; exact absurd (Nat.dvd_of_mod_eq_zero h) h3
-  have hcond : ¬ (t * α ^ 3 % δ ≠ 0 ∨ (δ = 3) ≠ (α % 3 = 0)) := by
-    rw [hmod, hδα]; simp
-  rw [if_neg hcond]
-  simp only [hs']
-  rw [List.mem_filterMap]
+  have hα3' : α * α * α = α ^ 3 := by ring
+  have hmod : t * (α * α * α) % δ = 0 := by rw [hα3', htα]; exact Nat.mul_mod_right _ _
+  have hs' : t * (α * α * α) / δ = s := by rw [hα3', htα]; exact Nat.mul_div_cancel_left _ hδ0
   have hb6 : β % 6 = 1 := beta_mod6 ht hab hcop
   have hβlo : s / (Y0 * α) ≤ β := by
     apply Nat.div_le_of_le_mul; rw [← hab] at hsY; calc s ≤ Y0 * (α * β) := hsY
@@ -237,14 +288,66 @@ theorem mem_triples {n K0 X0 Y0 : ℕ} {ts : List ℕ} (hn : 0 < n) (hX0 : 0 < X
     calc 4 * n * δ * β ^ 3 = 4 * (n * δ * β ^ 3) := by ring
       _ = t * (4 * (x ^ 2 + y ^ 2 - x * y)) := by rw [hnQ]; ring
       _ = t * s ^ 2 + 3 * t * (y - x) ^ 2 := by rw [h4Q]; ring
-  refine ⟨β, ?_, ?_⟩
-  · rw [List.mem_range']
-    set lo := s / (Y0 * α)
-    set hi := min (K0 / α) (s / (X0 * α))
-    have hlo' : lo + (7 - lo % 6) % 6 ≤ β := by omega
-    refine ⟨(β - (lo + (7 - lo % 6) % 6)) / 6, ?_, by omega⟩
-    rw [if_pos (by omega)]
-    omega
-  · rw [if_pos (preOK_of hpre), hab]; exact tripleTest_complete ht
+  have hbody : ∀ acc, (lam, x) ∈ alphaBody n K0 X0 Y0 t δ (4 * n % R1) (4 * n % R2) α acc :=
+    alphaBody_mem hmod hs' hb6 hβlo hβhi hpre (by rw [hab]; exact tripleTest_complete ht)
+  have htb : ∀ acc, (lam, x) ∈ tBody n K0 X0 Y0 (4 * n % R1) (4 * n % R2) t acc := by
+    intro acc
+    unfold tBody
+    simp only
+    by_cases h3 : 3 ∣ α
+    · have hδ' : δ = 3 := by rw [hδ, if_pos h3]
+      rw [hδ'] at hαlo hαmax hbody
+      have hm : α % 3 = 0 := Nat.mod_eq_zero_of_dvd h3
+      set alo3 := max 1 (Nat.sqrt (3 * X0 / t))
+      have hge : alo3 ≤ α := max_le hα0 hαlo
+      apply scan_mem _ 3 (fun a acc x h => alphaBody_mono _ _ _ _ _ _ _ _ _ _ _ h) _ _ _ _
+        ((α - (alo3 + (3 - alo3 % 3) % 3)) / 3) (by rw [if_pos (by omega)]; omega)
+      intro acc'
+      rw [show alo3 + (3 - alo3 % 3) % 3 + 3 * ((α - (alo3 + (3 - alo3 % 3) % 3)) / 3) = α by omega]
+      exact hbody acc'
+    · have hδ' : δ = 1 := by rw [hδ, if_neg h3]
+      rw [hδ'] at hαlo hαmax hbody
+      have hm : α % 3 ≠ 0 := fun h => h3 (Nat.dvd_of_mod_eq_zero h)
+      apply scan_mono _ 3 (fun a acc x h => alphaBody_mono _ _ _ _ _ _ _ _ _ _ _ h)
+      set alo1 := max 1 (Nat.sqrt (1 * X0 / t))
+      have hge : alo1 ≤ α := max_le hα0 hαlo
+      apply scan_mem _ 1 (fun a acc x h => by split_ifs; exact h; exact alphaBody_mono _ _ _ _ _ _ _ _ _ _ _ h)
+        _ _ _ _ (α - alo1) (by omega)
+      intro acc'
+      rw [show alo1 + 1 * (α - alo1) = α by omega, if_neg hm]
+      exact hbody acc'
+  unfold triples
+  exact foldl_mem _ (fun a acc x h => tBody_mono _ _ _ _ _ _ _ _ _ h) ts [] _ t htmem htb
+
+theorem triples_pos {n K0 X0 Y0 : ℕ} {ts : List ℕ} : ∀ p ∈ triples n K0 X0 Y0 ts, 0 < p.1 := by
+  have hA : ∀ t δ n41 n42 α acc x, x ∈ alphaBody n K0 X0 Y0 t δ n41 n42 α acc → x ∈ acc ∨ 0 < x.1 := by
+    intro t δ n41 n42 α acc x h
+    unfold alphaBody at h; simp only at h
+    by_cases hc : t * (α * α * α) % δ ≠ 0
+    · rw [if_pos hc] at h; exact Or.inl h
+    · rw [if_neg hc] at h
+      apply scan_sound _ 6 (fun x : ℕ × ℕ => 0 < x.1) _ _ _ _ _ h
+      intro a acc x hx
+      rcases consOpt_sound _ _ _ hx with h1 | h1
+      · exact Or.inl h1
+      · right
+        split at h1
+        · exact tripleTest_pos h1
+        · simp at h1
+  have hT : ∀ t acc x, x ∈ tBody n K0 X0 Y0 (4 * n % R1) (4 * n % R2) t acc → x ∈ acc ∨ 0 < x.1 := by
+    intro t acc x h
+    unfold tBody at h; simp only at h
+    rcases scan_sound _ 3 (fun x : ℕ × ℕ => 0 < x.1) (fun a acc x hx => hA _ _ _ _ _ _ _ hx) _ _ _ _ h with h1 | h1
+    · apply scan_sound _ 1 (fun x : ℕ × ℕ => 0 < x.1) _ _ _ _ _ h1
+      intro a acc x hx
+      split_ifs at hx
+      · exact Or.inl hx
+      · exact hA _ _ _ _ _ _ _ hx
+    · exact Or.inr h1
+  intro p hp
+  unfold triples at hp
+  rcases foldl_sound _ (fun x : ℕ × ℕ => 0 < x.1) hT ts [] p hp with h | h
+  · simp at h
+  · exact h
 
 end Ta7N

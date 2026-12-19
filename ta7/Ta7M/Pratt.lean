@@ -71,35 +71,65 @@ def probablePrime (n : ℕ) : Bool :=
   if n < 2 then false else
   if n < 4 then true else
   if n % 2 == 0 then false else
-  [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37].all fun a => a % n == 0 || mrRound n a
+  let bases := if n < 3215031751 then [2, 3, 5, 7] else [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37]
+  bases.all fun a => a % n == 0 || mrRound n a
 
-/-- Pollard's rho with Floyd cycle detection; returns a factor or `n`. -/
+/-- Pollard's rho (Brent's variant with batched gcds); returns a factor or `n`. -/
 def rho (n c : ℕ) : ℕ := Id.run do
   let mut x := 2
   let mut y := 2
   let mut d := 1
   let mut steps := 0
   while d == 1 && steps < 1000000 do
-    x := (x * x + c) % n
-    y := (y * y + c) % n
-    y := (y * y + c) % n
-    d := Nat.gcd (if x > y then x - y else y - x) n
-    steps := steps + 1
+    let x0 := x
+    let y0 := y
+    let mut q := 1
+    for _ in [0:32] do
+      x := (x * x + c) % n
+      y := (y * y + c) % n
+      y := (y * y + c) % n
+      q := q * (if x > y then x - y else y - x) % n
+    d := Nat.gcd q n
+    if d == n then
+      -- redo this batch one step at a time
+      x := x0; y := y0; d := 1
+      for _ in [0:32] do
+        if d == 1 then
+          x := (x * x + c) % n
+          y := (y * y + c) % n
+          y := (y * y + c) % n
+          d := Nat.gcd (if x > y then x - y else y - x) n
+    steps := steps + 32
   return d
+
+def smallTrial : List ℕ := [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71,
+  73, 79, 83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137, 139, 149, 151, 157, 163, 167, 173,
+  179, 181, 191, 193, 197, 199, 211, 223, 227, 229, 233, 239, 241, 251, 257, 263, 269, 271, 277,
+  281, 283, 293, 307, 311, 313, 317, 331, 337, 347, 349, 353, 359, 367, 373, 379, 383, 389, 397]
 
 /-- Untrusted factorization into a list of (hopefully) primes, with multiplicity. -/
 partial def factorList (n : ℕ) : List ℕ :=
   if n ≤ 1 then [] else
-  match [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37].find? (fun p => n % p == 0) with
-  | some p => p :: factorList (n / p)
-  | none =>
+  let rec trial (m : ℕ) (ps : List ℕ) (acc : List ℕ) : ℕ × List ℕ :=
+    match ps with
+    | [] => (m, acc)
+    | p :: rest =>
+      if m < p * p then (m, acc) else
+      if m % p == 0 then trial (m / p) ps (p :: acc) else trial m rest acc
+  let (m, acc) := trial n smallTrial []
+  if m == 1 then acc else
+  if m < 160000 then m :: acc else
+  big m ++ acc
+where
+  big (n : ℕ) : List ℕ :=
+    if n ≤ 1 then [] else
     if probablePrime n then [n] else
       let rec tryC (c : ℕ) (fuel : ℕ) : List ℕ :=
         match fuel with
         | 0 => [n]
         | f + 1 =>
           let d := rho n c
-          if d == 1 || d == n then tryC (c + 1) f else factorList d ++ factorList (n / d)
+          if d == 1 || d == n then tryC (c + 1) f else big d ++ big (n / d)
       tryC 1 50
 
 /-! ## The checked certificate -/
@@ -166,5 +196,91 @@ theorem checkPrime_sound : ∀ fuel p, checkPrime fuel p = true → p.Prime
         rw [← powMod_eq] at this
         have hmem := prime_dvd_prod hq hqp (by rw [hprod]; exact hdvd)
         exact (haq q hmem) this
+
+
+/-! ## A faster check below `2³⁴`: a table of the primes below `2¹⁷` -/
+
+def trialB (p : ℕ) : Bool := decide (2 ≤ p) && (List.range (Nat.sqrt p + 1)).all (fun d => d < 2 || p % d != 0)
+
+lemma trialB_sound {p : ℕ} (h : trialB p = true) : p.Prime := trial_sound h
+
+lemma trialB_of_prime {p : ℕ} (hp : p.Prime) : trialB p = true := by
+  unfold trialB
+  simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.mem_range,
+    Bool.or_eq_true, bne_iff_ne, ne_eq]
+  refine ⟨hp.two_le, fun d hd => ?_⟩
+  by_cases h2 : d < 2
+  · left; simpa using h2
+  · right
+    intro h0
+    have hdvd : d ∣ p := Nat.dvd_of_mod_eq_zero h0
+    rcases hp.eq_one_or_self_of_dvd d hdvd with h | h
+    · omega
+    · have : d ≤ Nat.sqrt p := Nat.lt_succ_iff.mp hd
+      have h' : d * d ≤ p := Nat.le_sqrt.mp this
+      have : 2 * d ≤ d * d := Nat.mul_le_mul_right d (by omega)
+      omega
+
+/-- `smallTab[i] = true` iff `i` is prime, for `i < 2¹⁷`. -/
+def smallTab : Array Bool := Array.ofFn (n := 131072) fun i => trialB i.val
+
+/-- The primes below `2¹⁷`, increasing. -/
+def smallPrimes : List ℕ := (List.range 131072).filter trialB
+
+lemma smallTab_sound {p : ℕ} (h : smallTab.getD p false = true) : p.Prime := by
+  unfold smallTab at h
+  rw [Array.getD_eq_getD_getElem?, Array.getElem?_ofFn] at h
+  split_ifs at h with hp
+  · exact trialB_sound h
+  · simp at h
+
+lemma smallPrimes_sorted : smallPrimes.Pairwise (· < ·) :=
+  (List.pairwise_lt_range).filter _
+
+lemma mem_smallPrimes {q : ℕ} (hq : q.Prime) (hlt : q < 131072) : q ∈ smallPrimes :=
+  List.mem_filter.mpr ⟨List.mem_range.mpr hlt, trialB_of_prime hq⟩
+
+def tdList (p : ℕ) : List ℕ → Bool
+  | [] => true
+  | q :: qs => if p < q * q then true else if p % q = 0 then false else tdList p qs
+
+lemma tdList_sound (p : ℕ) : ∀ L : List ℕ, L.Pairwise (· < ·) → tdList p L = true →
+    ∀ q ∈ L, q * q ≤ p → p % q ≠ 0
+  | [], _, _, q, hq, _ => by simp at hq
+  | r :: rs, hs, h, q, hq, hqq => by
+    simp only [List.pairwise_cons] at hs
+    unfold tdList at h
+    split_ifs at h with h1 h2
+    · rcases List.mem_cons.mp hq with rfl | hq
+      · omega
+      · have := hs.1 q hq
+        have : r * r < q * q := Nat.mul_self_lt_mul_self this
+        omega
+    · rcases List.mem_cons.mp hq with rfl | hq
+      · exact h2
+      · exact tdList_sound p rs hs.2 h q hq hqq
+
+/-- Fast verified primality: table, trial division by the table, or a Pratt certificate. -/
+def checkPrimeF (p : ℕ) : Bool :=
+  if p < 131072 then smallTab.getD p false
+  else if p < 131072 * 131072 then tdList p smallPrimes
+  else checkPrime 64 p
+
+theorem checkPrimeF_sound {p : ℕ} (h : checkPrimeF p = true) : p.Prime := by
+  unfold checkPrimeF at h
+  split_ifs at h with h1 h2
+  · exact smallTab_sound h
+  · have h2' : 2 ≤ p := by omega
+    by_contra hnp
+    have hm := Nat.minFac_prime (show p ≠ 1 by omega)
+    have hsq : p.minFac * p.minFac ≤ p := by
+      have := Nat.minFac_sq_le_self (by omega) hnp; rwa [sq] at this
+    have hlt : p.minFac < 131072 := by
+      by_contra hc
+      have : 131072 * 131072 ≤ p.minFac * p.minFac := Nat.mul_le_mul (by omega) (by omega)
+      omega
+    exact tdList_sound p smallPrimes smallPrimes_sorted h p.minFac (mem_smallPrimes hm hlt) hsq
+      (Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd p))
+  · exact checkPrime_sound 64 p h
 
 end Ta7P

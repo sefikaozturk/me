@@ -43,7 +43,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 
 </ul>
 <h2>Files</h2>
-<p><a href="ta7-lean.zip">Download everything (zip)</a>. 6,248 lines of Lean in total.</p>
+<p><a href="ta7-lean.zip">Download everything (zip)</a>. 6,599 lines of Lean in total.</p>
 <ul>
 <li><a href="Ta7M/Bracket.lean">Bracket.lean</a> Bounding a pair’s normalized sum with integer inequalities only (page 10) <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Cells.lean">Cells.lean</a> Each sixth split into 128 cells; integer cell brackets (page 10) <span class="byline">(96 lines)</span></li>
@@ -56,15 +56,16 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/LatticeFast.lean">LatticeFast.lean</a> List-free lattice enumeration, proved equal <span class="byline">(73 lines)</span></li>
 <li><a href="Ta7M/Table.lean">Table.lean</a> The bound table rebuilt and checked; <code>table_sound</code> (pages 9–10) <span class="byline">(321 lines)</span></li>
 <li><a href="Ta7M/SieveMath.lean">SieveMath.lean</a> The row sieve finds every prime factor of v²+vu+u² (page 13) <span class="byline">(84 lines)</span></li>
-<li><a href="Ta7M/Final.lean">Final.lean</a> <code>ta7_of_checks</code>: Ta(7) follows from three computable checks <span class="byline">(86 lines)</span></li>
+<li><a href="Ta7M/Final.lean">Final.lean</a> <code>ta7_of_checks</code>: Ta(7) follows from three computable checks <span class="byline">(70 lines)</span></li>
 <li><a href="Ta7M/RescaleNT.lean">RescaleNT.lean</a> Where the sum of a reduced triple can lie (page 16) <span class="byline">(166 lines)</span></li>
-<li><a href="Ta7M/RescaleEnum.lean">RescaleEnum.lean</a> Complete enumeration of reduced triples (pages 16–17) <span class="byline">(250 lines)</span></li>
-<li><a href="Ta7M/RescaleCount.lean">RescaleCount.lean</a> No multiple with seven representations (page 18) <span class="byline">(62 lines)</span></li>
-<li><a href="Ta7M/AllowedGen.lean">AllowedGen.lean</a> Only the permitted divisors t in the needed range, generated with pruning and proved complete (page 17) <span class="byline">(188 lines)</span></li>
+<li><a href="Ta7M/RescaleEnum.lean">RescaleEnum.lean</a> Complete enumeration of reduced triples (pages 16–17) <span class="byline">(353 lines)</span></li>
+<li><a href="Ta7M/RescaleCount.lean">RescaleCount.lean</a> No multiple with seven representations (page 18) <span class="byline">(65 lines)</span></li>
+<li><a href="Ta7M/AllowedGen.lean">AllowedGen.lean</a> Only the permitted divisors t in the needed range, generated with pruning and proved complete (page 17) <span class="byline">(206 lines)</span></li>
 <li><a href="Ta7M/BetaMod6.lean">BetaMod6.lean</a> The cofactor β is 1 mod 6 (page 18) <span class="byline">(64 lines)</span></li>
 <li><a href="Ta7M/LocalRule.lean">LocalRule.lean</a> The local rule on exponents of t at primes other than 3 (page 17) <span class="byline">(167 lines)</span></li>
 <li><a href="Ta7M/LocalRule3.lean">LocalRule3.lean</a> The local rule at the prime 3 (page 17) <span class="byline">(158 lines)</span></li>
-<li><a href="Ta7M/Prefilter.lean">Prefilter.lean</a> A cheap square test modulo 623,645 before the exact one (page 18) <span class="byline">(68 lines)</span></li>
+<li><a href="Ta7M/Prefilter.lean">Prefilter.lean</a> Two cheap square tests (moduli 623,645 and 6,025,729) before the exact one (page 18) <span class="byline">(109 lines)</span></li>
+<li><a href="Ta7M/Scan.lean">Scan.lean</a> Loops that accumulate results without building lists, with membership lemmas <span class="byline">(86 lines)</span></li>
 <li><a href="Ta7M/Checker.lean">Checker.lean</a> The row checker: the whole search for one row <span class="byline">(78 lines)</span></li>
 <li><a href="Ta7M/CheckerSound.lean">CheckerSound.lean</a> <code>search_sound</code>: the search misses no primitive equality <span class="byline">(305 lines)</span></li>
 <li><a href="Ta7M/Divisors.lean">Divisors.lean</a> Complete divisor lists from certified factorizations <span class="byline">(113 lines)</span></li>
@@ -86,9 +87,9 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/Gens.lean">Gens.lean</a> All sector generators of a norm, with completeness (page 12) <span class="byline">(35 lines)</span></li>
 <li><a href="Ta7M/LatticeR.lean">LatticeR.lean</a> Lattice search over a reduced basis, 18× faster, with completeness (pages 13–14) <span class="byline">(95 lines)</span></li>
 <li><a href="Ta7M/Normalize.lean">Normalize.lean</a> Generators in the 30° sector (up to sign for β) <span class="byline">(172 lines)</span></li>
-<li><a href="Ta7M/Pratt.lean">Pratt.lean</a> Verified primality certificates for the rescaling step <span class="byline">(170 lines)</span></li>
+<li><a href="Ta7M/Pratt.lean">Pratt.lean</a> Verified primality: a table below 2¹⁷, trial division below 2³⁴, Pratt certificates above <span class="byline">(286 lines)</span></li>
 <li><a href="Ta7M/ProjFacts.lean">ProjFacts.lean</a> The three projections satisfy the coverage hypotheses <span class="byline">(89 lines)</span></li>
-<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(234 lines)</span></li>
+<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(240 lines)</span></li>
 <li><a href="Ta7M/Rescale.lean">Rescale.lean</a> Representations of n·k³ ↔ reduced triples; lcm closure (pages 16, 18) <span class="byline">(139 lines)</span></li>
 </ul>
 <h2>Building</h2>

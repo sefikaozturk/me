@@ -12,6 +12,7 @@ representations.
 namespace Ta7R
 
 def countOK (K0 : ℕ) (L : List (ℕ × ℕ)) : Bool :=
+  decide (L.length ≤ 6) ||
   (closure K0 (L.map Prod.fst)).all fun m => decide ((L.filter fun p => decide (p.1 ∣ m)).length ≤ 6)
 
 theorem count_sound (n K0 : ℕ) (L : List (ℕ × ℕ))
@@ -45,10 +46,12 @@ theorem count_sound (n K0 : ℕ) (L : List (ℕ × ℕ))
   obtain ⟨m, hm, -, hdivm⟩ := closure_witness K0 g _ _ hsub hposL hg hgK (by
     intro x hx; obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hx
     simpa using (List.mem_filter.mp hp).2)
-  unfold countOK at hc
-  rw [List.all_eq_true] at hc
-  have hcm := hc m hm
-  simp only [decide_eq_true_eq] at hcm
+  have hcm : (L.filter fun p => decide (p.1 ∣ m)).length ≤ 6 := by
+    unfold countOK at hc
+    rcases Bool.or_eq_true_iff.mp hc with h | h
+    · exact le_trans (List.length_filter_le _ _) (of_decide_eq_true h)
+    · rw [List.all_eq_true] at h
+      exact of_decide_eq_true (h m hm)
   have hsubset : R.map f ⊆ L.filter fun p => decide (p.1 ∣ m) := by
     intro q hq
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hq

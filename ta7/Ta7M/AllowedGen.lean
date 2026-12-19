@@ -87,13 +87,31 @@ lemma ppProd_reverse (L : List (ℕ × ℕ)) : ppProd L.reverse = ppProd L := by
     | cons pe rest ih => obtain ⟨p, e⟩ := pe; simp [ppProd, ih]
   rw [h, h, List.map_reverse, List.prod_reverse]
 
+def mpow (b : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | k + 1 => mpow b k * b
+
+lemma mpow_eq (b k : ℕ) : mpow b k = b ^ k := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp [mpow, ih, pow_succ]
+
+def ppProdM : List (ℕ × ℕ) → ℕ
+  | [] => 1
+  | (p, e) :: rest => mpow p e * ppProdM rest
+
+lemma ppProdM_eq : ∀ L, ppProdM L = ppProd L
+  | [] => rfl
+  | (p, e) :: rest => by simp [ppProdM, ppProd, mpow_eq, ppProdM_eq rest]
+
 /-- Pruned generator: divisors `acc * d` within `[lo, hi]`, exponents obeying the rule. -/
 def genR (lo hi : ℕ) : List (ℕ × ℕ) → ℕ → List ℕ
   | [], acc => if lo ≤ acc ∧ acc ≤ hi then [acc] else []
   | (p, e) :: rest, acc =>
+    let P := ppProdM rest
     ((List.range (e + 1)).filter fun f => ruleB p e f &&
-        decide (acc * p ^ f ≤ hi) && decide (lo ≤ acc * p ^ f * ppProd rest)).flatMap
-      fun f => genR lo hi rest (acc * p ^ f)
+        decide (acc * mpow p f ≤ hi) && decide (lo ≤ acc * mpow p f * P)).flatMap
+      fun f => genR lo hi rest (acc * mpow p f)
 
 theorem mem_genR (lo hi : ℕ) : ∀ (L : List (ℕ × ℕ)) (acc d : ℕ), (∀ pe ∈ L, pe.1.Prime) →
     (L.map Prod.fst).Nodup → d ∣ ppProd L →
@@ -146,7 +164,7 @@ theorem mem_genR (lo hi : ℕ) : ∀ (L : List (ℕ × ℕ)) (acc d : ℕ), (∀
     have hdd : acc * d = acc * p ^ f * d' := by rw [hd', hgf, mul_assoc]
     rw [hdd] at hlo hhi ⊢
     have ih := mem_genR lo hi rest (acc * p ^ f) d' (fun pe h => hpr pe (by simp [h])) hnd.2 hd'r hall' hlo hhi
-    simp only [genR, List.mem_flatMap, List.mem_filter, List.mem_range]
+    simp only [genR, List.mem_flatMap, List.mem_filter, List.mem_range, mpow_eq, ppProdM_eq]
     refine ⟨f, ⟨by omega, ?_⟩, ih⟩
     have c1 : acc * p ^ f ≤ hi := le_trans (Nat.le_mul_of_pos_right _ hd'0) hhi
     have c2 : lo ≤ acc * p ^ f * ppProd rest :=
@@ -170,7 +188,7 @@ theorem mem_tsRange {m d lo hi : ℕ} (hint : List ℕ) (hm : 0 < m) (hd : d ∣
   · simp only [ppOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
     obtain ⟨⟨hprod, hprime⟩, hsort⟩ := h
     have hpr : ∀ pe ∈ group (hint.mergeSort (· ≤ ·)), pe.1.Prime :=
-      fun pe hpe => checkPrime_sound 64 _ (hprime pe hpe)
+      fun pe hpe => checkPrimeF_sound (hprime pe hpe)
     have hnd : ((group (hint.mergeSort (· ≤ ·))).map Prod.fst).Nodup :=
       hsort.imp (fun h => Nat.ne_of_lt h)
     have := mem_genR lo hi _ 1 d (fun pe h => hpr pe (List.mem_reverse.mp h))

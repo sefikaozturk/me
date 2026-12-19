@@ -158,7 +158,13 @@ All proved, axioms still propext, Classical.choice, Quot.sound:
 * `preOK_of`: a square test modulo 623,645 = 5·11·17·23·29 runs before the exact test.
 * `icbrt` now starts from a floating-point guess (untrusted; every use is checked).
 
-Compiled timings per equality: row 2000 (v = 8629) 50 ms → 1.4 ms; row 100000 6 ms → 0.6 ms.
+Later the same day: β loop and α loops without intermediate lists (`Scan.lean`), a second square
+test modulo 41·47·53·59, separate α loops for δ = 1 and δ = 3, a prime table below 2¹⁷ with trial
+division below 2³⁴ (`checkPrimeF`), and an untrusted factor hint from a + b, (c + d)/A and the rest.
+
+Compiled timings per equality: row 10: 0.93 ms; row 100: 0.26 ms; row 2000 (v = 8629): 50 ms → 0.30 ms;
+row 10000: 0.17 ms; row 100000: 6 ms → 0.23 ms. About 1e10 equalities in total, so the multiples
+test is now roughly 900 CPU-hours.
 The Boyer paths still give "no multiple below T" and find the seven pairs at T.
 Next: cheaper factoring and prime certificates (now most of the cost on high rows), and the
 search caps of pages 8–9.

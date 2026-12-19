@@ -28,7 +28,7 @@ def gen : List (ℕ × ℕ) → List ℕ
 
 /-- The certificate check: primes certified, distinct (strictly increasing), product `n`. -/
 def ppOK (n : ℕ) (L : List (ℕ × ℕ)) : Bool :=
-  decide (ppProd L = n) && L.all (fun pe => checkPrime 64 pe.1) &&
+  decide (ppProd L = n) && L.all (fun pe => checkPrimeF pe.1) &&
   decide ((L.map Prod.fst).Pairwise (· < ·))
 
 def divisorsOf (n : ℕ) : List ℕ :=
@@ -85,7 +85,7 @@ theorem mem_divisorsOf {n d : ℕ} (hn : 0 < n) (hd : d ∣ n) : d ∈ divisorsO
   split_ifs with h
   · simp only [ppOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
     obtain ⟨⟨hprod, hprime⟩, hsort⟩ := h
-    apply mem_gen _ (fun pe hpe => checkPrime_sound 64 _ (hprime pe hpe)) hsort
+    apply mem_gen _ (fun pe hpe => checkPrimeF_sound (hprime pe hpe)) hsort
     rw [hprod]; exact hd
   · simp only [List.mem_filter, List.mem_range, decide_eq_true_eq]
     exact ⟨Nat.lt_succ_of_le (Nat.le_of_dvd hn hd), Nat.pos_iff_ne_zero.mp (Nat.pos_of_dvd_of_pos hd hn),
@@ -106,7 +106,7 @@ theorem mem_divisorsOfH {n d : ℕ} (hint : List ℕ) (hn : 0 < n) (hd : d ∣ n
   split_ifs with h
   · simp only [ppOK, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
     obtain ⟨⟨hprod, hprime⟩, hsort⟩ := h
-    apply mem_gen _ (fun pe hpe => checkPrime_sound 64 _ (hprime pe hpe)) hsort
+    apply mem_gen _ (fun pe hpe => checkPrimeF_sound (hprime pe hpe)) hsort
     rw [hprod]; exact hd
   · exact mem_divisorsOf hn hd
 
