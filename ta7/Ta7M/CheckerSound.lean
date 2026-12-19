@@ -1,4 +1,5 @@
 import Ta7M.Checker
+import Ta7M.Split8
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-! Soundness of the row checker (see Checker.lean). -/
 set_option linter.unusedSectionVars false
@@ -154,6 +155,9 @@ lemma decoded_abs {α β η γ : Ta7.E} {t : ℤ} (ht : t ≠ 0) (J : Ta7.E) (hJ
     simp
 
 
+lemma comb_dvd {B Y h e : ℤ} (hY : B ∣ Y) (hH : B ∣ h) (m n : ℤ) (he : e = m * Y + n * h) : B ∣ e := by
+  rw [he]; exact dvd_add (dvd_mul_of_dvd_right hY _) (dvd_mul_of_dvd_right hH _)
+
 section bridge
 variable {a b c d : ℕ} (hb : 0 < b) (hbd : b < d) (hdc : d ≤ c) (hca : c < a)
   (heq : a ^ 3 + b ^ 3 = c ^ 3 + d ^ 3)
@@ -198,6 +202,50 @@ lemma proj_bridge (i : Fin 3) :
   refine ⟨?_, ?_⟩
   · rw [hsh, hgcd, hY]; exact Int.mul_ediv_cancel_left _ hA0
   · rw [hgcd, hs, hY, hH, Nat.cast_sub hΔv, ← mul_sub]; exact Int.mul_ediv_cancel_left _ hA0
+
+
+/-- Page 8: the two cross sums are divisible by the table's two gcds, in some order. -/
+lemma cross_split (i : Fin 3) (c1 c2 : Bool) :
+    ∃ B C : ℕ,
+      ((B : ℤ) ∣ (if c1 then (Ta7E.proj (a : ℤ) b c d i).y else (Ta7E.proj (a : ℤ) b c d i).x) -
+        (if c2 then (Ta7E.proj (a : ℤ) b c d i).w else (Ta7E.proj (a : ℤ) b c d i).z)) ∧
+      ((C : ℤ) ∣ (if c1 then (Ta7E.proj (a : ℤ) b c d i).y else (Ta7E.proj (a : ℤ) b c d i).x) -
+        (if c2 then (Ta7E.proj (a : ℤ) b c d i).z else (Ta7E.proj (a : ℤ) b c d i).w)) ∧
+      min B C = min (A a b c d (i + 1)) (A a b c d (i + 2)) ∧
+      max B C = max (A a b c d (i + 1)) (A a b c d (i + 2)) := by
+  have hg : (hgap a b c d : ℤ) = (c : ℤ) + d - a - b := by
+    have := (zw_cast hb hbd hdc hca heq 0).2
+    simp [Ta7E.proj] at this; linarith
+  have dY : ∀ j : Fin 3, (A a b c d j : ℤ) ∣ (Y b c d j : ℤ) := fun j =>
+    Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_left _ _)
+  have dH : ∀ j : Fin 3, (A a b c d j : ℤ) ∣ (c : ℤ) + d - a - b := fun j => by
+    rw [← hg]; exact Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_right _ _)
+  have y0 : (Y b c d 0 : ℤ) = (c : ℤ) + d := by simp [Y]
+  have y1 : (Y b c d 1 : ℤ) = (d : ℤ) - b := by simp [Y]; push_cast [Nat.cast_sub hbd.le]; ring
+  have y2 : (Y b c d 2 : ℤ) = (c : ℤ) - b := by
+    simp [Y]; push_cast [Nat.cast_sub (show b ≤ c by omega)]; ring
+  have d0 := dY 0; rw [y0] at d0
+  have d1 := dY 1; rw [y1] at d1
+  have d2 := dY 2; rw [y2] at d2
+  have e0 := dH 0
+  have e1 := dH 1
+  have e2 := dH 2
+  have mm : ∀ p q : ℕ, min q p = min p q ∧ max q p = max p q := fun p q => ⟨min_comm _ _, max_comm _ _⟩
+  fin_cases i <;> cases c1 <;> cases c2 <;> simp only [Ta7E.proj, Fin.zero_eta, Fin.mk_one,
+    Fin.reduceFinMk, Bool.false_eq_true, ite_false, ite_true, Fin.isValue] <;>
+    first
+    | (refine ⟨A a b c d 1, A a b c d 2, comb_dvd d1 e1 1 (-1) ?_, comb_dvd d2 e2 1 (-1) ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 2, A a b c d 1, comb_dvd d2 e2 1 (-1) ?_, comb_dvd d1 e1 1 (-1) ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 2, A a b c d 1, comb_dvd d2 e2 (-1) 0 ?_, comb_dvd d1 e1 (-1) 0 ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 1, A a b c d 2, comb_dvd d1 e1 (-1) 0 ?_, comb_dvd d2 e2 (-1) 0 ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 2, A a b c d 0, comb_dvd d2 e2 1 (-1) ?_, comb_dvd d0 e0 1 (-1) ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 0, A a b c d 2, comb_dvd d0 e0 1 (-1) ?_, comb_dvd d2 e2 1 (-1) ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 0, A a b c d 2, comb_dvd d0 e0 (-1) 0 ?_, comb_dvd d2 e2 (-1) 0 ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 2, A a b c d 0, comb_dvd d2 e2 (-1) 0 ?_, comb_dvd d0 e0 (-1) 0 ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 1, A a b c d 0, comb_dvd d1 e1 1 (-1) ?_, comb_dvd d0 e0 1 (-1) ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 0, A a b c d 1, comb_dvd d0 e0 1 (-1) ?_, comb_dvd d1 e1 1 (-1) ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 0, A a b c d 1, comb_dvd d0 e0 (-1) 0 ?_, comb_dvd d1 e1 (-1) 0 ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
+    | (refine ⟨A a b c d 1, A a b c d 0, comb_dvd d1 e1 (-1) 0 ?_, comb_dvd d0 e0 (-1) 0 ?_, ?_, ?_⟩ <;> first | ring1 | (simp; done) | exact (mm _ _).1 | exact (mm _ _).2)
 
 end bridge
 
@@ -296,7 +344,7 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   simp only [bv, bu] at puv ps2 pcop pu ps1
   set u := vv - DD with hudef
   have hcov := Ta7E.covered_signed _ _ _ _ _ _ _ Rz pe pA pu puv ps1 ps2 pcop pprim pR
-  obtain ⟨c1, c2, αs, βs, η, γ, hα, hβ, hnα, hnβ, t, ht, hZ1, hZ2, htD, htx, hty, hbd6, hJ⟩ := hcov
+  obtain ⟨c1, c2, αs, βs, η, γ, hα, hβ, hnα, hnβ, t, ht, hZ1, hZ2, htD, htx, hty, hbd6, hJ, hηp, hγp⟩ := hcov
   have hne : (Ta7E.gens vv).isEmpty = false := by
     rw [List.isEmpty_eq_false_iff]; exact List.ne_nil_of_mem (Ta7E.mem_gens hα hnα)
   simp only [hne, Bool.false_or, List.all_eq_true] at hrow
@@ -339,7 +387,51 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   have hHmem : t.natAbs ∈ divisorsOfH (3 * (vv ^ 3 - u ^ 3)) (3 :: (factorList DD ++ factorList (vv ^ 2 + vv * u + u ^ 2))) := by
     apply mem_divisorsOfH _ hDpos
     rw [← Int.natCast_dvd_natCast, hDcast]; exact htD
-  have hl := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) t.natAbs hHmem
+  have hl0 := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) t.natAbs hHmem
+  -- page 8: this H passes the split test
+  have hsplitOK : splitOK tab vv DD t.natAbs = true := by
+    obtain ⟨B, C, hB, hC, hmin, hmax⟩ := cross_split hb hbd hdc hca heq i c1 c2
+    have hBC : B * C = DD := by
+      rw [hsplit, ← min_mul_max B C, hmin, hmax, min_mul_max]
+    have hB0 : 0 < B := by
+      rcases Nat.eq_zero_or_pos B with h | h
+      · rw [h] at hBC; omega
+      · exact h
+    have huvD : (vv : ℤ) - (u : ℤ) = (DD : ℤ) := by rw [hudef]; push_cast [Nat.cast_sub hΔv.le]; ring
+    have hsc := Ta7S8.split_core (B := B) (C := C) pA pu puv pcop
+      (x := if c1 then (Ta7E.proj (a : ℤ) b c d i).y else (Ta7E.proj (a : ℤ) b c d i).x)
+      (y := if c1 then (Ta7E.proj (a : ℤ) b c d i).x else (Ta7E.proj (a : ℤ) b c d i).y)
+      (z := if c2 then (Ta7E.proj (a : ℤ) b c d i).w else (Ta7E.proj (a : ℤ) b c d i).z)
+      (w := if c2 then (Ta7E.proj (a : ℤ) b c d i).z else (Ta7E.proj (a : ℤ) b c d i).w)
+      (by cases c1 <;> simp only [Bool.false_eq_true, ite_false, ite_true]
+          · exact ps1
+          · rw [add_comm]; exact ps1)
+      (by cases c2 <;> simp only [Bool.false_eq_true, ite_false, ite_true]
+          · exact ps2
+          · rw [add_comm]; exact ps2)
+      (by
+        intro p hp ⟨h1, h2, h3, h4⟩
+        apply pprim p hp
+        cases c1 <;> cases c2 <;> simp at h1 h2 h3 h4 <;> exact ⟨by assumption, by assumption, by assumption, by assumption⟩)
+      (by rw [Ta7E.toCore_norm, hnα])
+      (by
+        rw [Ta7E.toCore_norm, Ta7E.E.norm_mul, Ta7E.E.norm_ofInt, hnβ]
+        unfold Ta7E.sgnOf; split_ifs <;> ring)
+      hZ1 hZ2 ht hJ hηp hγp
+      (fun h3 => Ta7E.sgn_rr (by exact hnα) (by exact hnβ) h3)
+      hB hC (by rw [huvD]; exact_mod_cast hBC)
+    have hDDeq : ((vv : ℤ) - (u : ℤ)).toNat = DD := by rw [huvD]; simp
+    rw [hDDeq] at hsc
+    obtain ⟨hk, hg⟩ := hsc
+    unfold splitOK
+    simp only [Bool.and_eq_true, decide_eq_true_eq]
+    refine ⟨hk, ?_⟩
+    rw [hg]
+    have hCeq : DD / B = C := by rw [← hBC]; exact Nat.mul_div_cancel_left C hB0
+    rw [hCeq, hmin, hmax]; exact hadm0
+  have hl : latticeOK ok (u : ℤ) (vv : ℤ) (Ta7E.toCore αs)
+      (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs)) (t.natAbs : ℤ) = true := by
+    rw [hsplitOK] at hl0; simpa using hl0
   unfold latticeOK at hl
   simp only at hl
   have hp := Ta7E.found_in_latticeAllT (u : ℤ) (vv : ℤ) Rz (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3))

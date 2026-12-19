@@ -149,6 +149,18 @@ factor D = 3Δ·M with a per-row sieve, and prune the t, α loops of the rescali
 
 About 5,000 lines of Lean, all checked.
 
+## Page 8 split: done (Dec 19, late night)
+
+`Split8.lean` (proved): `split_val` (the p-adic argument), `je_three` (3 ∣ Jγ when 3 ∣ Δ with the
+prescribed sign), `split_core` (B = gcd(H/k, Δ) in the setting of `covered_signed`), `sgn_rr`.
+`CheckerSound.cross_split`: the two cross sums are divisible by the table's two gcds.
+The checker now skips every H whose gap part is not an admissible split (`splitOK`), and when
+3 ∣ Δ every H not divisible by 3. Axioms unchanged.
+
+Lattice counts now match the C++: v = 1,694,061: 9.4M → 3.37M (C++ 3.18M); v = 538,707:
+34.3M → 13.2M (C++ 13.5M). Row times: v = 1,694,061: 154 s → 76 s; v = 99,543: 29 s;
+v = 8,629: 92 s. Astra's two equalities in row 8,629 are still found.
+
 ## Small-number lattice step (Dec 19, night)
 
 `LatticeT.lean` (proved): a Hermite basis of {γ : H ∣ Jγ} with entries ≤ H (`congStep`,

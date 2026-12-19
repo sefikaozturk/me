@@ -75,6 +75,13 @@ lemma bucketOK_of_admissible {tab : Array Ent} {v Δ B C : ℕ} (h : admissible 
 def hasSplit (tab : Array Ent) (v Δ : ℕ) : Bool :=
   bucketOK tab v Δ && (List.range (Nat.sqrt Δ + 1)).any fun B => decide (0 < B) && decide (Δ % B = 0) && admissible tab v Δ B (Δ / B)
 
+/-- Page 8: the gap part of `H/k` must be one side of an admissible split (`k = 3` iff `3 ∣ Δ`). -/
+def splitOK (tab : Array Ent) (v Δ H : ℕ) : Bool :=
+  let k := if Δ % 3 = 0 then 3 else 1
+  decide (H % k = 0) &&
+    (let g := Nat.gcd (H / k) Δ
+     admissible tab v Δ (min g (Δ / g)) (max g (Δ / g)))
+
 def checkRow (tab : Array Ent) (amax : ℕ) (ok : ℕ → ℕ → ℕ → ℕ → Bool) (v : ℕ) : Bool :=
   let gv := Ta7E.gens v
   gv.isEmpty || (List.range' 1 (min (v - 1) (amax / (v * v)))).all fun Δ =>
@@ -83,7 +90,7 @@ def checkRow (tab : Array Ent) (amax : ℕ) (ok : ℕ → ℕ → ℕ → ℕ �
     (let gu := Ta7E.gens u
      let Hs := divisorsOfH (3 * (v ^ 3 - u ^ 3)) (3 :: (factorList Δ ++ factorList (v ^ 2 + v * u + u ^ 2)))
      gv.all fun αs => gu.all fun βs => Hs.all fun H =>
-        latticeOK ok u v (Ta7E.toCore αs)
+        !(splitOK tab v Δ H) || latticeOK ok u v (Ta7E.toCore αs)
           (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (v : ℤ) αs βs) * βs)) H)
 
 def areaOK (tab : Array Ent) (amax VM : ℕ) : Bool :=

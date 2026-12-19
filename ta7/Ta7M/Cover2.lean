@@ -19,7 +19,8 @@ theorem lattice_part (x y z w A u v R : ℤ) (hA : 0 < A) (hu : 0 < u) (huv : u 
       (t.natAbs : ℤ) ∣ (Ta7.Je u v (toCore α) (toCore β) (toCore γ)).x ∧
       (t.natAbs : ℤ) ∣ (Ta7.Je u v (toCore α) (toCore β) (toCore γ)).y ∧
       (3 * (v ^ 3 - u ^ 3)) / t.natAbs * (toCore γ).norm + t.natAbs * (toCore η).norm ≤ 6 * v * R ∧
-      Ta7.Je u v (toCore α) (toCore β) (toCore γ) = ⟨t * (toCore η).x, t * (toCore η).y⟩ := by
+      Ta7.Je u v (toCore α) (toCore β) (toCore γ) = ⟨t * (toCore η).x, t * (toCore η).y⟩ ∧
+      Int.gcd (toCore η).x (toCore η).y = 1 ∧ Int.gcd (toCore γ).x (toCore γ).y = 1 := by
   have hv0 : 0 < v := by omega
   -- move to the core representation
   set α' := toCore α
@@ -76,7 +77,7 @@ theorem lattice_part (x y z w A u v R : ℤ) (hA : 0 < A) (hu : 0 < u) (huv : u 
   obtain ⟨d1, d2, d3, d4⟩ := Ta7.lattice_coverage α' β' γ' η' t ht0 huv' hJ hγ'p
   rw [hα', hβ'] at d1 d2 d3 d4
   have hJ' : Ta7.Je u v α' β' γ' = ⟨t * η'.x, t * η'.y⟩ := by rw [← hα', ← hβ']; exact hJ
-  refine ⟨t, ht0, hZ1', hZ2', d1, d2, d3, ?_, hJ'⟩
+  refine ⟨t, ht0, hZ1', hZ2', d1, d2, d3, ?_, hJ', hηp, hγp⟩
   rw [d4]
   -- 3 v |P1| ≤ 6 v R, with P1 = x - y
   have hP : (Ta7.E.mul (Ta7.E.mul α' η') γ').y = x - y := by rw [hZ1']; simp [Ta7.pairE]
@@ -103,7 +104,8 @@ theorem covered_normalized (x y z w A u v R : ℤ)
       (t.natAbs : ℤ) ∣ (Ta7.Je u v (toCore αs) (toCore (ofInt s * βs)) (toCore γ)).x ∧
       (t.natAbs : ℤ) ∣ (Ta7.Je u v (toCore αs) (toCore (ofInt s * βs)) (toCore γ)).y ∧
       (3 * (v ^ 3 - u ^ 3)) / t.natAbs * (toCore γ).norm + t.natAbs * (toCore η).norm ≤ 6 * v * R ∧
-      Ta7.Je u v (toCore αs) (toCore (ofInt s * βs)) (toCore γ) = ⟨t * (toCore η).x, t * (toCore η).y⟩ := by
+      Ta7.Je u v (toCore αs) (toCore (ofInt s * βs)) (toCore γ) = ⟨t * (toCore η).x, t * (toCore η).y⟩ ∧
+      Int.gcd (toCore η).x (toCore η).y = 1 ∧ Int.gcd (toCore γ).x (toCore γ).y = 1 := by
   set Z1 := pairE' x y
   set Z2 := pairE' z w
   have hN1 : norm Z1 = x ^ 2 - x * y + y ^ 2 := pairE'_norm x y
@@ -186,7 +188,8 @@ theorem covered_signed (x y z w A u v R : ℤ)
       (t.natAbs : ℤ) ∣ (Ta7.Je u v (toCore αs) (toCore (ofInt (sgnOf u v αs βs) * βs)) (toCore γ)).x ∧
       (t.natAbs : ℤ) ∣ (Ta7.Je u v (toCore αs) (toCore (ofInt (sgnOf u v αs βs) * βs)) (toCore γ)).y ∧
       (3 * (v ^ 3 - u ^ 3)) / t.natAbs * (toCore γ).norm + t.natAbs * (toCore η).norm ≤ 6 * v * R ∧
-      Ta7.Je u v (toCore αs) (toCore (ofInt (sgnOf u v αs βs) * βs)) (toCore γ) = ⟨t * (toCore η).x, t * (toCore η).y⟩ := by
+      Ta7.Je u v (toCore αs) (toCore (ofInt (sgnOf u v αs βs) * βs)) (toCore γ) = ⟨t * (toCore η).x, t * (toCore η).y⟩ ∧
+      Int.gcd (toCore η).x (toCore η).y = 1 ∧ Int.gcd (toCore γ).x (toCore γ).y = 1 := by
   set Z1 := pairE' x y
   set Z2 := pairE' z w
   have hN1 : norm Z1 = x ^ 2 - x * y + y ^ 2 := pairE'_norm x y
