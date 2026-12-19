@@ -103,6 +103,96 @@ theorem found_in_latticeAllT (u v R D : ℤ) (α β γ η : Ta7.E) (t : ℤ) (ht
       rw [n1, n2, hq, ← ht2]; ring
     rw [key]
     exact mul_le_mul_of_nonneg_left hb hH.le
+
+/-- Both orientations of `latticeOK`: the point `γ` of a primitive equality is checked. -/
+theorem found_in_latticeOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β γ η : Ta7.E) (t : ℤ)
+    (ht : t ≠ 0)
+    (hJ : Ta7.Je u v α β γ = ⟨t * η.x, t * η.y⟩) (hD : (t.natAbs : ℤ) ∣ 3 * (v ^ 3 - u ^ 3))
+    (hb : 3 * (v ^ 3 - u ^ 3) / t.natAbs * γ.norm + t.natAbs * η.norm ≤ 6 * v * Ta7K.Rz)
+    (hdet : (Ta7.Je u v α β ⟨1, 0⟩).x * (Ta7.Je u v α β ⟨0, 1⟩).y -
+      (Ta7.Je u v α β ⟨0, 1⟩).x * (Ta7.Je u v α β ⟨1, 0⟩).y = -(3 * (v ^ 3 - u ^ 3)))
+    (hDpos : 0 < 3 * (v ^ 3 - u ^ 3))
+    (hl : Ta7K.latticeOK ok u v α β (t.natAbs : ℤ) = true) :
+    Ta7K.pointOK ok u v α β (t.natAbs : ℤ) (Ta7.Je u v α β ⟨1, 0⟩) (Ta7.Je u v α β ⟨0, 1⟩)
+      (γ.x, γ.y) = true := by
+  unfold Ta7K.latticeOK at hl
+  simp only at hl
+  split at hl
+  · exact found_in_latticeAllT u v Ta7K.Rz _ α β γ η t ht hJ hD hb _ hl
+  -- adjugate side
+  set D := 3 * (v ^ 3 - u ^ 3)
+  set c1 := Ta7.Je u v α β ⟨1, 0⟩
+  set c2 := Ta7.Je u v α β ⟨0, 1⟩
+  have hlin := Ta7.Je_linear u v α β γ
+  rw [hJ] at hlin
+  simp only [Ta7.E.mk.injEq] at hlin
+  obtain ⟨l1, l2⟩ := hlin
+  have hH : (0 : ℤ) < t.natAbs := by have := Int.natAbs_pos.mpr ht; exact_mod_cast this
+  obtain ⟨K, hK⟩ := hD
+  have hKd : D / (t.natAbs : ℤ) = K := by rw [hK]; exact Int.mul_ediv_cancel_left K hH.ne'
+  rw [hKd] at hl hb
+  have hD0 : 0 < D := hDpos
+  have hK0 : 0 < K := by
+    rcases lt_trichotomy K 0 with h | h | h
+    · nlinarith
+    · rw [h] at hK; omega
+    · exact h
+  set s := t.sign
+  have hst : s * (t.natAbs : ℤ) = t := Int.sign_mul_natAbs t
+  have hs2 : s * s = 1 := by
+    rcases Int.sign_trichotomy t with h | h | h
+    · simp [s, h]
+    · exact absurd (Int.sign_eq_zero_iff_zero.mp h) ht
+    · simp [s, h]
+  -- adj(J)(sη) = −Kγ
+  have a1 : t * (c2.y * η.x - c2.x * η.y) = -(D * γ.x) := by
+    linear_combination c2.y * l1 - c2.x * l2 + γ.x * hdet
+  have a2 : t * (-(c1.y * η.x) + c1.x * η.y) = -(D * γ.y) := by
+    linear_combination -(c1.y) * l1 + c1.x * l2 + γ.y * hdet
+  have b1 : c2.y * (s * η.x) + -c2.x * (s * η.y) = -(K * γ.x) := by
+    have : (t.natAbs : ℤ) * (c2.y * (s * η.x) + -c2.x * (s * η.y)) = (t.natAbs : ℤ) * (-(K * γ.x)) := by
+      have e : (t.natAbs : ℤ) * (c2.y * (s * η.x) + -c2.x * (s * η.y)) = t * (c2.y * η.x - c2.x * η.y) := by
+        calc _ = (s * (t.natAbs : ℤ)) * (c2.y * η.x - c2.x * η.y) := by ring
+          _ = _ := by rw [hst]
+      rw [e, a1, hK]; ring
+    exact mul_left_cancel₀ hH.ne' this
+  have b2 : -c1.y * (s * η.x) + c1.x * (s * η.y) = -(K * γ.y) := by
+    have : (t.natAbs : ℤ) * (-c1.y * (s * η.x) + c1.x * (s * η.y)) = (t.natAbs : ℤ) * (-(K * γ.y)) := by
+      have e : (t.natAbs : ℤ) * (-c1.y * (s * η.x) + c1.x * (s * η.y)) = t * (-(c1.y * η.x) + c1.x * η.y) := by
+        calc _ = (s * (t.natAbs : ℤ)) * (-(c1.y * η.x) + c1.x * η.y) := by ring
+          _ = _ := by rw [hst]
+      rw [e, a2, hK]; ring
+    exact mul_left_cancel₀ hH.ne' this
+  have hp := Ta7.latticeAllT_complete _ _ _ _ D K _ (s * η.x) (s * η.y) _ hl hK0
+    (by rw [b1]; exact ⟨-γ.x, by ring⟩) (by rw [b2]; exact ⟨-γ.y, by ring⟩)
+    (by
+      unfold Ta7.Qform
+      rw [b1, b2]
+      have n1 : Ta7.E.norm ⟨s * η.x, s * η.y⟩ = η.norm := by
+        simp only [Ta7.E.norm]; linear_combination (η.x ^ 2 + η.x * η.y + η.y ^ 2) * hs2
+      have n2 : Ta7.E.norm ⟨-(K * γ.x), -(K * γ.y)⟩ = K * K * γ.norm := by
+        simp only [Ta7.E.norm]; ring
+      rw [n1, n2, hK]
+      have : (t.natAbs : ℤ) * K * η.norm + K * K * γ.norm = K * (K * γ.norm + t.natAbs * η.norm) := by ring
+      rw [this]
+      exact mul_le_mul_of_nonneg_left hb hK0.le)
+  unfold Ta7K.adjPoint at hp
+  simp only at hp
+  rw [b1, b2, show -(K * γ.x) = K * (-γ.x) by ring, show -(K * γ.y) = K * (-γ.y) by ring,
+    Int.mul_ediv_cancel_left _ hK0.ne', Int.mul_ediv_cancel_left _ hK0.ne', neg_neg, neg_neg] at hp
+  rw [Ta7K.pointOK_eq_E]
+  have l1' : t * η.x = γ.x * c1.x + γ.y * c2.x := l1
+  have l2' : t * η.y = γ.x * c1.y + γ.y * c2.y := l2
+  have e1 : (c1.x * γ.x + c2.x * γ.y) / (t.natAbs : ℤ) = s * η.x := by
+    rw [show c1.x * γ.x + c2.x * γ.y = (t.natAbs : ℤ) * (s * η.x) by linear_combination -l1' - η.x * hst]
+    exact Int.mul_ediv_cancel_left _ hH.ne'
+  have e2 : (c1.y * γ.x + c2.y * γ.y) / (t.natAbs : ℤ) = s * η.y := by
+    rw [show c1.y * γ.x + c2.y * γ.y = (t.natAbs : ℤ) * (s * η.y) by linear_combination -l2' - η.y * hst]
+    exact Int.mul_ediv_cancel_left _ hH.ne'
+  simp only
+  rw [e1, e2]
+  exact hp
+
 end Ta7E
 
 namespace Ta7K
@@ -387,7 +477,6 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   have hHmem : t.natAbs ∈ divisorsOfH (3 * (vv ^ 3 - u ^ 3)) (3 :: (factorList DD ++ factorList (vv ^ 2 + vv * u + u ^ 2))) := by
     apply mem_divisorsOfH _ hDpos
     rw [← Int.natCast_dvd_natCast, hDcast]; exact htD
-  have hl0 := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) t.natAbs hHmem
   -- page 8: this H passes the split test
   have hsplitOK : splitOK tab vv DD t.natAbs = true := by
     obtain ⟨B, C, hB, hC, hmin, hmax⟩ := cross_split hb hbd hdc hca heq i c1 c2
@@ -429,13 +518,19 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
     rw [hg]
     have hCeq : DD / B = C := by rw [← hBC]; exact Nat.mul_div_cancel_left C hB0
     rw [hCeq, hmin, hmax]; exact hadm0
+  have hl0 := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) t.natAbs
+    (List.mem_filter.mpr ⟨hHmem, hsplitOK⟩)
   have hl : latticeOK ok (u : ℤ) (vv : ℤ) (Ta7E.toCore αs)
       (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs)) (t.natAbs : ℤ) = true := by
-    rw [hsplitOK] at hl0; simpa using hl0
-  unfold latticeOK at hl
-  simp only at hl
-  have hp := Ta7E.found_in_latticeAllT (u : ℤ) (vv : ℤ) Rz (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3))
-    (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs)) (Ta7E.toCore γ) (Ta7E.toCore η) t ht hJ htD hbd6 _ hl
+    rw [latticeOK_eq]
+    have hDz : (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3)) = 3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3) := rfl
+    simpa using hl0
+  have hdet := Ta7.Je_det (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs))
+  rw [Ta7E.toCore_norm, Ta7E.toCore_norm, hnα, Ta7E.E.norm_mul, Ta7E.E.norm_ofInt, hnβ] at hdet
+  have hsg1 : Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs ^ 2 * (u : ℤ) = u := by
+    unfold Ta7E.sgnOf; split_ifs <;> ring
+  rw [hsg1] at hdet
+  have hp := Ta7E.found_in_latticeOK ok (u : ℤ) (vv : ℤ) (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs)) (Ta7E.toCore γ) (Ta7E.toCore η) t ht hJ htD hbd6 hdet (by rw [← hDcast]; exact_mod_cast hDpos) hl
   unfold pointOK at hp
   rw [Jlin_eq] at hp
   simp only [List.all_eq_true] at hp

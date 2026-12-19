@@ -26,6 +26,50 @@ def gen : List (ℕ × ℕ) → List ℕ
   | [] => [1]
   | (p, e) :: rest => (gen rest).flatMap fun d => (List.range (e + 1)).map fun f => p ^ f * d
 
+/-- `[d, p d, p² d, …]` (`n` entries) by repeated multiplication (no `Nat.pow`). -/
+def mulPows (p : ℕ) : ℕ → ℕ → List ℕ
+  | _, 0 => []
+  | d, n + 1 => d :: mulPows p (p * d) n
+
+lemma mulPows_eq (p : ℕ) : ∀ n d, mulPows p d n = (List.range n).map fun f => p ^ f * d
+  | 0, d => rfl
+  | n + 1, d => by
+    rw [mulPows, mulPows_eq p n (p * d), List.range_succ_eq_map]
+    simp only [List.map_cons, List.map_map, pow_zero, one_mul, List.cons.injEq, true_and]
+    apply List.map_congr_left; intro f _; simp only [Function.comp, pow_succ]; ring
+
+def genM : List (ℕ × ℕ) → List ℕ
+  | [] => [1]
+  | (p, e) :: rest => (genM rest).flatMap fun d => mulPows p d (e + 1)
+
+@[csimp] theorem gen_eq_genM : @gen = @genM := by
+  funext L
+  induction L with
+  | nil => rfl
+  | cons pe rest ih =>
+    obtain ⟨p, e⟩ := pe
+    simp only [gen, genM, ih, mulPows_eq]
+
+def powM (p : ℕ) : ℕ → ℕ
+  | 0 => 1
+  | e + 1 => p * powM p e
+
+lemma powM_eq (p : ℕ) : ∀ e, powM p e = p ^ e
+  | 0 => rfl
+  | e + 1 => by rw [powM, powM_eq p e, pow_succ, mul_comm]
+
+def ppProdF : List (ℕ × ℕ) → ℕ
+  | [] => 1
+  | (p, e) :: rest => powM p e * ppProdF rest
+
+@[csimp] theorem ppProd_eq_ppProdF : @ppProd = @ppProdF := by
+  funext L
+  induction L with
+  | nil => rfl
+  | cons pe rest ih =>
+    obtain ⟨p, e⟩ := pe
+    simp only [ppProd, ppProdF, ih, powM_eq]
+
 /-- The certificate check: primes certified, distinct (strictly increasing), product `n`. -/
 def ppOK (n : ℕ) (L : List (ℕ × ℕ)) : Bool :=
   decide (ppProd L = n) && L.all (fun pe => checkPrimeF pe.1) &&

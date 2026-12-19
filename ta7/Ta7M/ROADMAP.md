@@ -180,6 +180,23 @@ What remains for an affordable run (both needed):
 2. A 64-bit lattice kernel (Int64 with checked bounds, falling back to the Int version), for
    another ~10×.
 
+## Search cost cuts (Dec 20)
+
+All proved; axioms still propext, Classical.choice, Quot.sound. Search-only row times
+(v = 1,694,061 / 99,543 / 8,629): 76 / 29 / 92 s after page 8 → **40.8 / 19.0 / 46.5 s** now.
+* Page 9 orientation: work on min(H, K) through the adjugate (`found_in_latticeOK`).
+* `mulMod`: modular products below 2⁴⁴ without big numbers (Miller–Rabin, rho, Pratt).
+* `checkPrimeP`: Pratt certificates whose small primes use the table / trial division.
+* `gen`, `ppProd` without `Nat.pow` (`csimp`).
+* `J`'s columns and `D` computed once per (α, β) instead of once per H; the split test once
+  per gap instead of once per (α, β, H).
+* `latticeAllTE`: each lattice point comes with η = Jγ/H formed from the reduced basis (small
+  numbers, no big product or division), proved equal to `latticeAllT` (`latticeAllTE_eq`).
+  On the adjugate side the point *is* η and γ = −adj(J)η/K comes the same way.
+* `pointOKE`: the decoding written out, stopping after the first pair when it is too large.
+Low rows are now dominated by the per-point decoding (row 8,629: 125M points, ~240 ns each);
+high rows by per-lattice overhead (~12 µs per lattice on row 1,694,061).
+
 ## Search speed, measured honestly (Dec 19, evening)
 
 Changes today, all proved: `gens` in O(√v) steps; `gens v` and the divisor list hoisted out of the

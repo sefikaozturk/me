@@ -14,9 +14,39 @@ namespace Ta7P
 
 /-! ## Modular exponentiation -/
 
+/-- `a * b % m` without numbers above 2⁶² when `m < 2⁴⁴` (base-2¹⁸ Horner); proved equal. -/
+def mulMod (m a b : ℕ) : ℕ :=
+  if m < 17592186044416 ∧ a < m ∧ b < m then
+    let b2 := b / 68719476736
+    let b1 := b / 262144 % 262144
+    let b0 := b % 262144
+    let r := a * b2 % m
+    let r := (r * 262144 + a * b1) % m
+    (r * 262144 + a * b0) % m
+  else a * b % m
+
+lemma mulMod_eq (m a b : ℕ) : mulMod m a b = a * b % m := by
+  unfold mulMod
+  split_ifs with h
+  · simp only
+    have hb : b = b / 68719476736 * 68719476736 + b / 262144 % 262144 * 262144 + b % 262144 := by
+      omega
+    have key : ((a * (b / 68719476736) % m * 262144 + a * (b / 262144 % 262144)) % m * 262144
+        + a * (b % 262144)) ≡ a * b [MOD m] := by
+      have m1 := (((Nat.mod_modEq (a * (b / 68719476736)) m).mul_right 262144).add_right
+        (a * (b / 262144 % 262144)))
+      have m2 := (((Nat.mod_modEq _ m).trans m1).mul_right 262144).add_right (a * (b % 262144))
+      refine m2.trans ?_
+      conv_rhs => rw [hb]
+      ring_nf; rfl
+    first
+    | exact key
+    | exact (((Nat.mod_modEq _ m).symm.mul_right 262144).add_right _).trans key |>.symm.symm
+  · rfl
+
 def powModGo (m : ℕ) (b e acc : ℕ) : ℕ :=
   if _h : e = 0 then acc % m else
-    powModGo m (b * b % m) (e / 2) (if e % 2 = 1 then acc * b % m else acc)
+    powModGo m (mulMod m b b) (e / 2) (if e % 2 = 1 then mulMod m acc b else acc)
 termination_by e
 decreasing_by exact Nat.div_lt_self (Nat.pos_of_ne_zero _h) (by norm_num)
 
@@ -27,6 +57,7 @@ lemma powModGo_eq (m : ℕ) (e : ℕ) : ∀ b acc, powModGo m b e acc = acc * b 
   | _ e ih =>
     intro b acc
     rw [powModGo]
+    simp only [mulMod_eq]
     split_ifs with h0 h1
     · subst h0; simp
     · rw [ih _ (Nat.div_lt_self (Nat.pos_of_ne_zero h0) (by norm_num))]
@@ -64,7 +95,7 @@ def mrRound (n a : ℕ) : Bool :=
     let rec sq (x : ℕ) (k : ℕ) : Bool :=
       match k with
       | 0 => false
-      | k + 1 => let y := x * x % n; if y == n - 1 then true else sq y k
+      | k + 1 => let y := mulMod n x x; if y == n - 1 then true else sq y k
     sq x (s - 1)
 
 def probablePrime (n : ℕ) : Bool :=
@@ -85,19 +116,19 @@ def rho (n c : ℕ) : ℕ := Id.run do
     let y0 := y
     let mut q := 1
     for _ in [0:32] do
-      x := (x * x + c) % n
-      y := (y * y + c) % n
-      y := (y * y + c) % n
-      q := q * (if x > y then x - y else y - x) % n
+      x := (mulMod n x x + c) % n
+      y := (mulMod n y y + c) % n
+      y := (mulMod n y y + c) % n
+      q := mulMod n q (if x > y then x - y else y - x)
     d := Nat.gcd q n
     if d == n then
       -- redo this batch one step at a time
       x := x0; y := y0; d := 1
       for _ in [0:32] do
         if d == 1 then
-          x := (x * x + c) % n
-          y := (y * y + c) % n
-          y := (y * y + c) % n
+          x := (mulMod n x x + c) % n
+          y := (mulMod n y y + c) % n
+          y := (mulMod n y y + c) % n
           d := Nat.gcd (if x > y then x - y else y - x) n
     steps := steps + 32
   return d
@@ -260,15 +291,13 @@ lemma tdList_sound (p : ℕ) : ∀ L : List ℕ, L.Pairwise (· < ·) → tdList
       · exact h2
       · exact tdList_sound p rs hs.2 h q hq hqq
 
-/-- Fast verified primality: table, trial division by the table, or a Pratt certificate. -/
-def checkPrimeF (p : ℕ) : Bool :=
-  if p < 131072 then smallTab.getD p false
-  else if p < 131072 * 131072 then tdList p smallPrimes
-  else checkPrime 64 p
+/-- Below `2³⁴`: table lookup or trial division by the table's primes. -/
+def smallCheck (p : ℕ) : Bool :=
+  if p < 131072 then smallTab.getD p false else tdList p smallPrimes
 
-theorem checkPrimeF_sound {p : ℕ} (h : checkPrimeF p = true) : p.Prime := by
-  unfold checkPrimeF at h
-  split_ifs at h with h1 h2
+theorem smallCheck_sound {p : ℕ} (hp : p < 131072 * 131072) (h : smallCheck p = true) : p.Prime := by
+  unfold smallCheck at h
+  split_ifs at h with h1
   · exact smallTab_sound h
   · have h2' : 2 ≤ p := by omega
     by_contra hnp
@@ -281,6 +310,41 @@ theorem checkPrimeF_sound {p : ℕ} (h : checkPrimeF p = true) : p.Prime := by
       omega
     exact tdList_sound p smallPrimes smallPrimes_sorted h p.minFac (mem_smallPrimes hm hlt) hsq
       (Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd p))
-  · exact checkPrime_sound 64 p h
+
+/-- Pratt certificates whose small primes are checked by `smallCheck`. -/
+def checkPrimeP : ℕ → ℕ → Bool
+  | 0, _ => false
+  | fuel + 1, p =>
+    if p < 131072 * 131072 then smallCheck p
+    else
+      let qs := factorList (p - 1)
+      decide (qs.prod = p - 1) && qs.all (fun q => checkPrimeP fuel q) &&
+      (List.range 200).any fun a =>
+        decide (powMod (a + 2) (p - 1) p = 1) && qs.all (fun q => decide (powMod (a + 2) ((p - 1) / q) p ≠ 1))
+
+theorem checkPrimeP_sound : ∀ fuel p, checkPrimeP fuel p = true → p.Prime
+  | 0, p, h => by simp [checkPrimeP] at h
+  | fuel + 1, p, h => by
+    by_cases hsmall : p < 131072 * 131072
+    · simp only [checkPrimeP, hsmall, ite_true] at h; exact smallCheck_sound hsmall h
+    · simp only [checkPrimeP, hsmall, ite_false] at h
+      simp only [Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, List.any_eq_true,
+        List.mem_range] at h
+      obtain ⟨⟨hprod, hqs⟩, a, -, ha1, haq⟩ := h
+      have hqp : ∀ q ∈ factorList (p - 1), q.Prime := fun q hq => checkPrimeP_sound fuel q (hqs q hq)
+      have hp1 : 1 < p := by omega
+      apply lucas_primality p ((a + 2 : ℕ) : ZMod p)
+      · rw [← Nat.cast_pow, ← ZMod.natCast_mod, ← powMod_eq, ha1]; simp
+      · intro q hq hdvd heq1
+        rw [← Nat.cast_pow] at heq1
+        have := natCast_eq_one_of_mod hp1 heq1
+        rw [← powMod_eq] at this
+        have hmem := prime_dvd_prod hq hqp (by rw [hprod]; exact hdvd)
+        exact (haq q hmem) this
+
+/-- Fast verified primality: table, trial division by the table, or a Pratt certificate. -/
+def checkPrimeF (p : ℕ) : Bool := checkPrimeP 64 p
+
+theorem checkPrimeF_sound {p : ℕ} (h : checkPrimeF p = true) : p.Prime := checkPrimeP_sound 64 p h
 
 end Ta7P

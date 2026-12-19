@@ -301,4 +301,81 @@ theorem latticeAllT_complete (m11 m12 m21 m22 D H L g0 g1 : Int) (f : Int × Int
       simpa [f0, f1] using this
   · exact fb hall
 
+lemma comb_div {H ja jc a b : Int} (hH : H ≠ 0) (h1 : ja % H = 0) (h2 : jc % H = 0) :
+    (a * ja + b * jc) / H = a * (ja / H) + b * (jc / H) := by
+  have e1 : H * (ja / H) = ja := Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero h1)
+  have e2 : H * (jc / H) = jc := Int.mul_ediv_cancel' (Int.dvd_of_emod_eq_zero h2)
+  have : a * ja + b * jc = H * (a * (ja / H) + b * (jc / H)) := by
+    linear_combination (-a) * e1 + (-b) * e2
+  rw [this, Int.mul_ediv_cancel_left _ hH]
+
+/-- `latticeAllT` whose test also receives `η = J g / H`; on the reduced basis `η` is formed from
+small precomputed vectors instead of a large product and a division. -/
+def latticeAllTE (m11 m12 m21 m22 D H L : Int) (f : Int × Int → Int × Int → Bool) : Bool :=
+  let fJ : Int × Int → Bool := fun g => f g ((m11 * g.1 + m12 * g.2) / H, (m21 * g.1 + m22 * g.2) / H)
+  let K := D / H
+  match hnfBasis m11 m12 m21 m22 H with
+  | none => latticeAllS m11 m12 m21 m22 D H (H * L) fJ
+  | some b0 =>
+    if ¬ (0 < H ∧ H * K = D) then latticeAllS m11 m12 m21 m22 D H (H * L) fJ else
+    let M := reduceT m11 m12 m21 m22 K H b0
+    let p := M.1
+    let q := M.2.1
+    let r := M.2.2.1
+    let s := M.2.2.2
+    if ¬ (p * s - q * r = 1 ∨ p * s - q * r = -1) then latticeAllS m11 m12 m21 m22 D H (H * L) fJ else
+    let x1 := p * b0.1.1 + q * b0.2.1
+    let y1 := p * b0.1.2 + q * b0.2.2
+    let x2 := r * b0.1.1 + s * b0.2.1
+    let y2 := r * b0.1.2 + s * b0.2.2
+    let ja := m11 * x1 + m12 * y1
+    let jb := m21 * x1 + m22 * y1
+    let jc := m11 * x2 + m12 * y2
+    let jd := m21 * x2 + m22 * y2
+    if ¬ (ja % H = 0 ∧ jb % H = 0 ∧ jc % H = 0 ∧ jd % H = 0) then
+      latticeAllS m11 m12 m21 m22 D H (H * L) fJ else
+    let e1 := ja / H
+    let f1 := jb / H
+    let e2 := jc / H
+    let f2 := jd / H
+    let A := K * E.norm ⟨x1, y1⟩ + H * E.norm ⟨e1, f1⟩
+    let C := K * E.norm ⟨x2, y2⟩ + H * E.norm ⟨e2, f2⟩
+    let B := K * E.norm ⟨x1 + x2, y1 + y2⟩ + H * E.norm ⟨e1 + e2, f1 + f2⟩ - A - C
+    if 0 < A ∧ 0 < 4 * A * C - B * B then
+      if L < A ∧ -A ≤ B ∧ B ≤ A ∧ A ≤ C then fJ (0, 0) else
+      enumAll A B C L fun w =>
+        f (w.1 * x1 + w.2 * x2, w.1 * y1 + w.2 * y2) (w.1 * e1 + w.2 * e2, w.1 * f1 + w.2 * f2)
+    else latticeAllS m11 m12 m21 m22 D H (H * L) fJ
+
+theorem latticeAllTE_eq (m11 m12 m21 m22 D H L : Int) (f : Int × Int → Int × Int → Bool) :
+    latticeAllTE m11 m12 m21 m22 D H L f = latticeAllT m11 m12 m21 m22 D H L
+      (fun g => f g ((m11 * g.1 + m12 * g.2) / H, (m21 * g.1 + m22 * g.2) / H)) := by
+  unfold latticeAllTE latticeAllT
+  simp only
+  split
+  · rfl
+  rename_i b0 _
+  generalize reduceT m11 m12 m21 m22 (D / H) H b0 = M
+  obtain ⟨p, q, r, s⟩ := M
+  simp only
+  generalize p * b0.1.1 + q * b0.2.1 = x1
+  generalize p * b0.1.2 + q * b0.2.2 = y1
+  generalize r * b0.1.1 + s * b0.2.1 = x2
+  generalize r * b0.1.2 + s * b0.2.2 = y2
+  split_ifs with c1 c2 c3 c4 c5
+  all_goals try rfl
+  apply congrArg
+  funext w
+  have hH : H ≠ 0 := c1.1.ne'
+  congr 1
+  apply Prod.ext
+  · simp only
+    rw [show m11 * (w.1 * x1 + w.2 * x2) + m12 * (w.1 * y1 + w.2 * y2)
+        = w.1 * (m11 * x1 + m12 * y1) + w.2 * (m11 * x2 + m12 * y2) by ring]
+    exact (comb_div hH c3.1 c3.2.2.1).symm
+  · simp only
+    rw [show m21 * (w.1 * x1 + w.2 * x2) + m22 * (w.1 * y1 + w.2 * y2)
+        = w.1 * (m21 * x1 + m22 * y1) + w.2 * (m21 * x2 + m22 * y2) by ring]
+    exact (comb_div hH c3.2.1 c3.2.2.2).symm
+
 end Ta7
