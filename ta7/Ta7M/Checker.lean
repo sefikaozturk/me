@@ -1,5 +1,5 @@
 import Ta7M.Table
-import Ta7M.LatticeR
+import Ta7M.LatticeFast
 import Ta7M.Divisors
 import Ta7M.Gens
 import Ta7M.Cover2
@@ -58,9 +58,7 @@ def latticeOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : T
   let D := 3 * (v ^ 3 - u ^ 3)
   let c1 := Ta7.Je u v α β ⟨1, 0⟩
   let c2 := Ta7.Je u v α β ⟨0, 1⟩
-  match Ta7.latticePointsR c1.x c2.x c1.y c2.y D H (H * (6 * v * Rz)) with
-  | some L => L.all (pointOK ok u v α β H c1 c2)
-  | none => false
+  Ta7.latticeAllR c1.x c2.x c1.y c2.y D H (H * (6 * v * Rz)) (pointOK ok u v α β H c1 c2)
 
 def hasSplit (tab : Array Ent) (v Δ : ℕ) : Bool :=
   (List.range (Nat.sqrt Δ + 1)).any fun B => decide (0 < B) && decide (Δ % B = 0) && admissible tab v Δ B (Δ / B)

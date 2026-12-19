@@ -108,7 +108,9 @@ every divisor of D;
 smaller.
 Astra on row 8629: 268,130 lattices, 30.9 M points, 1.1 s.
 Done so far (Dec 19): one sorted call per point instead of 24 orderings (`sort_mem`), and J from
-precomputed columns (`Jlin_eq`). Row 8629: points 461 s → 148 s, total 521 s → 216 s. Multiples test: 6–126 ms per equality vs 7 µs; next is
+precomputed columns (`Jlin_eq`). Row 8629: points 461 s → 148 s, total 521 s → 216 s. A list-free enumeration
+(LatticeFast.lean, proved equal) gave no further gain: the remaining ~1 µs per point is the
+enumeration and decoding itself. Next gains must come from fewer points: k = 3, page 8, page 9. Multiples test: 6–126 ms per equality vs 7 µs; next is
 the page-17 local rule.
 
 **What remains is computation.** Evaluate the row checks (compiled), split into chunks.

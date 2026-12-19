@@ -274,6 +274,7 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
     (by rcases hsg with h | h <;> simp [h]) t.natAbs hHmem
   unfold latticeOK at hl
   simp only at hl
+  rw [Ta7.latticeAllR_eq] at hl
   split at hl
   · rename_i L hL
     have hmem := Ta7E.found_in_latticePointsR (u : ℤ) (vv : ℤ) Rz (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3))
