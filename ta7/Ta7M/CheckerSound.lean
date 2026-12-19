@@ -233,8 +233,8 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   obtain ⟨bv, bu⟩ := hbr
   simp only [bv, bu] at puv ps2 pcop pu ps1
   set u := vv - DD with hudef
-  have hcov := Ta7E.covered_normalized _ _ _ _ _ _ _ Rz pe pA pu puv ps1 ps2 pcop pprim pR
-  obtain ⟨c1, c2, sg, hsg, αs, βs, η, γ, hα, hβ, hnα, hnβ, t, ht, hZ1, hZ2, htD, htx, hty, hbd6, hJ⟩ := hcov
+  have hcov := Ta7E.covered_signed _ _ _ _ _ _ _ Rz pe pA pu puv ps1 ps2 pcop pprim pR
+  obtain ⟨c1, c2, αs, βs, η, γ, hα, hβ, hnα, hnβ, t, ht, hZ1, hZ2, htD, htx, hty, hbd6, hJ⟩ := hcov
   -- the guard of the gap loop is passed
   have hguard : Nat.gcd u vv = 1 ∧ hasSplit tab vv DD = true := by
     refine ⟨?_, ?_⟩
@@ -270,21 +270,20 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   have hHmem : t.natAbs ∈ divisorsOfH (3 * (vv ^ 3 - u ^ 3)) (3 :: (factorList DD ++ factorList (vv ^ 2 + vv * u + u ^ 2))) := by
     apply mem_divisorsOfH _ hDpos
     rw [← Int.natCast_dvd_natCast, hDcast]; exact htD
-  have hl := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) sg
-    (by rcases hsg with h | h <;> simp [h]) t.natAbs hHmem
+  have hl := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) t.natAbs hHmem
   unfold latticeOK at hl
   simp only at hl
   rw [Ta7.latticeAllR_eq] at hl
   split at hl
   · rename_i L hL
     have hmem := Ta7E.found_in_latticePointsR (u : ℤ) (vv : ℤ) Rz (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3))
-      (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt sg * βs)) (Ta7E.toCore γ) (Ta7E.toCore η) t ht hJ htD hbd6 L hL
+      (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs)) (Ta7E.toCore γ) (Ta7E.toCore η) t ht hJ htD hbd6 L hL
     rw [List.all_eq_true] at hl
     have hp := hl _ hmem
     unfold pointOK at hp
     rw [Jlin_eq] at hp
     simp only [List.all_eq_true] at hp
-    have hdec := decoded_abs (α := Ta7E.toCore αs) (β := Ta7E.toCore (Ta7E.E.ofInt sg * βs))
+    have hdec := decoded_abs (α := Ta7E.toCore αs) (β := Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs))
       (η := Ta7E.toCore η) (γ := Ta7E.toCore γ) ht _ hJ hZ1 hZ2
     simp only at hdec
     have hγ : (⟨(Ta7E.toCore γ).x, (Ta7E.toCore γ).y⟩ : Ta7.E) = Ta7E.toCore γ := rfl

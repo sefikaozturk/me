@@ -112,6 +112,11 @@ precomputed columns (`Jlin_eq`). Row 8629: points 461 s → 148 s, total 521 s �
 (LatticeFast.lean, proved equal) gave no further gain: the remaining ~1 µs per point is the
 enumeration and decoding itself. Next gains must come from fewer points: k = 3, page 8, page 9.
 
+**One sign is enough — DONE (Dec 19).** SignChoice.lean (`sign_fix`, `prescribed_ok`) and
+`covered_signed` (Cover2.lean): every primitive equality is covered with the single sign
+`sgnOf u v α β`. The checker no longer loops over signs. Row 8629: 412,550 lattices (was
+825,100), 129 s (was 214 s). The test equalities of row 8629 are still found.
+
 **Analysis of k = 3 (page 7), Dec 19.** Dividing J by 3 does not by itself remove any point:
 D'N(γ)+N(J'γ) ≤ H'·2vR is the same ellipse as DN(γ)+N(Jγ) ≤ H·6vR with H = 3H'. The real
 saving is the sign. Since π̄ = −π for π = 2ρ−1, moving a factor π between η and γ keeps

@@ -43,22 +43,26 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 
 </ul>
 <h2>Files</h2>
-<p><a href="ta7-lean.zip">Download everything (zip)</a>. 4,935 lines of Lean in total.</p>
+<p><a href="ta7-lean.zip">Download everything (zip)</a>. 5,518 lines of Lean in total.</p>
 <ul>
 <li><a href="Ta7M/Bracket.lean">Bracket.lean</a> Bounding a pair’s normalized sum with integer inequalities only (page 10) <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Cells.lean">Cells.lean</a> Each sixth split into 128 cells; integer cell brackets (page 10) <span class="byline">(96 lines)</span></li>
 <li><a href="Ta7M/RectReal.lean">RectReal.lean</a> Interval bounds on one rectangle, including the exact secant identity (page 10) <span class="byline">(447 lines)</span></li>
 <li><a href="Ta7M/RectBridge.lean">RectBridge.lean</a> A primitive equality as a normalized point; page-4 bounds on a rectangle <span class="byline">(283 lines)</span></li>
 <li><a href="Ta7M/Square.lean">Square.lean</a> Fast emptiness test for small lattice squares from a reduced basis (page 14) <span class="byline">(91 lines)</span></li>
+<li><a href="Ta7M/SignChoice.lean">SignChoice.lean</a> One sign is enough: the search needs a single sign of β (page 7) <span class="byline">(219 lines)</span></li>
+<li><a href="Ta7M/PiFacts.lean">PiFacts.lean</a> Arithmetic modulo √−3 (page 7) <span class="byline">(38 lines)</span></li>
+<li><a href="Ta7M/FlipPi.lean">FlipPi.lean</a> Moving a factor √−3 flips the sign (page 7) <span class="byline">(31 lines)</span></li>
+<li><a href="Ta7M/LatticeFast.lean">LatticeFast.lean</a> List-free lattice enumeration, proved equal <span class="byline">(73 lines)</span></li>
 <li><a href="Ta7M/Table.lean">Table.lean</a> The bound table rebuilt and checked; <code>table_sound</code> (pages 9–10) <span class="byline">(321 lines)</span></li>
 <li><a href="Ta7M/SieveMath.lean">SieveMath.lean</a> The row sieve finds every prime factor of v²+vu+u² (page 13) <span class="byline">(84 lines)</span></li>
-<li><a href="Ta7M/Final.lean">Final.lean</a> <code>ta7_of_checks</code>: Ta(7) follows from three computable checks <span class="byline">(83 lines)</span></li>
+<li><a href="Ta7M/Final.lean">Final.lean</a> <code>ta7_of_checks</code>: Ta(7) follows from three computable checks <span class="byline">(84 lines)</span></li>
 <li><a href="Ta7M/RescaleNT.lean">RescaleNT.lean</a> Where the sum of a reduced triple can lie (page 16) <span class="byline">(166 lines)</span></li>
-<li><a href="Ta7M/RescaleEnum.lean">RescaleEnum.lean</a> Complete enumeration of reduced triples (pages 16–17) <span class="byline">(152 lines)</span></li>
+<li><a href="Ta7M/RescaleEnum.lean">RescaleEnum.lean</a> Complete enumeration of reduced triples (pages 16–17) <span class="byline">(167 lines)</span></li>
 <li><a href="Ta7M/RescaleCount.lean">RescaleCount.lean</a> No multiple with seven representations (page 18) <span class="byline">(62 lines)</span></li>
-<li><a href="Ta7M/Checker.lean">Checker.lean</a> The row checker: the whole search for one row <span class="byline">(63 lines)</span></li>
-<li><a href="Ta7M/CheckerSound.lean">CheckerSound.lean</a> <code>search_sound</code>: the search misses no primitive equality <span class="byline">(270 lines)</span></li>
-<li><a href="Ta7M/Divisors.lean">Divisors.lean</a> Complete divisor lists from certified factorizations <span class="byline">(94 lines)</span></li>
+<li><a href="Ta7M/Checker.lean">Checker.lean</a> The row checker: the whole search for one row <span class="byline">(78 lines)</span></li>
+<li><a href="Ta7M/CheckerSound.lean">CheckerSound.lean</a> <code>search_sound</code>: the search misses no primitive equality <span class="byline">(305 lines)</span></li>
+<li><a href="Ta7M/Divisors.lean">Divisors.lean</a> Complete divisor lists from certified factorizations <span class="byline">(113 lines)</span></li>
 <li><a href="Ta7M/Choose.lean">Choose.lean</a> The minimizing projection and both page-4 inequalities <span class="byline">(113 lines)</span></li>
 <li><a href="Ta7M/Core/Basic.lean">Core/Basic.lean</a> Statement; the seven representations of T; sixths of the interval; pigeonhole <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Core/Eisenstein.lean">Core/Eisenstein.lean</a> ℤ[ρ] arithmetic, the matrix J, norm identities, <code>lattice_coverage</code> <span class="byline">(260 lines)</span></li>
@@ -67,7 +71,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/Core/Projections.lean">Core/Projections.lean</a> a+b &lt; c+d, 3 ∣ h, the product identity <span class="byline">(64 lines)</span></li>
 <li><a href="Ta7M/Core/Reduction.lean">Core/Reduction.lean</a> Seven representations → one primitive equality; <code>ta7_of_search</code> <span class="byline">(116 lines)</span></li>
 <li><a href="Ta7M/Cover.lean">Cover.lean</a> Coverage of one projection <span class="byline">(146 lines)</span></li>
-<li><a href="Ta7M/Cover2.lean">Cover2.lean</a> Coverage with normalized generators; found by the verified search <span class="byline">(209 lines)</span></li>
+<li><a href="Ta7M/Cover2.lean">Cover2.lean</a> Coverage with normalized generators; found by the verified search <span class="byline">(346 lines)</span></li>
 <li><a href="Ta7M/Decompose.lean">Decompose.lean</a> Z₁ = αηγ, Z₂ = βηγ̄ (page 6) <span class="byline">(82 lines)</span></li>
 <li><a href="Ta7M/EisArith.lean">EisArith.lean</a> Euclidean division, Bézout and Euclid’s lemma in ℤ[ρ] <span class="byline">(169 lines)</span></li>
 <li><a href="Ta7M/EisInert.lean">EisInert.lean</a> Primes ≡ 2 (mod 3) are inert <span class="byline">(50 lines)</span></li>
@@ -79,7 +83,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/Normalize.lean">Normalize.lean</a> Generators in the 30° sector (up to sign for β) <span class="byline">(172 lines)</span></li>
 <li><a href="Ta7M/Pratt.lean">Pratt.lean</a> Verified primality certificates for the rescaling step <span class="byline">(170 lines)</span></li>
 <li><a href="Ta7M/ProjFacts.lean">ProjFacts.lean</a> The three projections satisfy the coverage hypotheses <span class="byline">(89 lines)</span></li>
-<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(171 lines)</span></li>
+<li><a href="Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(220 lines)</span></li>
 <li><a href="Ta7M/Rescale.lean">Rescale.lean</a> Representations of n·k³ ↔ reduced triples; lcm closure (pages 16, 18) <span class="byline">(139 lines)</span></li>
 </ul>
 <h2>Building</h2>

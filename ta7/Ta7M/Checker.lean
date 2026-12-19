@@ -67,9 +67,10 @@ def checkRow (tab : Array Ent) (amax : ℕ) (ok : ℕ → ℕ → ℕ → ℕ �
   (List.range' 1 (min (v - 1) (amax / (v * v)))).all fun Δ =>
     let u := v - Δ
     !(decide (Nat.gcd u v = 1) && hasSplit tab v Δ) ||
-    (Ta7E.gens v).all fun αs => (Ta7E.gens u).all fun βs => [(1 : ℤ), -1].all fun s =>
+    (Ta7E.gens v).all fun αs => (Ta7E.gens u).all fun βs =>
       (divisorsOfH (3 * (v ^ 3 - u ^ 3)) (3 :: (factorList Δ ++ factorList (v ^ 2 + v * u + u ^ 2)))).all fun H =>
-        latticeOK ok u v (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt s * βs)) H
+        latticeOK ok u v (Ta7E.toCore αs)
+          (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (v : ℤ) αs βs) * βs)) H
 
 def areaOK (tab : Array Ent) (amax VM : ℕ) : Bool :=
   (List.range 2048).all fun b => decide ((tab.getD b default).area ≤ amax) && decide ((tab.getD b default).vmax ≤ VM)
