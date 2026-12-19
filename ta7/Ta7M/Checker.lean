@@ -26,10 +26,17 @@ def perms4 (p q r s : ℕ) : List (ℕ × ℕ × ℕ × ℕ) := [(p, q, r, s), (
 def decX (Z : Ta7.E) : ℤ := Z.y + Z.x
 def decY (Z : Ta7.E) : ℤ := Z.x
 
+/-- `J γ` from the two precomputed columns (equal to `Je` by `Je_linear`). -/
+def Jlin (c1 c2 : Ta7.E) (g : ℤ × ℤ) : Ta7.E := ⟨g.1 * c1.x + g.2 * c2.x, g.1 * c1.y + g.2 * c2.y⟩
+
+lemma Jlin_eq (u v : ℤ) (α β : Ta7.E) (g : ℤ × ℤ) :
+    Jlin (Ta7.Je u v α β ⟨1, 0⟩) (Ta7.Je u v α β ⟨0, 1⟩) g = Ta7.Je u v α β ⟨g.1, g.2⟩ := by
+  rw [Ta7.Je_linear u v α β ⟨g.1, g.2⟩]; rfl
+
 /-- Work done for one lattice point `γ = (g0, g1)`. -/
-def pointOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : Ta7.E) (H : ℤ) (g : ℤ × ℤ) : Bool :=
+def pointOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : Ta7.E) (H : ℤ) (c1 c2 : Ta7.E) (g : ℤ × ℤ) : Bool :=
   let γ : Ta7.E := ⟨g.1, g.2⟩
-  let J := Ta7.Je u v α β γ
+  let J := Jlin c1 c2 g
   let η : Ta7.E := ⟨J.x / H, J.y / H⟩
   let Z1 := Ta7.E.mul (Ta7.E.mul α η) γ
   let Z2 := Ta7.E.mul (Ta7.E.mul β η) (Ta7.E.conj γ)
@@ -38,7 +45,13 @@ def pointOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : Ta7
   let q3 := (decX Z2).natAbs
   let q4 := (decY Z2).natAbs
   if 2919534756 ≤ max (max q1 q2) (max q3 q4) then true else
-  (perms4 q1 q2 q3 q4).all fun t => ok t.1 t.2.1 t.2.2.1 t.2.2.2
+  let l1 := min q1 q2
+  let h1 := max q1 q2
+  let l2 := min q3 q4
+  let h2 := max q3 q4
+  let x := min h1 h2
+  let y := max l1 l2
+  ok (max h1 h2) (min l1 l2) (max x y) (min x y)
 
 /-- One lattice: generators `α`, `β` (sign included) and divisor `H`. -/
 def latticeOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : Ta7.E) (H : ℤ) : Bool :=
@@ -46,7 +59,7 @@ def latticeOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : T
   let c1 := Ta7.Je u v α β ⟨1, 0⟩
   let c2 := Ta7.Je u v α β ⟨0, 1⟩
   match Ta7.latticePointsR c1.x c2.x c1.y c2.y D H (H * (6 * v * Rz)) with
-  | some L => L.all (pointOK ok u v α β H)
+  | some L => L.all (pointOK ok u v α β H c1 c2)
   | none => false
 
 def hasSplit (tab : Array Ent) (v Δ : ℕ) : Bool :=

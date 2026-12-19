@@ -149,6 +149,21 @@ lemma abs_le_a {a b c d : ℕ} (hbd : b < d) (hdc : d ≤ c) (hca : c < a) (i : 
   intro P
   fin_cases i <;> cases c1 <;> cases c2 <;> simp [P, Ta7E.proj] <;> omega
 
+lemma sort_mem (a b c d : ℕ) (hbd : b < d) (hdc : d ≤ c) (hca : c < a) (i : Fin 3) (c1 c2 : Bool) :
+    let P := Ta7E.proj (a : ℤ) b c d i
+    let q1 := (if c1 then P.y else P.x).natAbs
+    let q2 := (if c1 then P.x else P.y).natAbs
+    let q3 := (if c2 then P.w else P.z).natAbs
+    let q4 := (if c2 then P.z else P.w).natAbs
+    max (max q1 q2) (max q3 q4) = a ∧ min (min q1 q2) (min q3 q4) = b ∧
+    max (min (max q1 q2) (max q3 q4)) (max (min q1 q2) (min q3 q4)) = c ∧
+    min (min (max q1 q2) (max q3 q4)) (max (min q1 q2) (min q3 q4)) = d := by
+  intro P q1 q2 q3 q4
+  fin_cases i <;> cases c1 <;> cases c2 <;>
+    simp only [P, q1, q2, q3, q4, Ta7E.proj, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Int.natAbs_neg,
+      Int.natAbs_natCast, Bool.false_eq_true, ite_false, ite_true] <;>
+    refine ⟨?_, ?_, ?_, ?_⟩ <;> simp only [max_def, min_def] <;> split_ifs <;> omega
+
 /-- **Soundness of the row checker.** -/
 theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ → ℕ → Bool)
     (hT : tableOK tab = true) (hA : areaOK tab amax VM = true)
@@ -266,6 +281,7 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
     rw [List.all_eq_true] at hl
     have hp := hl _ hmem
     unfold pointOK at hp
+    rw [Jlin_eq] at hp
     simp only [List.all_eq_true] at hp
     have hdec := decoded_abs (α := Ta7E.toCore αs) (β := Ta7E.toCore (Ta7E.E.ofInt sg * βs))
       (η := Ta7E.toCore η) (γ := Ta7E.toCore γ) ht _ hJ hZ1 hZ2
@@ -280,8 +296,10 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
     have hmax := abs_le_a hbd hdc hca i c1 c2
     simp only at hmax
     rw [if_neg (by omega)] at hp
-    simp only [List.all_eq_true] at hp
-    exact hp _ (perms_mem a b c d i c1 c2)
+    obtain ⟨s0, s3, s1, s2⟩ := sort_mem a b c d hbd hdc hca i c1 c2
+    try dsimp only at s0 s3 s1 s2 hp
+    rw [s0, s3, s1, s2] at hp
+    exact hp
   · exact absurd hl (by simp)
 
 end Ta7K
