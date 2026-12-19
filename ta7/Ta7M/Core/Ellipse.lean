@@ -39,6 +39,18 @@ def xRow (A B C L y2 : Int) : List Int :=
   let s : Int := Nat.sqrt (4 * A * L - (4 * A * C - B ^ 2) * y2 ^ 2).toNat
   intRange (-((s + B * y2) / (2 * A))) ((s - B * y2) / (2 * A))
 
+def yBoundF (A B C L : Int) : Nat := Nat.sqrt ((4 * A * L) / (4 * A * C - B * B)).toNat
+
+@[csimp] theorem yBound_eq_F : @yBound = @yBoundF := by
+  funext A B C L; simp only [yBound, yBoundF, Int.pow_succ, Int.pow_zero, Int.one_mul]
+
+def xRowF (A B C L y2 : Int) : List Int :=
+  let s : Int := Nat.sqrt (4 * A * L - (4 * A * C - B * B) * (y2 * y2)).toNat
+  intRange (-((s + B * y2) / (2 * A))) ((s - B * y2) / (2 * A))
+
+@[csimp] theorem xRow_eq_F : @xRow = @xRowF := by
+  funext A B C L y2; simp only [xRow, xRowF, Int.pow_succ, Int.pow_zero, Int.one_mul]
+
 /-- All integer points with `Q ≤ L` (possibly with a few extra; callers re-check `Q`). -/
 def enum (A B C L : Int) : List (Int × Int) :=
   let Y : Int := yBound A B C L

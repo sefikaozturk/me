@@ -1,3 +1,4 @@
+import Ta7M.FastFloat
 import Ta7M.Core.Lattice
 import Mathlib.Tactic.LinearCombination
 /-!
@@ -12,27 +13,55 @@ Completeness is proved exactly as before.
 -/
 namespace Ta7
 
-/-- Untrusted Lagrange reduction for the form `Qform`; returns `(p,q,r,s)` with new basis
-`b₁' = p b₁ + q b₂`, `b₂' = r b₁ + s b₂`. -/
+/-- Untrusted Lagrange–Gauss reduction for the form `Qform`, entirely in floating point; returns
+`(p,q,r,s)` with new basis `b₁' = p b₁ + q b₂`, `b₂' = r b₁ + s b₂`. The caller checks
+`ps − qr = ±1` and recomputes everything exactly, so the result needs no proof. -/
 def reduceBasis (m11 m12 m21 m22 D : Int) (b : (Int × Int) × (Int × Int)) : Int × Int × Int × Int :=
-  go 200 1 0 0 1
+  let r := goF (Ta7P.fofInt m11) (Ta7P.fofInt m12) (Ta7P.fofInt m21) (Ta7P.fofInt m22) (Ta7P.fofInt D)
+    (Ta7P.fofInt b.1.1) (Ta7P.fofInt b.1.2) (Ta7P.fofInt b.2.1) (Ta7P.fofInt b.2.2) 60 1 0 0 1
+  let (p, q, r, s) : Int × Int × Int × Int :=
+    if r.1.abs < 1.0e15 && r.2.1.abs < 1.0e15 && r.2.2.1.abs < 1.0e15 && r.2.2.2.abs < 1.0e15 then
+      (r.1.toInt64.toInt, r.2.1.toInt64.toInt, r.2.2.1.toInt64.toInt, r.2.2.2.toInt64.toInt)
+    else (1, 0, 0, 1)
+  -- finish exactly from there (usually nothing left to do)
+  let x1 := p * b.1.1 + q * b.2.1
+  let y1 := p * b.1.2 + q * b.2.2
+  let x2 := r * b.1.1 + s * b.2.1
+  let y2 := r * b.1.2 + s * b.2.2
+  let A0 := Qform m11 m12 m21 m22 D x1 y1
+  let C0 := Qform m11 m12 m21 m22 D x2 y2
+  let B0 := Qform m11 m12 m21 m22 D (x1 + x2) (y1 + y2) - A0 - C0
+  goI 200 A0 B0 C0 p q r s
 where
-  go : Nat → Int → Int → Int → Int → Int × Int × Int × Int
+  goI : Nat → Int → Int → Int → Int → Int → Int → Int → Int × Int × Int × Int
+    | 0, _, _, _, p, q, r, s => (p, q, r, s)
+    | fuel + 1, A, B, C, p, q, r, s =>
+      if A ≤ 0 then (p, q, r, s) else
+      if C < A then goI fuel C B A r s p q else
+      if -A ≤ B ∧ B ≤ A then (p, q, r, s) else
+      let j := (B + A) / (2 * A)
+      if j = 0 then (p, q, r, s) else
+      goI fuel A (B - 2 * j * A) (C - j * B + j * j * A) p q (r - j * p) (s - j * q)
+  goF (a b c d D bx1 by1 bx2 by2 : Float) : Nat → Float → Float → Float → Float → Float × Float × Float × Float
     | 0, p, q, r, s => (p, q, r, s)
     | fuel + 1, p, q, r, s =>
-      let x1 := p * b.1.1 + q * b.2.1
-      let y1 := p * b.1.2 + q * b.2.2
-      let x2 := r * b.1.1 + s * b.2.1
-      let y2 := r * b.1.2 + s * b.2.2
-      let A := Qform m11 m12 m21 m22 D x1 y1
-      let C := Qform m11 m12 m21 m22 D x2 y2
-      let B := Qform m11 m12 m21 m22 D (x1 + x2) (y1 + y2) - A - C
-      if A ≤ 0 then (p, q, r, s) else
-      if C < A then go fuel r s p q else
-      if 2 * A < B ∨ B < -2 * A ∨ (A < B ∨ B < -A) then
-        let k := (B + A) / (2 * A)
-        if k = 0 then (p, q, r, s) else go fuel p q (r - k * p) (s - k * q)
-      else (p, q, r, s)
+      let x1 := p * bx1 + q * bx2
+      let y1 := p * by1 + q * by2
+      let x2 := r * bx1 + s * bx2
+      let y2 := r * by1 + s * by2
+      let a1 := a * x1 + b * y1
+      let c1 := c * x1 + d * y1
+      let a2 := a * x2 + b * y2
+      let c2 := c * x2 + d * y2
+      let A := D * (x1 * x1 + x1 * y1 + y1 * y1) + (a1 * a1 + a1 * c1 + c1 * c1)
+      let C := D * (x2 * x2 + x2 * y2 + y2 * y2) + (a2 * a2 + a2 * c2 + c2 * c2)
+      let B := D * (2 * x1 * x2 + x1 * y2 + x2 * y1 + 2 * y1 * y2) +
+        (2 * a1 * a2 + a1 * c2 + a2 * c1 + 2 * c1 * c2)
+      if !(A > 0) then (p, q, r, s) else
+      if C < A then goF a b c d D bx1 by1 bx2 by2 fuel r s p q else
+      let j := (B / (2 * A)).round
+      if j == 0 || !(j.abs < 1.0e15) then (p, q, r, s) else
+      goF a b c d D bx1 by1 bx2 by2 fuel p q (r - j * p) (s - j * q)
 
 def latticePointsR (m11 m12 m21 m22 D H bound : Int) : Option (List (Int × Int)) :=
   let b0 := kernelBasis m11 m12 m21 m22 H

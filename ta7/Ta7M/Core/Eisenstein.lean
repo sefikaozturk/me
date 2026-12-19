@@ -27,6 +27,12 @@ def smul (k : Int) (a : E) : E := ⟨k * a.x, k * a.y⟩
 def sub (a b : E) : E := ⟨a.x - b.x, a.y - b.y⟩
 def rho : E := ⟨0, 1⟩
 
+/-- `norm` with plain multiplications, used by compiled code (`csimp`). -/
+def normF (a : E) : Int := a.x * a.x + a.x * a.y + a.y * a.y
+
+@[csimp] theorem norm_eq_normF : @norm = @normF := by
+  funext a; simp only [norm, normF, Int.pow_succ, Int.pow_zero, Int.one_mul]
+
 theorem norm_mul (a b : E) : norm (mul a b) = norm a * norm b := by
   simp only [norm, mul]; grind
 theorem conj_mul (a b : E) : conj (mul a b) = mul (conj a) (conj b) := by

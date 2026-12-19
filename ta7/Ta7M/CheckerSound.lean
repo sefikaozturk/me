@@ -36,6 +36,39 @@ theorem found_in_latticePointsR (u v R D : ℤ) (α β γ η : Ta7.E) (t : ℤ) 
       rw [n1, n2, hq, ← ht2]; ring
     rw [key]
     exact mul_le_mul_of_nonneg_left hb hH.le
+theorem found_in_latticeAllS (u v R D : ℤ) (α β γ η : Ta7.E) (t : ℤ) (ht : t ≠ 0)
+    (hJ : Ta7.Je u v α β γ = ⟨t * η.x, t * η.y⟩) (hD : (t.natAbs : ℤ) ∣ D)
+    (hb : D / t.natAbs * γ.norm + t.natAbs * η.norm ≤ 6 * v * R)
+    (f : ℤ × ℤ → Bool)
+    (hL : Ta7.latticeAllS (Ta7.Je u v α β ⟨1, 0⟩).x (Ta7.Je u v α β ⟨0, 1⟩).x
+            (Ta7.Je u v α β ⟨1, 0⟩).y (Ta7.Je u v α β ⟨0, 1⟩).y D t.natAbs (t.natAbs * (6 * v * R)) f = true) :
+    f (γ.x, γ.y) = true := by
+  have hlin := Ta7.Je_linear u v α β γ
+  rw [hJ] at hlin
+  simp only [Ta7.E.mk.injEq] at hlin
+  obtain ⟨l1, l2⟩ := hlin
+  have hH : (0 : ℤ) < t.natAbs := by have := Int.natAbs_pos.mpr ht; exact_mod_cast this
+  have hHt : (t.natAbs : ℤ) ∣ t := Int.natAbs_dvd.mpr (dvd_refl t)
+  apply Ta7.latticeAllS_complete _ _ _ _ D t.natAbs _ γ.x γ.y f hL hH
+  · rw [mul_comm (Ta7.Je u v α β ⟨1, 0⟩).x, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).x, ← l1]
+    exact dvd_mul_of_dvd_left hHt _
+  · rw [mul_comm (Ta7.Je u v α β ⟨1, 0⟩).y, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).y, ← l2]
+    exact dvd_mul_of_dvd_left hHt _
+  · unfold Ta7.Qform
+    rw [mul_comm (Ta7.Je u v α β ⟨1, 0⟩).x, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).x, ← l1,
+        mul_comm (Ta7.Je u v α β ⟨1, 0⟩).y, mul_comm (Ta7.Je u v α β ⟨0, 1⟩).y, ← l2]
+    obtain ⟨q, hq⟩ := hD
+    have hqd : D / (t.natAbs : ℤ) = q := by rw [hq]; exact Int.mul_ediv_cancel_left q hH.ne'
+    rw [hqd] at hb
+    have ht2 : (t.natAbs : ℤ) * t.natAbs = t * t := by
+      rw [← Int.natCast_mul, Int.natAbs_mul_self]
+    have key : D * Ta7.E.norm ⟨γ.x, γ.y⟩ + Ta7.E.norm ⟨t * η.x, t * η.y⟩
+        = t.natAbs * (q * γ.norm + t.natAbs * η.norm) := by
+      have n1 : Ta7.E.norm ⟨t * η.x, t * η.y⟩ = (t * t) * η.norm := by simp only [Ta7.E.norm]; ring
+      have n2 : Ta7.E.norm ⟨γ.x, γ.y⟩ = γ.norm := rfl
+      rw [n1, n2, hq, ← ht2]; ring
+    rw [key]
+    exact mul_le_mul_of_nonneg_left hb hH.le
 end Ta7E
 
 namespace Ta7K
@@ -210,10 +243,6 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   have hΔa : DD ≤ amax / (vv * vv) := by
     rw [Nat.le_div_iff_mul_le hvv]; rw [mul_comm]; exact harea.trans hA1
   unfold checkRow at hrow
-  rw [List.all_eq_true] at hrow
-  have hr := hrow DD (List.mem_range'_1.mpr ⟨hΔpos, by omega⟩)
-  simp only [Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not,
-    List.all_eq_true] at hr
   -- projection facts and coverage
   have hRz : (a : ℤ) ≤ Rz := by
     have : a < 2919534756 := by
@@ -235,12 +264,19 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   set u := vv - DD with hudef
   have hcov := Ta7E.covered_signed _ _ _ _ _ _ _ Rz pe pA pu puv ps1 ps2 pcop pprim pR
   obtain ⟨c1, c2, αs, βs, η, γ, hα, hβ, hnα, hnβ, t, ht, hZ1, hZ2, htD, htx, hty, hbd6, hJ⟩ := hcov
+  have hne : (Ta7E.gens vv).isEmpty = false := by
+    rw [List.isEmpty_eq_false_iff]; exact List.ne_nil_of_mem (Ta7E.mem_gens hα hnα)
+  simp only [hne, Bool.false_or, List.all_eq_true] at hrow
+  have hr := hrow DD (List.mem_range'_1.mpr ⟨hΔpos, by omega⟩)
+  simp only [Bool.or_eq_true, Bool.not_eq_true', Bool.and_eq_false_iff, decide_eq_false_iff_not,
+    List.all_eq_true] at hr
   -- the guard of the gap loop is passed
   have hguard : Nat.gcd u vv = 1 ∧ hasSplit tab vv DD = true := by
     refine ⟨?_, ?_⟩
     · have := pcop; rw [Int.gcd_natCast_natCast] at this; exact this
     · unfold hasSplit
-      rw [List.any_eq_true]
+      rw [Bool.and_eq_true, List.any_eq_true]
+      refine ⟨bucketOK_of_admissible hadm0, ?_⟩
       set B := min (A a b c d (i + 1)) (A a b c d (i + 2))
       set C := max (A a b c d (i + 1)) (A a b c d (i + 2))
       have hBC : B * C = DD := by
@@ -273,33 +309,27 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   have hl := hr2 αs (Ta7E.mem_gens hα hnα) βs (Ta7E.mem_gens hβ hnβ) t.natAbs hHmem
   unfold latticeOK at hl
   simp only at hl
-  rw [Ta7.latticeAllR_eq] at hl
-  split at hl
-  · rename_i L hL
-    have hmem := Ta7E.found_in_latticePointsR (u : ℤ) (vv : ℤ) Rz (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3))
-      (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs)) (Ta7E.toCore γ) (Ta7E.toCore η) t ht hJ htD hbd6 L hL
-    rw [List.all_eq_true] at hl
-    have hp := hl _ hmem
-    unfold pointOK at hp
-    rw [Jlin_eq] at hp
-    simp only [List.all_eq_true] at hp
-    have hdec := decoded_abs (α := Ta7E.toCore αs) (β := Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs))
-      (η := Ta7E.toCore η) (γ := Ta7E.toCore γ) ht _ hJ hZ1 hZ2
-    simp only at hdec
-    have hγ : (⟨(Ta7E.toCore γ).x, (Ta7E.toCore γ).y⟩ : Ta7.E) = Ta7E.toCore γ := rfl
-    rw [hγ, hdec.1, hdec.2.1, hdec.2.2.1, hdec.2.2.2] at hp
-    have haR : a < 2919534756 := by
-      by_contra hc
-      have : 2919534756 ^ 3 ≤ a ^ 3 := Nat.pow_le_pow_left (not_lt.mp hc) 3
-      have : Ta7.T ≤ a ^ 3 := le_trans Rc_cube (by unfold Rc; exact this)
-      omega
-    have hmax := abs_le_a hbd hdc hca i c1 c2
-    simp only at hmax
-    rw [if_neg (by omega)] at hp
-    obtain ⟨s0, s3, s1, s2⟩ := sort_mem a b c d hbd hdc hca i c1 c2
-    try dsimp only at s0 s3 s1 s2 hp
-    rw [s0, s3, s1, s2] at hp
-    exact hp
-  · exact absurd hl (by simp)
+  have hp := Ta7E.found_in_latticeAllS (u : ℤ) (vv : ℤ) Rz (3 * ((vv : ℤ) ^ 3 - (u : ℤ) ^ 3))
+    (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs)) (Ta7E.toCore γ) (Ta7E.toCore η) t ht hJ htD hbd6 _ hl
+  unfold pointOK at hp
+  rw [Jlin_eq] at hp
+  simp only [List.all_eq_true] at hp
+  have hdec := decoded_abs (α := Ta7E.toCore αs) (β := Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs))
+    (η := Ta7E.toCore η) (γ := Ta7E.toCore γ) ht _ hJ hZ1 hZ2
+  simp only at hdec
+  have hγ : (⟨(Ta7E.toCore γ).x, (Ta7E.toCore γ).y⟩ : Ta7.E) = Ta7E.toCore γ := rfl
+  rw [hγ, hdec.1, hdec.2.1, hdec.2.2.1, hdec.2.2.2] at hp
+  have haR : a < 2919534756 := by
+    by_contra hc
+    have : 2919534756 ^ 3 ≤ a ^ 3 := Nat.pow_le_pow_left (not_lt.mp hc) 3
+    have : Ta7.T ≤ a ^ 3 := le_trans Rc_cube (by unfold Rc; exact this)
+    omega
+  have hmax := abs_le_a hbd hdc hca i c1 c2
+  simp only at hmax
+  rw [if_neg (by omega)] at hp
+  obtain ⟨s0, s3, s1, s2⟩ := sort_mem a b c d hbd hdc hca i c1 c2
+  try dsimp only at s0 s3 s1 s2 hp
+  rw [s0, s3, s1, s2] at hp
+  exact hp
 
 end Ta7K

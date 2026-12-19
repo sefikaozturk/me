@@ -58,19 +58,32 @@ def latticeOK (ok : ℕ → ℕ → ℕ → ℕ → Bool) (u v : ℤ) (α β : T
   let D := 3 * (v ^ 3 - u ^ 3)
   let c1 := Ta7.Je u v α β ⟨1, 0⟩
   let c2 := Ta7.Je u v α β ⟨0, 1⟩
-  Ta7.latticeAllR c1.x c2.x c1.y c2.y D H (H * (6 * v * Rz)) (pointOK ok u v α β H c1 c2)
+  Ta7.latticeAllS c1.x c2.x c1.y c2.y D H (H * (6 * v * Rz)) (pointOK ok u v α β H c1 c2)
+
+/-- The part of `admissible` that does not depend on the split (cheap, tested first). -/
+def bucketOK (tab : Array Ent) (v Δ : ℕ) : Bool :=
+  let e := tab.getD (2048 * Δ / v) default
+  decide (2048 * Δ / v < 2048) && decide (v ≤ e.vmax) && decide (v * v * Δ ≤ e.area)
+
+lemma bucketOK_of_admissible {tab : Array Ent} {v Δ B C : ℕ} (h : admissible tab v Δ B C = true) :
+    bucketOK tab v Δ = true := by
+  unfold admissible at h; unfold bucketOK
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h ⊢
+  exact ⟨⟨h.1.1.1.1, h.1.1.1.2⟩, h.2⟩
 
 def hasSplit (tab : Array Ent) (v Δ : ℕ) : Bool :=
-  (List.range (Nat.sqrt Δ + 1)).any fun B => decide (0 < B) && decide (Δ % B = 0) && admissible tab v Δ B (Δ / B)
+  bucketOK tab v Δ && (List.range (Nat.sqrt Δ + 1)).any fun B => decide (0 < B) && decide (Δ % B = 0) && admissible tab v Δ B (Δ / B)
 
 def checkRow (tab : Array Ent) (amax : ℕ) (ok : ℕ → ℕ → ℕ → ℕ → Bool) (v : ℕ) : Bool :=
-  (List.range' 1 (min (v - 1) (amax / (v * v)))).all fun Δ =>
+  let gv := Ta7E.gens v
+  gv.isEmpty || (List.range' 1 (min (v - 1) (amax / (v * v)))).all fun Δ =>
     let u := v - Δ
     !(decide (Nat.gcd u v = 1) && hasSplit tab v Δ) ||
-    (Ta7E.gens v).all fun αs => (Ta7E.gens u).all fun βs =>
-      (divisorsOfH (3 * (v ^ 3 - u ^ 3)) (3 :: (factorList Δ ++ factorList (v ^ 2 + v * u + u ^ 2)))).all fun H =>
+    (let gu := Ta7E.gens u
+     let Hs := divisorsOfH (3 * (v ^ 3 - u ^ 3)) (3 :: (factorList Δ ++ factorList (v ^ 2 + v * u + u ^ 2)))
+     gv.all fun αs => gu.all fun βs => Hs.all fun H =>
         latticeOK ok u v (Ta7E.toCore αs)
-          (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (v : ℤ) αs βs) * βs)) H
+          (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (v : ℤ) αs βs) * βs)) H)
 
 def areaOK (tab : Array Ent) (amax VM : ℕ) : Bool :=
   (List.range 2048).all fun b => decide ((tab.getD b default).area ≤ amax) && decide ((tab.getD b default).vmax ≤ VM)

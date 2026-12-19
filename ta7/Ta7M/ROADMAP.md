@@ -149,6 +149,26 @@ factor D = 3Δ·M with a per-row sieve, and prune the t, α loops of the rescali
 
 About 5,000 lines of Lean, all checked.
 
+## Search speed, measured honestly (Dec 19, evening)
+
+Changes today, all proved: `gens` in O(√v) steps; `gens v` and the divisor list hoisted out of the
+inner loops; `bucketOK` tested before the split loop; `latticeAllS` with a proved shortcut when the
+reduced form's minimum already exceeds the bound (`reduced_min`); untrusted floating-point lattice
+reduction finished by an exact integer one; fast Bézout coefficients checked at run time
+(`bezoutC`); `csimp` replacements for `E.norm`, `enumAll`, `Nat.sqrt` (proved equal).
+
+Measured per-lattice cost: 15–75 µs (the C++ does ~45 ns). The Lean runtime in this toolchain does
+big-integer arithmetic in Lean code (no GMP), so every number above 2⁶³ is slow, and the lattice
+step meets such numbers constantly (Qform values ~10³⁰). Row v = 1,694,061: 237 s here vs 0.13 s in
+C++. With ~5·10¹² lattices over all rows, this is far too slow to run.
+
+The way forward is a lattice kernel that stays in 64-bit integers: work with (γ, η) pairs and the
+form K·N(γ) + H·N(η) ≤ L (all terms ≤ 10¹⁶ on the relevant vectors), Euclid on the Hermite form
+(h, t) for the sparse case (Astra's `find_short`, whose correctness is the two-vector lemma
+"basis P, Q with 0 ≤ Q.x ≤ r < P.x, |Q.y| > r, P.y·Q.y ≤ 0, |P.y| + |Q.y| > r ⇒ no nonzero point in
+the box"), and the box/ellipse enumeration otherwise. Multiples test: ~0.2–0.9 ms per equality,
+fine as it is.
+
 ## Multiples test speed-up (Dec 19)
 
 All proved, axioms still propext, Classical.choice, Quot.sound:

@@ -1,3 +1,5 @@
+import Ta7M.FastSqrt
+import Ta7M.FastFloat
 import Ta7M.RescaleNT
 import Ta7M.RescaleCount
 import Ta7M.Divisors
@@ -30,7 +32,7 @@ def tripleTest (n lam s : ℕ) : Option (ℕ × ℕ) :=
 
 /-- Untrusted integer cube root (floor): a floating-point guess, corrected by a few steps. -/
 def icbrt (M : ℕ) : ℕ :=
-  let c0 := (Float.ofNat M).cbrt.floor.toUInt64.toNat
+  let c0 := (Ta7P.fofNat M).cbrt.floor.toUInt64.toNat
   down (up c0 64) 64
 where
   up (c : ℕ) : ℕ → ℕ

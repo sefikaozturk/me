@@ -37,12 +37,30 @@ theorem dvd_of_dvd_mul_div_gcd {H d z : Int} (hH : 0 < H) (h : H ∣ d * z) :
   have : G * (d' * z) = G * (H' * k) := by grind
   exact Int.eq_of_mul_eq_mul_left hG0 this
 
+/-- Untrusted extended Euclid on integers: `(x, y)` meant to satisfy `a x + b y = gcd a b`. -/
+def xgcdI (a b : Int) : Int × Int := go 200 a b 1 0 0 1
+where
+  go : Nat → Int → Int → Int → Int → Int → Int → Int × Int
+    | 0, _, _, s0, _, t0, _ => (s0, t0)
+    | fuel + 1, r0, r1, s0, s1, t0, t1 =>
+      if r1 = 0 then (if r0 < 0 then (-s0, -t0) else (s0, t0)) else
+      let q := r0 / r1
+      go fuel r1 (r0 - q * r1) s1 (s0 - q * s1) t1 (t0 - q * t1)
+
+/-- Bézout coefficients: the fast untrusted ones when they check, else the library's. -/
+def bezoutC (c0 c1 : Int) : Int × Int :=
+  let xy := xgcdI c0 c1
+  if c0 * xy.1 + c1 * xy.2 = (Int.gcd c0 c1 : Int) then xy else
+    ((Nat.extendedGcd c0.natAbs c1.natAbs).coeffA * c0.sign,
+     (Nat.extendedGcd c0.natAbs c1.natAbs).coeffB * c1.sign)
+
 /-- Basis of `{g : H ∣ c₀ g₀ + c₁ g₁}` as two column vectors. -/
 def congBasis (c0 c1 H : Int) : (Int × Int) × (Int × Int) :=
   let d : Int := Int.gcd c0 c1
   if d = 0 then ((1, 0), (0, 1)) else
-  let x := (Nat.extendedGcd c0.natAbs c1.natAbs).coeffA * c0.sign
-  let y := (Nat.extendedGcd c0.natAbs c1.natAbs).coeffB * c1.sign
+  let xy := bezoutC c0 c1
+  let x := xy.1
+  let y := xy.2
   let s := H / (Int.gcd H d : Int)
   ((s * x, s * y), (-(c1 / d), c0 / d))
 
@@ -56,6 +74,13 @@ theorem sign_bezout (a b : Int) :
   have hb : b * b.sign = (b.natAbs : Int) := Int.mul_sign_self b
   grind
 
+theorem bezoutC_spec (a b : Int) : a * (bezoutC a b).1 + b * (bezoutC a b).2 = (Int.gcd a b : Int) := by
+  unfold bezoutC
+  simp only
+  split
+  · assumption
+  · exact sign_bezout a b
+
 /-- **Completeness**: every solution of the congruence is a combination of the basis. -/
 theorem congBasis_complete (c0 c1 H g0 g1 : Int) (hH : 0 < H) (hg : H ∣ c0 * g0 + c1 * g1) :
     ∃ z0 z1 : Int,
@@ -67,10 +92,10 @@ theorem congBasis_complete (c0 c1 H g0 g1 : Int) (hH : 0 < H) (hg : H ∣ c0 * g
   · exact ⟨g0, g1, by simp, by simp⟩
   · rename_i hd
     generalize hD : (Int.gcd c0 c1 : Int) = d at hd ⊢
-    have bz := sign_bezout c0 c1
+    have bz := bezoutC_spec c0 c1
     rw [hD] at bz
-    generalize (Nat.extendedGcd c0.natAbs c1.natAbs).coeffA * c0.sign = x at bz ⊢
-    generalize (Nat.extendedGcd c0.natAbs c1.natAbs).coeffB * c1.sign = y at bz ⊢
+    generalize (bezoutC c0 c1).1 = x at bz ⊢
+    generalize (bezoutC c0 c1).2 = y at bz ⊢
     have hd0 : d ∣ c0 := by rw [← hD]; exact Int.gcd_dvd_left c0 c1
     have hd1 : d ∣ c1 := by rw [← hD]; exact Int.gcd_dvd_right c0 c1
     obtain ⟨e0, he0⟩ := hd0
@@ -99,6 +124,11 @@ def kernelBasis (m11 m12 m21 m22 H : Int) : (Int × Int) × (Int × Int) :=
   let c := congBasis r0 r1 H
   ((c.1.1 * b.1.1 + c.1.2 * b.2.1, c.1.1 * b.1.2 + c.1.2 * b.2.2),
    (c.2.1 * b.1.1 + c.2.2 * b.2.1, c.2.1 * b.1.2 + c.2.2 * b.2.2))
+
+theorem dvd_mod_comb {H a b g0 g1 : Int} (h : H ∣ a * g0 + b * g1) : H ∣ (a % H) * g0 + (b % H) * g1 := by
+  have e : (a % H) * g0 + (b % H) * g1 = (a * g0 + b * g1) - H * ((a / H) * g0 + (b / H) * g1) := by
+    rw [Int.emod_def a H, Int.emod_def b H]; grind
+  rw [e]; exact Int.dvd_sub h (Int.dvd_mul_right _ _)
 
 theorem kernelBasis_complete (m11 m12 m21 m22 H g0 g1 : Int) (hH : 0 < H)
     (h1 : H ∣ m11 * g0 + m12 * g1) (h2 : H ∣ m21 * g0 + m22 * g1) :

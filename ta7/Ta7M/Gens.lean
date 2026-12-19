@@ -1,3 +1,4 @@
+import Ta7M.FastSqrt
 import Ta7M.Normalize
 /-!
 # Page 12: all sector generators of a norm
@@ -9,9 +10,12 @@ namespace Ta7E
 open Ta7
 
 def gens (v : ℕ) : List E :=
-  (List.range (Nat.sqrt v + 1)).flatMap fun (r : ℕ) =>
-    ((List.range (r + 1)).filter fun (s : ℕ) => r ^ 2 + r * s + s ^ 2 = v).map
-      fun (s : ℕ) => (⟨(r : ℤ), (s : ℤ)⟩ : E)
+  (List.range (Nat.sqrt v + 1)).filterMap fun (r : ℕ) =>
+    let D := 4 * v - 3 * (r * r)
+    let w := Nat.sqrt D
+    let s := (w - r) / 2
+    if 3 * (r * r) ≤ 4 * v ∧ w * w = D ∧ r ≤ w ∧ s ≤ r ∧ r * r + r * s + s * s = v then
+      some (⟨(r : ℤ), (s : ℤ)⟩ : E) else none
 
 theorem mem_gens {a : E} {v : ℕ} (hs : InSector a) (hn : E.norm a = v) : a ∈ gens v := by
   obtain ⟨h1, h2⟩ := hs
@@ -24,12 +28,16 @@ theorem mem_gens {a : E} {v : ℕ} (hs : InSector a) (hn : E.norm a = v) : a ∈
   have hsr : s ≤ r := by exact_mod_cast h1
   have hrv : r ≤ Nat.sqrt v := by
     rw [Nat.le_sqrt']; nlinarith [Nat.zero_le (r * s), Nat.zero_le (s ^ 2)]
+  have hD : 4 * v - 3 * (r * r) = (2 * s + r) * (2 * s + r) := by
+    rw [← hnat]; ring_nf; omega
+  have hw : Nat.sqrt (4 * v - 3 * (r * r)) = 2 * s + r := by rw [hD]; exact Nat.sqrt_eq _
+  have hs2 : (2 * s + r - r) / 2 = s := by omega
   unfold gens
-  rw [List.mem_flatMap]
+  rw [List.mem_filterMap]
   refine ⟨r, List.mem_range.mpr (by omega), ?_⟩
-  rw [List.mem_map]
-  refine ⟨s, ?_, ?_⟩
-  · rw [List.mem_filter]; exact ⟨List.mem_range.mpr (by omega), by simpa using hnat⟩
-  · ext <;> simp [hr, hs']
+  simp only [hw, hs2]
+  rw [if_pos ⟨by rw [← hnat]; ring_nf; omega, hD.symm, by omega, hsr, by rw [← hnat]; ring⟩]
+  congr 1
+  ext <;> simp [hr, hs']
 
 end Ta7E
