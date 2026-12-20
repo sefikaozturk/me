@@ -145,17 +145,7 @@ def reduceT (m11 m12 m21 m22 K H : Int) (b : (Int × Int) × (Int × Int)) : Int
     if r.1.abs < 1.0e15 && r.2.1.abs < 1.0e15 && r.2.2.1.abs < 1.0e15 && r.2.2.2.abs < 1.0e15 then
       (r.1.toInt64.toInt, r.2.1.toInt64.toInt, r.2.2.1.toInt64.toInt, r.2.2.2.toInt64.toInt)
     else (1, 0, 0, 1)
-  -- finish exactly (usually nothing left to do)
-  let x1 := p * b.1.1 + q * b.2.1
-  let y1 := p * b.1.2 + q * b.2.2
-  let x2 := r * b.1.1 + s * b.2.1
-  let y2 := r * b.1.2 + s * b.2.2
-  let F : Int → Int → Int := fun x y =>
-    K * E.norm ⟨x, y⟩ + H * E.norm ⟨(m11 * x + m12 * y) / H, (m21 * x + m22 * y) / H⟩
-  let A0 := F x1 y1
-  let C0 := F x2 y2
-  let B0 := F (x1 + x2) (y1 + y2) - A0 - C0
-  reduceBasis.goI 200 A0 B0 C0 p q r s
+  (p, q, r, s)
 where
   goF (a b c d K H bx1 by1 bx2 by2 : Float) : Nat → Float → Float → Float → Float → Float × Float × Float × Float
     | 0, p, q, r, s => (p, q, r, s)
@@ -346,6 +336,65 @@ def latticeAllTE (m11 m12 m21 m22 D H L : Int) (f : Int × Int → Int × Int �
       enumAll A B C L fun w =>
         f (w.1 * x1 + w.2 * x2, w.1 * y1 + w.2 * y2) (w.1 * e1 + w.2 * e2, w.1 * f1 + w.2 * f2)
     else latticeAllS m11 m12 m21 m22 D H (H * L) fJ
+
+/-- `(m x + m' y) mod H` from the residues of `m`, `m'` (small numbers). -/
+def modC (m m' x y H : Int) : Int := ((m % H) * x + (m' % H) * y) % H
+
+/-- `(m x + m' y) / H` split as quotient part plus residue part (small numbers). -/
+def divC (m m' x y H : Int) : Int := (m / H) * x + (m' / H) * y + ((m % H) * x + (m' % H) * y) / H
+
+lemma split_qr (m m' x y H : Int) :
+    m * x + m' * y = ((m % H) * x + (m' % H) * y) + H * ((m / H) * x + (m' / H) * y) := by
+  have h1 : m % H + H * (m / H) = m := Int.emod_add_mul_ediv m H
+  have h2 : m' % H + H * (m' / H) = m' := Int.emod_add_mul_ediv m' H
+  linear_combination (-x) * h1 + (-y) * h2
+
+lemma modC_eq (m m' x y H : Int) : modC m m' x y H = (m * x + m' * y) % H := by
+  unfold modC; rw [split_qr m m' x y H, Int.add_mul_emod_self_left]
+
+lemma divC_eq (m m' x y H : Int) : divC m m' x y H = (m * x + m' * y) / H := by
+  unfold divC
+  rcases eq_or_ne H 0 with h | h
+  · subst h; simp
+  · rw [split_qr m m' x y H, Int.add_mul_ediv_left _ _ h]; ring
+
+def latticeAllTF (m11 m12 m21 m22 D H L : Int) (f : Int × Int → Int × Int → Bool) : Bool :=
+  let fJ : Int × Int → Bool := fun g => f g ((m11 * g.1 + m12 * g.2) / H, (m21 * g.1 + m22 * g.2) / H)
+  let K := D / H
+  match hnfBasis m11 m12 m21 m22 H with
+  | none => latticeAllS m11 m12 m21 m22 D H (H * L) fJ
+  | some b0 =>
+    if ¬ (0 < H ∧ H * K = D) then latticeAllS m11 m12 m21 m22 D H (H * L) fJ else
+    let M := reduceT m11 m12 m21 m22 K H b0
+    let p := M.1
+    let q := M.2.1
+    let r := M.2.2.1
+    let s := M.2.2.2
+    if ¬ (p * s - q * r = 1 ∨ p * s - q * r = -1) then latticeAllS m11 m12 m21 m22 D H (H * L) fJ else
+    let x1 := p * b0.1.1 + q * b0.2.1
+    let y1 := p * b0.1.2 + q * b0.2.2
+    let x2 := r * b0.1.1 + s * b0.2.1
+    let y2 := r * b0.1.2 + s * b0.2.2
+    if ¬ (modC m11 m12 x1 y1 H = 0 ∧ modC m21 m22 x1 y1 H = 0 ∧ modC m11 m12 x2 y2 H = 0 ∧
+        modC m21 m22 x2 y2 H = 0) then
+      latticeAllS m11 m12 m21 m22 D H (H * L) fJ else
+    let e1 := divC m11 m12 x1 y1 H
+    let f1 := divC m21 m22 x1 y1 H
+    let e2 := divC m11 m12 x2 y2 H
+    let f2 := divC m21 m22 x2 y2 H
+    let A := K * E.norm ⟨x1, y1⟩ + H * E.norm ⟨e1, f1⟩
+    let C := K * E.norm ⟨x2, y2⟩ + H * E.norm ⟨e2, f2⟩
+    let B := K * E.norm ⟨x1 + x2, y1 + y2⟩ + H * E.norm ⟨e1 + e2, f1 + f2⟩ - A - C
+    if 0 < A ∧ 0 < 4 * A * C - B * B then
+      if L < A ∧ -A ≤ B ∧ B ≤ A ∧ A ≤ C then fJ (0, 0) else
+      enumAll A B C L fun w =>
+        f (w.1 * x1 + w.2 * x2, w.1 * y1 + w.2 * y2) (w.1 * e1 + w.2 * e2, w.1 * f1 + w.2 * f2)
+    else latticeAllS m11 m12 m21 m22 D H (H * L) fJ
+
+theorem latticeAllTE_eq_F : @latticeAllTE = @latticeAllTF := by
+  funext m11 m12 m21 m22 D H L f
+  unfold latticeAllTE latticeAllTF
+  simp only [modC_eq, divC_eq]
 
 theorem latticeAllTE_eq (m11 m12 m21 m22 D H L : Int) (f : Int × Int → Int × Int → Bool) :
     latticeAllTE m11 m12 m21 m22 D H L f = latticeAllT m11 m12 m21 m22 D H L

@@ -183,19 +183,28 @@ What remains for an affordable run (both needed):
 ## Search cost cuts (Dec 20)
 
 All proved; axioms still propext, Classical.choice, Quot.sound. Search-only row times
-(v = 1,694,061 / 99,543 / 8,629): 76 / 29 / 92 s after page 8 → **40.8 / 19.0 / 46.5 s** now.
+(v = 1,694,061 / 99,543 / 8,629): 76 / 29 / 92 s after page 8 → **25.4 / 12.5 / 27.8 s** now.
 * Page 9 orientation: work on min(H, K) through the adjugate (`found_in_latticeOK`).
 * `mulMod`: modular products below 2⁴⁴ without big numbers (Miller–Rabin, rho, Pratt).
 * `checkPrimeP`: Pratt certificates whose small primes use the table / trial division.
 * `gen`, `ppProd` without `Nat.pow` (`csimp`).
 * `J`'s columns and `D` computed once per (α, β) instead of once per H; the split test once
-  per gap instead of once per (α, β, H).
+  per gap instead of once per (α, β, H); no factoring when u is not a norm (`gens u` empty).
 * `latticeAllTE`: each lattice point comes with η = Jγ/H formed from the reduced basis (small
   numbers, no big product or division), proved equal to `latticeAllT` (`latticeAllTE_eq`).
   On the adjugate side the point *is* η and γ = −adj(J)η/K comes the same way.
 * `pointOKE`: the decoding written out, stopping after the first pair when it is too large.
-Low rows are now dominated by the per-point decoding (row 8,629: 125M points, ~240 ns each);
-high rows by per-lattice overhead (~12 µs per lattice on row 1,694,061).
+* `npr`: points with γ or η visibly not primitive (both coordinates even, or both divisible
+  by 3) are skipped; a primitive equality has both primitive (`covered_signed`).
+* The floating-point reduction is no longer followed by an exact one: completeness never
+  needed a reduced basis (only the shortcut checks reducedness itself).
+
+**Cost estimate (17 sample rows spread over all 586,839, trapezoid rule):** Astra's C++ ≈ 51
+CPU-hours; this verified checker ≈ **8,000 CPU-hours** (ratio ≈ 155; 12× on low rows, up to
+250× on the highest). At spot prices of about $0.012–0.016 per vCPU-hour that is about
+$100–130 for the search, plus about $15 for the multiples test. Before today's changes the
+same sample gives about 2.3× more. High rows are now dominated by per-gap work (gens, factoring
+v²+vu+u², divisor lists) and per-lattice overhead (Hermite basis, exact form).
 
 ## Search speed, measured honestly (Dec 19, evening)
 

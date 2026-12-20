@@ -468,6 +468,9 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
     intro h; rcases h with h | h
     · exact h hguard.1
     · rw [hguard.2] at h; exact absurd h (by decide))
+  have hneu : (Ta7E.gens u).isEmpty = false := by
+    rw [List.isEmpty_eq_false_iff]; exact List.ne_nil_of_mem (Ta7E.mem_gens hβ hnβ)
+  replace hr2 := hr2.resolve_left (by rw [hneu]; simp)
   have hDpos : 0 < 3 * (vv ^ 3 - u ^ 3) := by
     have : u ^ 3 < vv ^ 3 := Nat.pow_lt_pow_left (by omega) (by norm_num)
     omega
@@ -533,12 +536,27 @@ theorem search_sound (tab : Array Ent) (amax VM : ℕ) (ok : ℕ → ℕ → ℕ
   have hp := Ta7E.found_in_latticeOK ok (u : ℤ) (vv : ℤ) (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs)) (Ta7E.toCore γ) (Ta7E.toCore η) t ht hJ htD hbd6 hdet (by rw [← hDcast]; exact_mod_cast hDpos) hl
   unfold pointOK at hp
   rw [Jlin_eq] at hp
-  simp only [List.all_eq_true] at hp
+  have hγ : (⟨(Ta7E.toCore γ).x, (Ta7E.toCore γ).y⟩ : Ta7.E) = Ta7E.toCore γ := rfl
+  rw [hγ] at hp
+  have hnp : npr (Ta7E.toCore γ).x (Ta7E.toCore γ).y
+      ((Ta7.Je (u : ℤ) (vv : ℤ) (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs))
+        (Ta7E.toCore γ)).x / (t.natAbs : ℤ))
+      ((Ta7.Je (u : ℤ) (vv : ℤ) (Ta7E.toCore αs) (Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs))
+        (Ta7E.toCore γ)).y / (t.natAbs : ℤ)) = false := by
+    rcases eta_sign ht (Ta7E.toCore η) _ hJ with h | h
+    · have hx := congrArg Ta7.E.x h
+      have hy := congrArg Ta7.E.y h
+      simp only at hx hy
+      rw [hx, hy]; exact npr_prim hγp hηp
+    · have hx := congrArg Ta7.E.x h
+      have hy := congrArg Ta7.E.y h
+      simp only [Ta7.E.neg] at hx hy
+      rw [hx, hy]; apply npr_prim hγp; rw [Int.gcd_neg, Int.neg_gcd]; exact hηp
+  simp only [hnp, Bool.false_eq_true, if_false] at hp
   have hdec := decoded_abs (α := Ta7E.toCore αs) (β := Ta7E.toCore (Ta7E.E.ofInt (Ta7E.sgnOf (u : ℤ) (vv : ℤ) αs βs) * βs))
     (η := Ta7E.toCore η) (γ := Ta7E.toCore γ) ht _ hJ hZ1 hZ2
   simp only at hdec
-  have hγ : (⟨(Ta7E.toCore γ).x, (Ta7E.toCore γ).y⟩ : Ta7.E) = Ta7E.toCore γ := rfl
-  rw [hγ, hdec.1, hdec.2.1, hdec.2.2.1, hdec.2.2.2] at hp
+  rw [hdec.1, hdec.2.1, hdec.2.2.1, hdec.2.2.2] at hp
   have haR : a < 2919534756 := by
     by_contra hc
     have : 2919534756 ^ 3 ≤ a ^ 3 := Nat.pow_le_pow_left (not_lt.mp hc) 3
