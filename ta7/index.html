@@ -27,6 +27,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <p class="byline"><time datetime="2026-12-18">Updated December 18, 2026</time> · work in progress</p>
 <p>The seventh taxicab number, Ta(7), is the smallest positive integer that is a sum of two positive cubes in seven different ways. Since 2006 the best known candidate has been Christian Boyer’s <b>24,885,189,317,885,898,975,235,988,544</b> = 101³ × Ta(6). Nobody has proved that no smaller number works.</p>
 <p>This page holds a Lean 4 formalization of a computer-assisted method for proving that minimality. <b>It is not a finished proof of Ta(7) yet.</b> The mathematics is now fully formalized: <code>ta7_of_checks</code> proves that Ta(7) equals this number provided three computable checks return <code>true</code>. Running those checks is a large computation that has not been done. What is here is checked by Lean’s kernel using only the standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>), with no <code>sorry</code> and no <code>native_decide</code>. Pieces are still missing (see below).</p>
+<p><strong>Handoff (Dec 20):</strong> <a href="HANDOFF.md">HANDOFF.md</a>: current state, timings, and next steps.</p>
 <h2>What is proved</h2>
 <ul>
 <li><b>The top-level reduction.</b> <code>ta7_of_search</code>: if every primitive equality a³+b³ = c³+d³ whose two pairs share a sixth of [0, 1) passes the rescaling check, then Ta(7) = 24,885,189,317,885,898,975,235,988,544. The seven representations are checked by the kernel.</li>
@@ -43,7 +44,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 
 </ul>
 <h2>Files</h2>
-<p><a href="ta7-lean.zip">Download everything (zip)</a>. 8,334 lines of Lean in total.</p>
+<p><a href="ta7-lean.zip">Download everything (zip)</a>. 8,576 lines of Lean in total.</p>
 <ul>
 <li><a href="Ta7M/Bracket.lean">Bracket.lean</a> Bounding a pair’s normalized sum with integer inequalities only (page 10) <span class="byline">(83 lines)</span></li>
 <li><a href="Ta7M/Cells.lean">Cells.lean</a> Each sixth split into 128 cells; integer cell brackets (page 10) <span class="byline">(96 lines)</span></li>
@@ -68,8 +69,9 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <li><a href="Ta7M/Scan.lean">Scan.lean</a> Loops that accumulate results without building lists, with membership lemmas <span class="byline">(86 lines)</span></li>
 <li><a href="Ta7M/FastFloat.lean">FastFloat.lean</a> Untrusted fast conversion of large integers to floating point <span class="byline">(20 lines)</span></li>
 <li><a href="Ta7M/FastSqrt.lean">FastSqrt.lean</a> Compiled Nat.sqrt from a checked floating-point guess, proved equal (csimp) <span class="byline">(41 lines)</span></li>
-<li><a href="Ta7M/LatticeT.lean">LatticeT.lean</a> Lattice step with small numbers: Hermite basis with entries at most H, form Qform/H (proved complete) <span class="byline">(430 lines)</span></li>
+<li><a href="Ta7M/LatticeT.lean">LatticeT.lean</a> Lattice step with small numbers: Hermite basis with entries at most H, form Qform/H (proved complete) <span class="byline">(672 lines)</span></li>
 <li><a href="Ta7M/Split8.lean">Split8.lean</a> Page 8: the gap part of H is the table split (p-adic argument, 3 | J when 3 | gap) <span class="byline">(524 lines)</span></li>
+<li><a href="Ta7M/HANDOFF.md">HANDOFF.md</a>  <span class="byline">(139 lines)</span></li>
 <li><a href="Ta7M/Checker.lean">Checker.lean</a> The row checker: the whole search for one row <span class="byline">(215 lines)</span></li>
 <li><a href="Ta7M/CheckerSound.lean">CheckerSound.lean</a> <code>search_sound</code>: the search misses no primitive equality <span class="byline">(573 lines)</span></li>
 <li><a href="Ta7M/Divisors.lean">Divisors.lean</a> Complete divisor lists from certified factorizations <span class="byline">(157 lines)</span></li>
