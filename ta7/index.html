@@ -29,13 +29,18 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <p class="byline">Work in progress · <a href="#december-18">December 18 writeup</a> · <a href="#files">Files</a></p>
 <section id="december-28" aria-labelledby="latest">
 <h2 id="latest">December 28, 2026</h2>
-<p>In 2006, Christian Boyer found <a href="https://cs.uwaterloo.ca/journals/JIS/VOL11/Boyer/boyer.pdf#page=9">seven different ways</a> of writing 24,885,189,317,885,<wbr>898,975,235,988,544 as a sum of two positive cubes. I'm trying to prove that this is the smallest number you can do this with.</p>
-<p>If I tell you I know seven ways of doing this, you can just ask me what they are and go check all seven of them yourself.</p>
-<p>If I tell you these are the <i>only</i> seven, how do you check that?</p>
-<p id="count">It turns out that if x³ + y³ = N, x + y has to divide N. And once you know x + y, you can figure out (y − x)², so there's at most one pair for each divisor (assuming x ≤ y). Of the 143,360 divisors of Boyer's number, 1,527 are in the right range and seven of them work. I've now <a id="result" href="/ta7/ExactCount.lean">proved in Lean that these are all of them</a>!</p>
-<p>I guess what's slightly funny about this is that an eighth way of writing Boyer's number wouldn't have changed the upper bound at all. A seventh way of writing a smaller number would.</p>
-<p id="progress">My C++ search didn't find a smaller number. I went back through the logs and could account for all 586,839 rows I'd asked it to check. Lean has also checked 6,569 individual inputs across five test intervals. I'm still working on getting Lean to verify the whole thing.</p>
-<p class="byline" id="verify">To check the new proof, download <a href="/ta7/ExactCount.lean" download="ExactCount.lean">ExactCount.lean</a> and run <code>lean -s65536 ExactCount.lean</code> with Lean 4.38.0-rc1. You don't need Mathlib for this one.</p>
+<p id="result">On December 18, I'd checked in Lean that Christian Boyer's number can be written as a sum of two positive cubes in <i>at least</i> seven ways. I've now proved in Lean that there are <strong>exactly seven</strong>.</p>
+<p id="verify" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px">
+<a href="/ta7/ExactCount.lean" download="ExactCount.lean" style="display:inline-block;background:var(--link);color:white;padding:11px 12px;border-radius:3px;font-size:18px;font-weight:bold;line-height:1.4;text-decoration:none">Download ExactCount.lean</a>
+<a href="/ta7/ExactCount.lean">Read the proof online</a>
+</p>
+<p>If I tell you I know seven ways of writing 24,885,189,317,885,<wbr>898,975,235,988,544 as a sum of two cubes, I can just give you the <a href="https://cs.uwaterloo.ca/journals/JIS/VOL11/Boyer/boyer.pdf#page=9">seven pairs Boyer found in 2006</a> and you can check them yourself. If I tell you these are the <i>only</i> seven, how do you check that?</p>
+<p id="count">It turns out that if x³ + y³ = N, then x + y has to divide N. And once you know x + y, you can figure out (y − x)², so there's at most one pair for each divisor (assuming x ≤ y). Of the 143,360 divisors of Boyer's number, 1,527 are in the right range and seven of them work.</p>
+<p>The entire proof fits in one file. With Lean 4.38.0-rc1 installed, run <code style="display:inline-block;font-size:.94em">lean -s65536 ExactCount.lean</code> in the folder where you saved it. You don't need Mathlib for this one.</p>
+<h3 id="progress" style="font: bold 1.05em/1.4 var(--serif);margin:1.4em 0 .6em">What’s left to prove?</h3>
+<p>Is Boyer's number the <i>smallest</i> one that works? My C++ search didn't find a smaller one. I went back through the logs and could account for all 586,839 rows I'd asked it to check. But how do I know I didn't leave anything off the list in the first place?</p>
+<p>On December 18, I <a href="/ta7/Ta7M/Final.lean">proved in Lean that three checks would be enough</a> to settle Ta(7). Since then I've been working on the checks themselves. Lean has now verified 6,569 inputs from five test intervals. Any smaller number that falls into one of those cases has <strong>at most six</strong> representations, which is enough to rule it out.</p>
+<p>I still need to verify the bounds I used to narrow down the search, prove that every possible smaller example would show up in at least one row, and get Lean to check every required row. If those checks pass, the December 18 theorem proves that no smaller number works seven ways and that Boyer's number is Ta(7).</p>
 </section>
 <section id="december-18" aria-labelledby="earlier">
 <h2 id="earlier">December 18, 2026</h2>
