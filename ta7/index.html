@@ -1,25 +1,16 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Taxicab(7) in Lean 4 · The seventh taxicab number · Şefika Öztürk</title>
-<meta name="author" content="Şefika Öztürk">
-<meta name="description" content="Explore all seven sums of two positive cubes at Boyer’s candidate for Ta(7). Read the exact count proof in Lean 4 and follow the search for a smaller number.">
 <link rel="canonical" href="https://sefikaozturk.com/ta7">
-<meta property="og:type" content="article">
-<meta property="og:title" content="The seventh taxicab number · Şefika Öztürk">
-<meta property="og:url" content="https://sefikaozturk.com/ta7">
-<meta property="og:description" content="Seven representations verified in Lean 4. Can any smaller number have seven?">
-<meta property="article:published_time" content="2026-12-18">
-<meta property="article:modified_time" content="2026-12-28">
+<meta name="author" content="Şefika Öztürk">
+<title>Ta(7) in Lean · Sefika Ozturk</title>
+<meta name="description" content="Boyer’s Taxicab(7) candidate has exactly seven representations as a sum of two positive cubes. My Lean proof and the ongoing search for a smaller number.">
+<meta property="og:title" content="Ta(7) in Lean · Sefika Ozturk">
+<meta property="og:description" content="A Lean proof of the exact count at Boyer’s candidate and progress on minimality.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
 <link rel="stylesheet" href="/style.css">
-<link rel="stylesheet" href="/ta7/essay.css">
-<script defer src="/ta7/explore.js"></script>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Article","headline":"The seventh taxicab number","alternativeHeadline":"Taxicab(7) in Lean 4","mainEntityOfPage":"https://sefikaozturk.com/ta7","author":{"@type":"Person","name":"Şefika Öztürk","alternateName":"Sefika Ozturk","url":"https://sefikaozturk.com/"},"datePublished":"2026-12-18","dateModified":"2026-12-28","inLanguage":"en","about":["Taxicab numbers","Sums of two cubes","Formal verification","Lean 4"],"citation":["https://cs.uwaterloo.ca/journals/JIS/VOL11/Boyer/boyer.pdf","https://doi.org/10.5281/zenodo.25707426"]}
-</script>
 <!-- analytics -->
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 // Visit any page with ?notrack to stop counting your own visits in this browser (?track undoes it).
@@ -30,260 +21,102 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <script defer src="/events.js"></script>
 <!-- /analytics -->
 </head>
-<body class="taxicab" id="top">
-<a class="skip" href="#overview">Skip to the article</a>
-<nav aria-label="Main"><a class="home" href="/index.html">Sefika Ozturk</a><a href="/projects.html">Projects</a><a href="/writing.html">Writing</a><a href="/vibes.html">Vibes</a></nav>
+<body>
+<nav><a class="home" href="/index.html">Sefika Ozturk</a><a href="/projects.html">Projects</a><a href="/writing.html">Writing</a><a href="/vibes.html">Vibes</a></nav>
 <main>
 <article>
-<header id="overview">
-<div class="kicker"><span>Number theory <span aria-hidden="true">/</span> Lean 4</span><time datetime="2026-12-28">28 December 2026</time></div>
-<div class="lead-grid">
-<div class="opening">
-<h1>The seventh<br>taxicab number</h1>
-<p class="by">By <a href="/">Şefika Öztürk</a></p>
-<p>There are two ways to write 1,729 as a sum of two positive cubes.</p>
-<p class="small-eq" aria-label="One cubed plus twelve cubed equals nine cubed plus ten cubed equals one thousand seven hundred twenty-nine.">1³ + 12³ = 9³ + 10³ = 1,729</p>
-<p>What’s the smallest number that works <em>at least seven</em> ways? We call it <strong>Ta(7)</strong>.</p>
-<p>Christian Boyer found a candidate. I used Lean, a proof assistant, to verify that it works exactly seven ways. Is it the smallest? That’s still open.</p>
-</div>
-<figure id="explorer" aria-label="Explore Boyer’s seven representations">
-<div class="art">
-<svg class="cubes" viewBox="0 0 460 280" aria-hidden="true" focusable="false">
-    <g id="shapes"><g transform="translate(113 205.5941)"><g class="ink-x"><polygon points="0.000,-60.594 -52.476,-90.891 0.000,-121.188 52.476,-90.891" fill="currentColor"/><polygon points="0.000,-60.594 -52.476,-90.891 -52.476,-30.297 0.000,0.000" fill="currentColor"/><polygon points="0.000,-60.594 52.476,-90.891 52.476,-30.297 0.000,0.000" fill="currentColor"/><polygon points="0.000,-60.594 -52.476,-90.891 0.000,-121.188 52.476,-90.891" fill="#fff8e9" opacity=".84"/><polygon points="0.000,-60.594 -52.476,-90.891 -52.476,-30.297 0.000,0.000" fill="#fff8e9" opacity=".55"/><polygon points="0.000,-60.594 52.476,-90.891 52.476,-30.297 0.000,0.000" fill="#fff8e9" opacity=".22"/><path d="M2.499,-62.037v60.594M4.998,-63.480v60.594M7.497,-64.922v60.594M9.995,-66.365v60.594M12.494,-67.808v60.594M14.993,-69.250v60.594M17.492,-70.693v60.594M19.991,-72.136v60.594M22.490,-73.579v60.594M24.989,-75.021v60.594M27.487,-76.464v60.594M29.986,-77.907v60.594M32.485,-79.349v60.594M34.984,-80.792v60.594M37.483,-82.235v60.594M39.982,-83.678v60.594M42.481,-85.120v60.594M44.979,-86.563v60.594M47.478,-88.006v60.594M49.977,-89.448v60.594" stroke="currentColor" fill="none" stroke-width=".58" opacity=".76"/><path d="M-7.497,-64.922v60.594M-52.476,-38.953l52.476,30.297l52.476,-30.297M-7.497,-64.922l52.476,-30.297M7.497,-64.922l-52.476,-30.297M-14.993,-69.250v60.594M-52.476,-47.610l52.476,30.297l52.476,-30.297M-14.993,-69.250l52.476,-30.297M14.993,-69.250l-52.476,-30.297M-22.490,-73.579v60.594M-52.476,-56.266l52.476,30.297l52.476,-30.297M-22.490,-73.579l52.476,-30.297M22.490,-73.579l-52.476,-30.297M-29.986,-77.907v60.594M-52.476,-64.922l52.476,30.297l52.476,-30.297M-29.986,-77.907l52.476,-30.297M29.986,-77.907l-52.476,-30.297M-37.483,-82.235v60.594M-52.476,-73.579l52.476,30.297l52.476,-30.297M-37.483,-82.235l52.476,-30.297M37.483,-82.235l-52.476,-30.297M-44.979,-86.563v60.594M-52.476,-82.235l52.476,30.297l52.476,-30.297M-44.979,-86.563l52.476,-30.297M44.979,-86.563l-52.476,-30.297" stroke="currentColor" fill="none" stroke-width=".65" opacity=".62"/><path d="M0.000,0.000L52.476,-30.297L52.476,-90.891L0.000,-121.188L-52.476,-90.891L-52.476,-30.297L0.000,0.000L0.000,-60.594L-52.476,-90.891M0.000,-60.594L52.476,-90.891" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></g></g>
-    <g transform="translate(347 246.2260)"><g class="ink-y"><polygon points="0.000,-101.226 -87.664,-151.839 0.000,-202.452 87.664,-151.839" fill="currentColor"/><polygon points="0.000,-101.226 -87.664,-151.839 -87.664,-50.613 0.000,0.000" fill="currentColor"/><polygon points="0.000,-101.226 87.664,-151.839 87.664,-50.613 0.000,0.000" fill="currentColor"/><polygon points="0.000,-101.226 -87.664,-151.839 0.000,-202.452 87.664,-151.839" fill="#fff8e9" opacity=".84"/><polygon points="0.000,-101.226 -87.664,-151.839 -87.664,-50.613 0.000,0.000" fill="#fff8e9" opacity=".55"/><polygon points="0.000,-101.226 87.664,-151.839 87.664,-50.613 0.000,0.000" fill="#fff8e9" opacity=".22"/><path d="M2.578,-102.715v101.226M5.157,-104.203v101.226M7.735,-105.692v101.226M10.313,-107.180v101.226M12.892,-108.669v101.226M15.470,-110.158v101.226M18.049,-111.646v101.226M20.627,-113.135v101.226M23.205,-114.624v101.226M25.784,-116.112v101.226M28.362,-117.601v101.226M30.940,-119.089v101.226M33.519,-120.578v101.226M36.097,-122.067v101.226M38.675,-123.555v101.226M41.254,-125.044v101.226M43.832,-126.532v101.226M46.410,-128.021v101.226M48.989,-129.510v101.226M51.567,-130.998v101.226M54.146,-132.487v101.226M56.724,-133.976v101.226M59.302,-135.464v101.226M61.881,-136.953v101.226M64.459,-138.441v101.226M67.037,-139.930v101.226M69.616,-141.419v101.226M72.194,-142.907v101.226M74.772,-144.396v101.226M77.351,-145.884v101.226M79.929,-147.373v101.226M82.508,-148.862v101.226M85.086,-150.350v101.226" stroke="currentColor" fill="none" stroke-width=".58" opacity=".76"/><path d="M-12.523,-108.456v101.226M-87.664,-65.074l87.664,50.613l87.664,-50.613M-12.523,-108.456l87.664,-50.613M12.523,-108.456l-87.664,-50.613M-25.047,-115.687v101.226M-87.664,-79.535l87.664,50.613l87.664,-50.613M-25.047,-115.687l87.664,-50.613M25.047,-115.687l-87.664,-50.613M-37.570,-122.917v101.226M-87.664,-93.996l87.664,50.613l87.664,-50.613M-37.570,-122.917l87.664,-50.613M37.570,-122.917l-87.664,-50.613M-50.094,-130.148v101.226M-87.664,-108.456l87.664,50.613l87.664,-50.613M-50.094,-130.148l87.664,-50.613M50.094,-130.148l-87.664,-50.613M-62.617,-137.378v101.226M-87.664,-122.917l87.664,50.613l87.664,-50.613M-62.617,-137.378l87.664,-50.613M62.617,-137.378l-87.664,-50.613M-75.141,-144.609v101.226M-87.664,-137.378l87.664,50.613l87.664,-50.613M-75.141,-144.609l87.664,-50.613M75.141,-144.609l-87.664,-50.613" stroke="currentColor" fill="none" stroke-width=".65" opacity=".62"/><path d="M0.000,0.000L87.664,-50.613L87.664,-151.839L0.000,-202.452L-87.664,-151.839L-87.664,-50.613L0.000,0.000L0.000,-101.226L-87.664,-151.839M0.000,-101.226L87.664,-151.839" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></g></g></g>
-    <path d="M220 145h20M230 135v20" fill="none" stroke="currentColor" stroke-width="1.65"/>
-    </svg>
-<div class="pair-labels" aria-live="polite" aria-atomic="true">
-<span class="sr-only" id="pair-intro">Pair 5 of 7. </span>
-<span class="ink-x" id="x-label">1,638,024,868³</span><span aria-hidden="true">+</span><span class="sr-only">plus</span><span class="ink-y" id="y-label">2,736,414,008³</span>
-</div>
-</div>
-<figcaption>
-<div class="picker" hidden>
-<span id="pair-title">Select pair</span>
-<div role="group" aria-labelledby="pair-title"><button type="button" data-pair="1" aria-label="Show pair 1" aria-pressed="false">1</button><button type="button" data-pair="2" aria-label="Show pair 2" aria-pressed="false">2</button><button type="button" data-pair="3" aria-label="Show pair 3" aria-pressed="false">3</button><button type="button" data-pair="4" aria-label="Show pair 4" aria-pressed="false">4</button><button type="button" data-pair="5" aria-label="Show pair 5" aria-pressed="true">5</button><button type="button" data-pair="6" aria-label="Show pair 6" aria-pressed="false">6</button><button type="button" data-pair="7" aria-label="Show pair 7" aria-pressed="false">7</button></div>
-</div>
-<p>Each pair adds up to Boyer’s number. The cube edges are drawn to scale.</p>
-</figcaption>
-</figure>
-</div>
-<div class="candidate" id="candidate">
-<p class="candidate-label">Christian Boyer’s candidate <span>·</span> 2006</p>
-<p class="number" id="number">24,885,189,317,885,898,975,235,988,544</p>
-<p class="claim"><a href="#result">See the seven pairs</a> <span aria-hidden="true">·</span> <a href="#verify">Check the proof</a></p>
-</div>
-</header>
-<div class="reading">
-<aside class="contents">
-<nav aria-label="On this page" id="toc">
-<span>On this page</span>
-<a href="#result">What’s proved</a>
-<a href="#count">Counting the pairs</a>
-<a href="#method">The search</a>
-<a href="#progress">Recent work</a>
-<a href="#verify">Check the proof</a>
-<a href="#sources">Sources</a>
-</nav>
-</aside>
-<div class="story">
-<section id="result">
-<p class="section-index">01 &nbsp; / &nbsp; The result</p>
-<h2>Seven pairs and no eighth</h2>
-<p>Swapping the two numbers gives the same pair. I count it once, with 0 &lt; <i>x</i> ≤ <i>y</i>. Here are the seven solutions to <i>x</i>³ + <i>y</i>³ = <i>N</i>, where <i>N</i> is Boyer’s candidate.</p>
-<table class="witnesses">
-<caption>The seven representations of <i>N</i></caption>
-<thead><tr><th scope="col">Pair</th><th scope="col" class="ink-x"><i>x</i></th><th scope="col" class="ink-y"><i>y</i></th></tr></thead>
-<tbody>
-<tr id="pair-1" data-x="58798362" data-y="2919526806"><th scope="row">1</th><td>58,798,362</td><td>2,919,526,806</td></tr>
-<tr id="pair-2" data-x="309481473" data-y="2918375103"><th scope="row">2</th><td>309,481,473</td><td>2,918,375,103</td></tr>
-<tr id="pair-3" data-x="459531128" data-y="2915734948"><th scope="row">3</th><td>459,531,128</td><td>2,915,734,948</td></tr>
-<tr id="pair-4" data-x="860447381" data-y="2894406187"><th scope="row">4</th><td>860,447,381</td><td>2,894,406,187</td></tr>
-<tr id="pair-5" data-x="1638024868" data-y="2736414008"><th scope="row">5</th><td>1,638,024,868</td><td>2,736,414,008</td></tr>
-<tr id="pair-6" data-x="1766742096" data-y="2685635652"><th scope="row">6</th><td>1,766,742,096</td><td>2,685,635,652</td></tr>
-<tr id="pair-7" data-x="1847282122" data-y="2648660966"><th scope="row">7</th><td>1,847,282,122</td><td>2,648,660,966</td></tr>
-</tbody>
-</table>
-<p>Checking those seven sums gives an upper bound, <span class="nowrap">Ta(7) ≤ <i>N</i>.</span> The <a href="/ta7/ExactCount.lean">new standalone proof</a> goes further. Lean checks that <em>every</em> positive solution at <i>N</i> appears in the table. That rules out an eighth pair.</p>
-<p><strong>Minimality</strong> asks a different question. Could a smaller positive integer have seven or more representations? A single counterexample would change the answer.</p>
+<h1 id="overview">Ta(7) in Lean</h1>
+<p class="byline">Work in progress · <a href="#december-18">December 18 writeup</a> · <a href="#files">Files</a></p>
+<section id="december-28" aria-labelledby="latest">
+<h2 id="latest">December 28, 2026</h2>
+<p>In 2006, Christian Boyer found <a href="https://cs.uwaterloo.ca/journals/JIS/VOL11/Boyer/boyer.pdf#page=9">seven different ways</a> of writing 24,885,189,317,885,<wbr>898,975,235,988,544 as a sum of two positive cubes. I'm trying to prove that this is the smallest number you can do this with.</p>
+<p>If I tell you I know seven ways of doing this, you can just ask me what they are and go check all seven of them yourself.</p>
+<p>If I tell you these are the <i>only</i> seven, how do you check that?</p>
+<p id="count">It turns out that if x³ + y³ = N, x + y has to divide N. And once you know x + y, you can figure out (y − x)², so there's at most one pair for each divisor (assuming x ≤ y). Of the 143,360 divisors of Boyer's number, 1,527 are in the right range and seven of them work. I've now <a id="result" href="/ta7/ExactCount.lean">proved in Lean that these are all of them</a>!</p>
+<p>I guess what's slightly funny about this is that an eighth way of writing Boyer's number wouldn't have changed the upper bound at all. A seventh way of writing a smaller number would.</p>
+<p id="progress">My C++ search didn't find a smaller number. I went back through the logs and could account for all 586,839 rows I'd asked it to check. Lean has also checked 6,569 individual inputs across five test intervals. I'm still working on getting Lean to verify the whole thing.</p>
+<p class="byline" id="verify">To check the new proof, download <a href="/ta7/ExactCount.lean" download="ExactCount.lean">ExactCount.lean</a> and run <code>lean -s65536 ExactCount.lean</code> with Lean 4.38.0-rc1. You don't need Mathlib for this one.</p>
 </section>
-<section id="count">
-<p class="section-index">02 &nbsp; / &nbsp; The exact count</p>
-<h2>How do we know the list is complete?</h2>
-<p>Instead of guessing both numbers in a pair, look at their sum <i>s</i> = <i>x</i> + <i>y</i> and their difference <i>d</i> = <i>y</i> − <i>x</i>. The factorization of a sum of cubes gives a short list of possible sums.</p>
-<div class="equation"><i>x</i>³ + <i>y</i>³ = (<i>x</i> + <i>y</i>)(<i>x</i>² − <i>xy</i> + <i>y</i>²)</div>
-<p>So <i>s</i> must divide the number <i>n</i> we’re testing. Once we know <i>s</i>, a second identity determines the square of the difference.</p>
-<div class="equation">4<i>n</i> = <i>s</i>³ + 3<i>sd</i>²</div>
-<p>Rearranging gives <span class="nowrap"><i>d</i>² = (4<i>n</i>/<i>s</i> − <i>s</i>²)/3.</span> If the right side falls between two consecutive squares, that sum cannot work. If it is a square, we can recover the pair as <span class="nowrap">(<i>s</i> − <i>d</i>)/2</span> and <span class="nowrap">(<i>s</i> + <i>d</i>)/2</span> and check that both are positive integers.</p>
-<figure class="example">
-<figcaption>Try it with 1,729</figcaption>
-<p>Because 0 ≤ <i>d</i> &lt; <i>s</i>, the identity forces <span class="nowrap"><i>n</i> ≤ <i>s</i>³ ≤ 4<i>n</i>.</span> Of the eight divisors of 1,729, just 13 and 19 lie in that range.</p>
-<table><thead><tr><th scope="col">Sum <i>s</i></th><th scope="col"><i>d</i>²</th><th scope="col">Difference <i>d</i></th><th scope="col">Pair</th></tr></thead><tbody>
-<tr><td>13</td><td>121</td><td>11</td><td>(1, 12)</td></tr>
-<tr><td>19</td><td>1</td><td>1</td><td>(9, 10)</td></tr>
-</tbody></table>
-</figure>
-<p>Boyer’s number has <strong>143,360</strong> positive divisors. The size bound leaves <strong>1,527</strong> possible sums. Just <strong>seven</strong> work. I computed the intermediate counts separately. The Lean proof checks the final list directly from the factorization.</p>
-<details class="deeper">
-<summary>How Lean rules out a sum</summary>
-<p>Try <i>n</i> = 40 and <i>s</i> = 4. The size bound allows 4, and it divides 40. But the formula gives <i>d</i>² = 8, caught between 2² and 3². No integer difference works.</p>
-<p>For a fixed positive <i>s</i>, the expression <i>F</i>(<i>d</i>) = <i>s</i>³ + 3<i>sd</i>² strictly increases for nonnegative integers <i>d</i>. A search suggests a value <i>r</i>. Lean checks both inequalities <i>F</i>(<i>r</i>) &lt; 4<i>N</i> &lt; <i>F</i>(<i>r</i> + 1). No integer difference can lie in that gap.</p>
-<p>When a sum matches a pair on the list, strict increase also gives uniqueness. A separate proof checks that the divisor enumeration covers every possible sum, even when factors repeat.</p>
-</details>
+<section id="december-18" aria-labelledby="earlier">
+<h2 id="earlier">December 18, 2026</h2>
+<p class="byline">I've kept the version <a href="https://github.com/bendiebold/cabtaxi-11-12/blob/cce5c8a506ebe25f93382dfd0a48be5bf5910cae/writeup/cabtaxi_11_12.md?plain=1#L441">Ben Diebold cited</a> here, including the <a href="https://github.com/sefikaozturk/me/tree/a4a6468817a3e2ffae15e3522f20ef3ed941b691/ta7">December 20 file updates</a>. You can also see the <a href="https://github.com/sefikaozturk/me/tree/b1d465d84989876fef1673590751ab18b831db01/ta7">original December 18 files</a>.</p>
+<p>The seventh taxicab number, Ta(7), is the smallest positive integer that is a sum of two positive cubes in seven different ways. Since 2006 the best known candidate has been Christian Boyer’s <b>24,885,189,317,885,<wbr>898,975,235,988,544</b> = 101³ × Ta(6). Nobody has proved that no smaller number works.</p>
+<p>This page holds a Lean 4 formalization of a computer-assisted method for proving that minimality. <b>It is not a finished proof of Ta(7) yet.</b> The mathematics is now fully formalized: <code>ta7_of_checks</code> proves that Ta(7) equals this number provided three computable checks return <code>true</code>. Running those checks is a large computation that has not been done. What is here is checked by Lean’s kernel using only the standard axioms (<code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>), with no <code>sorry</code> and no <code>native_decide</code>. Pieces are still missing (see below).</p>
+<p><strong>Handoff (Dec 20):</strong> <a href="/ta7/HANDOFF.md">HANDOFF.md</a>: current state, timings, and next steps.</p>
+<h2 id="method">What is proved</h2>
+<ul>
+<li><b>The top-level reduction.</b> <code>ta7_of_search</code>: if every primitive equality a³+b³ = c³+d³ whose two pairs share a sixth of [0, 1) passes the rescaling check, then Ta(7) = 24,885,189,317,885,<wbr>898,975,235,988,544. The seven representations are checked by the kernel.</li>
+<li><b>The algebraic heart of the method.</b> Every such primitive equality factors in the Eisenstein integers ℤ[ρ] as Z₁ = αηγ, Z₂ = βηγ̄; the generators can be normalized; and the resulting point γ is listed by a lattice-search function that is itself proved complete (<code>covered_normalized</code>, <code>found_in_latticePoints</code>).</li>
+<li><b>Choosing the projection (page 4).</b> Every equality has a projection of minimal score, and that projection satisfies both of the paper’s inequalities, proved in exact integer form (<code>page4</code>).</li>
+<li><b>The pruning table (pages 9–10).</b> The stored table is not trusted. A checker rebuilds the bounds on all 49,536 rectangles with exact rational arithmetic and confirms that the table covers them, and <code>table_sound</code> proves this check sound. The check passes in about 6 minutes.</li>
+<li><b>The search (pages 11–15).</b> A checker for one row of the search, and <code>search_sound</code>: if the table check and every row pass, the multiples test is run on every primitive equality below the bound whose pairs share a sixth.</li>
+<li><b>The multiples test (pages 16–18).</b> Every reduced triple is enumerated, and the count over least common multiples rules out seven representations. On the four inputs that lead to the known candidate, the test finds its seven pairs when the bound includes it and reports none below it.</li>
+<li><b>Supporting number theory.</b> A₀A₁A₂ = h, v₀v₁v₂ = a² + ah + h²/3, splitting of primes in ℤ[ρ], and the correspondence between representations of n·k³ and reduced triples, with its lcm closure.</li>
+</ul>
+<h2>What remains</h2>
+<ul>
+<li><b>The computation.</b> Evaluating the row checks for all rows, compiled, on a large machine, after speeding up the parts that do not need proofs.</li>
+
+</ul>
+<h2 id="files">Files</h2>
+<p><a href="/ta7/ta7-lean.zip">Download everything (zip)</a>. 8,576 lines of Lean in total.</p>
+<ul>
+<li><a href="/ta7/Ta7M/Bracket.lean">Bracket.lean</a> Bounding a pair’s normalized sum with integer inequalities only (page 10) <span class="byline">(83 lines)</span></li>
+<li><a href="/ta7/Ta7M/Cells.lean">Cells.lean</a> Each sixth split into 128 cells; integer cell brackets (page 10) <span class="byline">(96 lines)</span></li>
+<li><a href="/ta7/Ta7M/RectReal.lean">RectReal.lean</a> Interval bounds on one rectangle, including the exact secant identity (page 10) <span class="byline">(447 lines)</span></li>
+<li><a href="/ta7/Ta7M/RectBridge.lean">RectBridge.lean</a> A primitive equality as a normalized point; page-4 bounds on a rectangle <span class="byline">(283 lines)</span></li>
+<li><a href="/ta7/Ta7M/Square.lean">Square.lean</a> Fast emptiness test for small lattice squares from a reduced basis (page 14) <span class="byline">(91 lines)</span></li>
+<li><a href="/ta7/Ta7M/SignChoice.lean">SignChoice.lean</a> One sign is enough: the search needs a single sign of β (page 7) <span class="byline">(219 lines)</span></li>
+<li><a href="/ta7/Ta7M/PiFacts.lean">PiFacts.lean</a> Arithmetic modulo √−3 (page 7) <span class="byline">(38 lines)</span></li>
+<li><a href="/ta7/Ta7M/FlipPi.lean">FlipPi.lean</a> Moving a factor √−3 flips the sign (page 7) <span class="byline">(31 lines)</span></li>
+<li><a href="/ta7/Ta7M/LatticeFast.lean">LatticeFast.lean</a> List-free lattice enumeration, proved equal <span class="byline">(190 lines)</span></li>
+<li><a href="/ta7/Ta7M/Table.lean">Table.lean</a> The bound table rebuilt and checked; <code>table_sound</code> (pages 9–10) <span class="byline">(321 lines)</span></li>
+<li><a href="/ta7/Ta7M/SieveMath.lean">SieveMath.lean</a> The row sieve finds every prime factor of v²+vu+u² (page 13) <span class="byline">(84 lines)</span></li>
+<li><a href="/ta7/Ta7M/Final.lean">Final.lean</a> <code>ta7_of_checks</code>: Ta(7) follows from three computable checks <span class="byline">(70 lines)</span></li>
+<li><a href="/ta7/Ta7M/RescaleNT.lean">RescaleNT.lean</a> Where the sum of a reduced triple can lie (page 16) <span class="byline">(166 lines)</span></li>
+<li><a href="/ta7/Ta7M/RescaleEnum.lean">RescaleEnum.lean</a> Complete enumeration of reduced triples (pages 16–17) <span class="byline">(355 lines)</span></li>
+<li><a href="/ta7/Ta7M/RescaleCount.lean">RescaleCount.lean</a> No multiple with seven representations (page 18) <span class="byline">(65 lines)</span></li>
+<li><a href="/ta7/Ta7M/AllowedGen.lean">AllowedGen.lean</a> Only the permitted divisors t in the needed range, generated with pruning and proved complete (page 17) <span class="byline">(206 lines)</span></li>
+<li><a href="/ta7/Ta7M/BetaMod6.lean">BetaMod6.lean</a> The cofactor β is 1 mod 6 (page 18) <span class="byline">(64 lines)</span></li>
+<li><a href="/ta7/Ta7M/LocalRule.lean">LocalRule.lean</a> The local rule on exponents of t at primes other than 3 (page 17) <span class="byline">(167 lines)</span></li>
+<li><a href="/ta7/Ta7M/LocalRule3.lean">LocalRule3.lean</a> The local rule at the prime 3 (page 17) <span class="byline">(158 lines)</span></li>
+<li><a href="/ta7/Ta7M/Prefilter.lean">Prefilter.lean</a> Two cheap square tests (moduli 623,645 and 6,025,729) before the exact one (page 18) <span class="byline">(109 lines)</span></li>
+<li><a href="/ta7/Ta7M/Scan.lean">Scan.lean</a> Loops that accumulate results without building lists, with membership lemmas <span class="byline">(86 lines)</span></li>
+<li><a href="/ta7/Ta7M/FastFloat.lean">FastFloat.lean</a> Untrusted fast conversion of large integers to floating point <span class="byline">(20 lines)</span></li>
+<li><a href="/ta7/Ta7M/FastSqrt.lean">FastSqrt.lean</a> Compiled Nat.sqrt from a checked floating-point guess, proved equal (csimp) <span class="byline">(41 lines)</span></li>
+<li><a href="/ta7/Ta7M/LatticeT.lean">LatticeT.lean</a> Lattice step with small numbers: Hermite basis with entries at most H, form Qform/H (proved complete) <span class="byline">(672 lines)</span></li>
+<li><a href="/ta7/Ta7M/Split8.lean">Split8.lean</a> Page 8: the gap part of H is the table split (p-adic argument, 3 | J when 3 | gap) <span class="byline">(524 lines)</span></li>
+<li><a href="/ta7/Ta7M/HANDOFF.md">HANDOFF.md</a>  <span class="byline">(139 lines)</span></li>
+<li><a href="/ta7/Ta7M/Checker.lean">Checker.lean</a> The row checker: the whole search for one row <span class="byline">(215 lines)</span></li>
+<li><a href="/ta7/Ta7M/CheckerSound.lean">CheckerSound.lean</a> <code>search_sound</code>: the search misses no primitive equality <span class="byline">(573 lines)</span></li>
+<li><a href="/ta7/Ta7M/Divisors.lean">Divisors.lean</a> Complete divisor lists from certified factorizations <span class="byline">(157 lines)</span></li>
+<li><a href="/ta7/Ta7M/Choose.lean">Choose.lean</a> The minimizing projection and both page-4 inequalities <span class="byline">(113 lines)</span></li>
+<li><a href="/ta7/Ta7M/Core/Basic.lean">Core/Basic.lean</a> Statement; the seven representations of T; sixths of the interval; pigeonhole <span class="byline">(83 lines)</span></li>
+<li><a href="/ta7/Ta7M/Core/Eisenstein.lean">Core/Eisenstein.lean</a> ℤ[ρ] arithmetic, the matrix J, norm identities, <code>lattice_coverage</code> <span class="byline">(266 lines)</span></li>
+<li><a href="/ta7/Ta7M/Core/Ellipse.lean">Core/Ellipse.lean</a> Complete enumeration of integer points in an ellipse <span class="byline">(97 lines)</span></li>
+<li><a href="/ta7/Ta7M/Core/Lattice.lean">Core/Lattice.lean</a> Kernel lattice bases; <code>latticePoints_complete</code> <span class="byline">(198 lines)</span></li>
+<li><a href="/ta7/Ta7M/Core/Projections.lean">Core/Projections.lean</a> a+b &lt; c+d, 3 ∣ h, the product identity <span class="byline">(64 lines)</span></li>
+<li><a href="/ta7/Ta7M/Core/Reduction.lean">Core/Reduction.lean</a> Seven representations → one primitive equality; <code>ta7_of_search</code> <span class="byline">(116 lines)</span></li>
+<li><a href="/ta7/Ta7M/Cover.lean">Cover.lean</a> Coverage of one projection <span class="byline">(146 lines)</span></li>
+<li><a href="/ta7/Ta7M/Cover2.lean">Cover2.lean</a> Coverage with normalized generators; found by the verified search <span class="byline">(349 lines)</span></li>
+<li><a href="/ta7/Ta7M/Decompose.lean">Decompose.lean</a> Z₁ = αηγ, Z₂ = βηγ̄ (page 6) <span class="byline">(82 lines)</span></li>
+<li><a href="/ta7/Ta7M/EisArith.lean">EisArith.lean</a> Euclidean division, Bézout and Euclid’s lemma in ℤ[ρ] <span class="byline">(169 lines)</span></li>
+<li><a href="/ta7/Ta7M/EisInert.lean">EisInert.lean</a> Primes ≡ 2 (mod 3) are inert <span class="byline">(50 lines)</span></li>
+<li><a href="/ta7/Ta7M/EisPrimes.lean">EisPrimes.lean</a> gcd(Z, p) has norm p; the ramified prime 3 <span class="byline">(81 lines)</span></li>
+<li><a href="/ta7/Ta7M/Extract.lean">Extract.lean</a> A divisor of norm exactly v (page 5) <span class="byline">(110 lines)</span></li>
+<li><a href="/ta7/Ta7M/GcdProduct.lean">GcdProduct.lean</a> A₀A₁A₂ = h and v₀v₁v₂ = a² + ah + h²/3 (page 3) <span class="byline">(204 lines)</span></li>
+<li><a href="/ta7/Ta7M/Gens.lean">Gens.lean</a> All sector generators of a norm, with completeness (page 12) <span class="byline">(43 lines)</span></li>
+<li><a href="/ta7/Ta7M/LatticeR.lean">LatticeR.lean</a> Lattice search over a reduced basis, 18× faster, with completeness (pages 13–14) <span class="byline">(124 lines)</span></li>
+<li><a href="/ta7/Ta7M/Normalize.lean">Normalize.lean</a> Generators in the 30° sector (up to sign for β) <span class="byline">(172 lines)</span></li>
+<li><a href="/ta7/Ta7M/Pratt.lean">Pratt.lean</a> Verified primality: a table below 2¹⁷, trial division below 2³⁴, Pratt certificates above <span class="byline">(350 lines)</span></li>
+<li><a href="/ta7/Ta7M/ProjFacts.lean">ProjFacts.lean</a> The three projections satisfy the coverage hypotheses <span class="byline">(89 lines)</span></li>
+<li><a href="/ta7/Ta7M/ROADMAP.md">ROADMAP.md</a> Status: every proved theorem and what remains <span class="byline">(317 lines)</span></li>
+<li><a href="/ta7/Ta7M/Rescale.lean">Rescale.lean</a> Representations of n·k³ ↔ reduced triples; lcm closure (pages 16, 18) <span class="byline">(139 lines)</span></li>
+</ul>
+<h2 id="building">Building</h2>
+<p>Lean 4.38.0-rc1 and Mathlib (master, December 18, 2026). Put the <code>Ta7M</code> folder in a Mathlib checkout, add <code>lean_lib Ta7M where globs := #[.submodules `Ta7M]</code> to Mathlib’s <code>lakefile.lean</code>, and run <code>lake build Ta7M</code>. Then check any theorem with <code>#print axioms</code>.</p>
+<p>Related numerical checks: the search itself was run separately in C++, and an independently written solver reproduced its output exactly on a full-scale row and against brute force at small scale. Those results are not formal proofs.</p>
 </section>
-<section id="method">
-<p class="section-index">03 &nbsp; / &nbsp; The search</p>
-<h2>How to look below a 29-digit number</h2>
-<p>The divisor test is practical for one number. Applying it to every smaller integer would take far too long. The search starts with something that <em>must</em> happen if a smaller example exists.</p>
-<h3>Two of the seven must land together</h3>
-<p>Give each pair a score by dividing its difference <i>y</i> − <i>x</i> by the cube root of the number it represents. Every score is at least zero and less than one. Divide that interval into six equal parts. With seven pairs, at least two scores must land in the same part.</p>
-<figure class="sixths">
-<div class="six-title">Where the seven pairs above land</div>
-<div class="bin-row" aria-hidden="true"><div class="bin"><div></div><small>1</small></div><div class="bin crowded"><div><span>6</span><span>7</span></div><small>2</small></div><div class="bin"><div><span>5</span></div><small>3</small></div><div class="bin"><div></div><small>4</small></div><div class="bin"><div><span>4</span></div><small>5</small></div><div class="bin crowded"><div><span>1</span><span>2</span><span>3</span></div><small>6</small></div></div>
-<div class="axis-label">Sixths of the interval from 0 to 1</div>
-<figcaption>The circles are pair numbers from the table. Pairs 6 and 7 share the second sixth. Pairs 1, 2 and 3 share the last one.</figcaption>
-<p class="sr-only">The third sixth contains pair 5, the fifth contains pair 4, and the first and fourth are empty.</p>
-</figure>
-<p>This is the <a href="/ta7/Ta7M/Core/Basic.lean">pigeonhole principle</a> in action. We can start by looking for <strong>two</strong> pairs with the same sum of cubes and scores in the same sixth. Every seven-way example would leave at least one such clue.</p>
-<h3>Find those pairs on a grid</h3>
-<p>Write the equality as <span class="nowrap"><i>a</i>³ + <i>b</i>³ = <i>c</i>³ + <i>d</i>³.</span> Divide all four numbers by their greatest common divisor. This keeps both scores unchanged. The resulting equality is called primitive.</p>
-<p>The same equality can be rearranged in several ways. For each one, the arithmetic restricts two unknowns to a lattice, a repeating grid of points. An ellipse bounds the region we have to search on that grid. Choosing a view with a small region can save work. The proof has to show that every possible counterexample survives in at least one view.</p>
-<details class="deeper">
-<summary>Why a lattice appears</summary>
-<p>The quadratic factor <i>x</i>² − <i>xy</i> + <i>y</i>² is the norm of <i>x</i> + <i>yρ</i> in the Eisenstein integers, where <i>ρ</i> is a nonreal cube root of unity. Factoring there turns divisibility conditions into constraints on two integer coordinates. The <a href="/ta7/Ta7M/Core/Eisenstein.lean">norm identities</a>, <a href="/ta7/Ta7M/Choose.lean">choice of projection</a> and <a href="/ta7/Ta7M/CheckerSound.lean">coverage proof</a> justify searching a bounded region in those coordinates.</p>
-<p>A second reduction divides the possible scores of the two pairs into 49,536 rectangles. A table records bounds for these small regions. Its checker reconstructs bounds with rational arithmetic. A fast numerical estimate can propose a shortcut, but the proof requires an exact check.</p>
-</details>
-<h3>Put the scale back</h3>
-<p>Doubling both entries of a pair multiplies the sum of cubes by eight. Start with 13³ + 18³ = 8,029. Doubling gives the first pair below.</p>
-<div class="equation">26³ + 36³ = 17³ + 39³ = 64,232</div>
-<p>The second pair has two odd numbers. We could never find it by doubling. Boyer’s candidate has a similar surprise. Six rows in the table have both entries divisible by 101. <a href="#pair-3">Pair 3</a> is the exception. A search that only scaled up known pairs would miss it.</p>
-<p>A pair that first appears at scale 2 also works at 4, 6, 8 and so on. If another first appears at scale 3, they first work together at 6. This is their <em>least common multiple</em>. Checking the first scale where seven pairs could coexist lets us handle many scales at once.</p>
-<details class="deeper">
-<summary>Why testing common multiples is sufficient</summary>
-<p>Fix a starting sum <i>m</i>. For a representation of <i>m</i> · <i>k</i>³, divide both entries and the scale <i>k</i> by their joint greatest common divisor. The resulting triple satisfies <span class="nowrap"><i>x</i>³ + <i>y</i>³ = <i>m</i> · <i>λ</i>³,</span> where the reduced scale <i>λ</i> divides <i>k</i>. If seven distinct pairs occur together at scale <i>k</i>, the least common multiple of their reduced scales also divides <i>k</i>. All seven already occur at that smaller or equal scale. See <a href="/ta7/Ta7M/Rescale.lean">the correspondence</a> and <a href="/ta7/Ta7M/RescaleCount.lean">the counting argument</a>.</p>
-</details>
-</section>
-<section id="progress">
-<p class="section-index">04 &nbsp; / &nbsp; Recent work</p>
-<h2>Turning a search into a proof</h2>
-<p>A search can tell me it found nothing. For a proof, I need to show why the search could never miss a smaller example. Here are the ideas I’ve been testing.</p>
-<h3>Rule out a whole family at once</h3>
-<p>If two representations have been found, any seven-way example needs five more that all fit the same number. I test necessary conditions that several pairs must satisfy together. One simple example of a filter is that a square can only leave remainder 0 or 1 on division by 4. If a whole family would require a square with remainder 2, one argument rules out all of it. Passing a filter leaves the case open.</p>
-<h3>Let the search suggest the answer</h3>
-<p>Some checks reduce to a linear equation. A fast program can suggest a solution, then Lean can check it by substitution. Finding one solution still leaves a question. Could there be another in the allowed range? Bounds on the variables can settle that question without repeating the search.</p>
-<h3>Prove only the bound we need</h3>
-<p>For the candidate itself I want the exact count. Below it, a proof of <em>at most six</em> representations already rules out a counterexample. This matters when a number has several genuine pairs. There is no need to force a stricter bound that could be false.</p>
-<h3>Break up the difficult proofs</h3>
-<p>I separate the proof that a list contains the required inputs from the arithmetic proof for each input. Large lists can then be checked in pieces. I check that the pieces join back into precisely the original list, then ask a fresh instance of Lean’s proof checker to verify the exported proof. That second check is called a replay.</p>
-<div class="record">
-<h3>What has passed so far</h3>
-<dl>
-<dt>Numerical search</dt>
-<dd>The C++ run reported no smaller example. An audit of its logs accounted for all 586,839 planned rows across 19,278 completed blocks. This checks the run’s bookkeeping. The correctness of the search still needs a proof.</dd>
-<dt>Local verification</dt>
-<dd>Five difficult test intervals covering 6,569 distinct inputs passed local Lean checks and a fresh replay. These checks apply to the inputs listed for those intervals. Their connection to the full coverage theorem still has to be verified.</dd>
-<dt>Full minimality</dt>
-<dd>Open. My <a href="/ta7/Ta7M/Final.lean">conditional theorem</a> in Lean would settle Ta(7) once three things are verified together. The table bounds must hold, the search area must cover all relevant rows, and every required row must pass.</dd>
-</dl>
-</div>
-</section>
-<section id="verify">
-<p class="section-index">05 &nbsp; / &nbsp; Reproduction</p>
-<h2>Check the count yourself</h2>
-<p>The proof at Boyer’s number fits in one Lean file. It uses the standard library and needs no search logs or Mathlib installation.</p>
-<div class="proof-file">
-<div><a href="/ta7/ExactCount.lean">ExactCount.lean</a><span>Lean 4.38.0-rc1 · standalone proof</span></div>
-<a class="download" href="/ta7/ExactCount.lean" download="ExactCount.lean">Download <span aria-hidden="true">↓</span></a>
-</div>
-<p>With Lean 4.38.0-rc1 installed, save the file and run this command in the same folder.</p>
-<div class="command"><code id="cmd">lean -s65536 ExactCount.lean</code><button type="button" id="copy" hidden>Copy</button></div>
-<span class="sr-only" role="status" id="copy-status"></span>
-<p>Look for <code>Taxicab.exactlySevenRepresentations</code> in the output. Lean reports the axioms used. The proof depends only on <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>.</p>
-<h3 id="files">The earlier formalization</h3>
-<p>The December 2026 archive contains the original reduction and its checkers. The standalone exact count above is a separate file.</p>
-<p class="file-links"><a href="/ta7/ta7-lean.zip" download>Download the Lean project (.zip)</a> <span>·</span> <a href="/ta7/HANDOFF.md">December 20 notes</a></p>
-<details class="deeper build">
-<summary>Build the archived project with Mathlib</summary>
-<p>Use Lean 4.38.0-rc1 and <a href="https://github.com/leanprover-community/mathlib4/tree/59eeb892afd065d2c2235b764388c2ea2f47e00b">the matching Mathlib revision</a>. In a separate Mathlib checkout, place <code>Ta7M/</code> alongside <code>Mathlib/</code>. Add the following to <code>lakefile.lean</code>.</p>
-<pre><code>lean_lib Ta7M where
-  globs := #[.submodules `Ta7M]</code></pre>
-<p>Run <code>lake build Ta7M.Final</code> to check the conditional result or <code>lake build Ta7M</code> for the library. Building the library does not run the full search.</p>
-</details>
-<div class="library">
-<details class="file-section"><summary>The question and the reduction</summary><ul class="files">
-<li><a href="/ta7/Ta7M/Core/Basic.lean">Core/Basic.lean</a><span>The seven pairs and the six intervals</span></li>
-<li><a href="/ta7/Ta7M/Core/Reduction.lean">Core/Reduction.lean</a><span>Reducing a counterexample to two pairs</span></li>
-<li><a href="/ta7/Ta7M/Final.lean">Final.lean</a><span>Minimality conditional on the three checks</span></li>
-<li><a href="/ta7/Ta7M/Checker.lean">Checker.lean</a><span>All checks for a single search row</span></li>
-<li><a href="/ta7/Ta7M/CheckerSound.lean">CheckerSound.lean</a><span>Completeness of the row search</span></li>
-</ul></details>
-<details class="file-section"><summary>The arithmetic behind a row</summary><ul class="files">
-<li><a href="/ta7/Ta7M/Core/Projections.lean">Core/Projections.lean</a><span>The product identity for two equal sums</span></li>
-<li><a href="/ta7/Ta7M/Core/Eisenstein.lean">Core/Eisenstein.lean</a><span>Norms, matrices and lattice coverage</span></li>
-<li><a href="/ta7/Ta7M/EisArith.lean">EisArith.lean</a><span>Arithmetic in the Eisenstein integers</span></li>
-<li><a href="/ta7/Ta7M/EisPrimes.lean">EisPrimes.lean</a><span>Prime divisors of a norm</span></li>
-<li><a href="/ta7/Ta7M/EisInert.lean">EisInert.lean</a><span>Primes congruent to 2 modulo 3</span></li>
-<li><a href="/ta7/Ta7M/GcdProduct.lean">GcdProduct.lean</a><span>Factoring the product in a primitive equality</span></li>
-<li><a href="/ta7/Ta7M/Decompose.lean">Decompose.lean</a><span>From two points to four factors</span></li>
-<li><a href="/ta7/Ta7M/Extract.lean">Extract.lean</a><span>Selecting a divisor of the required norm</span></li>
-<li><a href="/ta7/Ta7M/Normalize.lean">Normalize.lean</a><span>Choosing a common sector</span></li>
-<li><a href="/ta7/Ta7M/SignChoice.lean">SignChoice.lean</a><span>Reducing the choices of signs</span></li>
-<li><a href="/ta7/Ta7M/FlipPi.lean">FlipPi.lean</a><span>Moving a factor of norm three</span></li>
-<li><a href="/ta7/Ta7M/PiFacts.lean">PiFacts.lean</a><span>Divisibility at the prime three</span></li>
-<li><a href="/ta7/Ta7M/Gens.lean">Gens.lean</a><span>Enumerating the required generators</span></li>
-</ul></details>
-<details class="file-section"><summary>Lattices and projection bounds</summary><ul class="files">
-<li><a href="/ta7/Ta7M/Core/Lattice.lean">Core/Lattice.lean</a><span>Lattice bases and completeness</span></li>
-<li><a href="/ta7/Ta7M/Core/Ellipse.lean">Core/Ellipse.lean</a><span>Integer points in an ellipse</span></li>
-<li><a href="/ta7/Ta7M/Choose.lean">Choose.lean</a><span>Finding the smallest projection score</span></li>
-<li><a href="/ta7/Ta7M/ProjFacts.lean">ProjFacts.lean</a><span>Bounds for a chosen projection</span></li>
-<li><a href="/ta7/Ta7M/LatticeFast.lean">LatticeFast.lean</a><span>Scanning without constructing a list</span></li>
-<li><a href="/ta7/Ta7M/LatticeR.lean">LatticeR.lean</a><span>Reduced bases and coverage</span></li>
-<li><a href="/ta7/Ta7M/LatticeT.lean">LatticeT.lean</a><span>A triangular basis with bounded entries</span></li>
-<li><a href="/ta7/Ta7M/Square.lean">Square.lean</a><span>Testing whether a square is empty</span></li>
-<li><a href="/ta7/Ta7M/Split8.lean">Split8.lean</a><span>Separating the factors in a projection</span></li>
-</ul></details>
-<details class="file-section"><summary>Tables, bounds and exact computation</summary><ul class="files">
-<li><a href="/ta7/Ta7M/Bracket.lean">Bracket.lean</a><span>Integer bounds for one search cell</span></li>
-<li><a href="/ta7/Ta7M/Cells.lean">Cells.lean</a><span>Partitioning the six intervals</span></li>
-<li><a href="/ta7/Ta7M/RectReal.lean">RectReal.lean</a><span>Secant bounds on a rectangle</span></li>
-<li><a href="/ta7/Ta7M/RectBridge.lean">RectBridge.lean</a><span>Applying bounds to normalized pairs</span></li>
-<li><a href="/ta7/Ta7M/Cover.lean">Cover.lean</a><span>Covering one projection</span></li>
-<li><a href="/ta7/Ta7M/Cover2.lean">Cover2.lean</a><span>Coverage after normalization</span></li>
-<li><a href="/ta7/Ta7M/Table.lean">Table.lean</a><span>Checking the full table of rectangles</span></li>
-<li><a href="/ta7/Ta7M/SieveMath.lean">SieveMath.lean</a><span>Factoring the row norm</span></li>
-<li><a href="/ta7/Ta7M/Pratt.lean">Pratt.lean</a><span>Checking primality certificates</span></li>
-<li><a href="/ta7/Ta7M/Divisors.lean">Divisors.lean</a><span>Divisors from verified factorizations</span></li>
-<li><a href="/ta7/Ta7M/Scan.lean">Scan.lean</a><span>Scans and their membership proofs</span></li>
-<li><a href="/ta7/Ta7M/FastFloat.lean">FastFloat.lean</a><span>Producing a numerical estimate</span></li>
-<li><a href="/ta7/Ta7M/FastSqrt.lean">FastSqrt.lean</a><span>Certifying an integer square root</span></li>
-</ul></details>
-<details class="file-section"><summary>Restoring the possible scales</summary><ul class="files">
-<li><a href="/ta7/Ta7M/Rescale.lean">Rescale.lean</a><span>Representations of cube multiples</span></li>
-<li><a href="/ta7/Ta7M/RescaleCount.lean">RescaleCount.lean</a><span>Counting at least common multiples</span></li>
-<li><a href="/ta7/Ta7M/RescaleEnum.lean">RescaleEnum.lean</a><span>Enumerating the reduced triples</span></li>
-<li><a href="/ta7/Ta7M/RescaleNT.lean">RescaleNT.lean</a><span>Restricting the possible sums</span></li>
-<li><a href="/ta7/Ta7M/AllowedGen.lean">AllowedGen.lean</a><span>Generating the permitted divisors</span></li>
-<li><a href="/ta7/Ta7M/BetaMod6.lean">BetaMod6.lean</a><span>A congruence condition modulo six</span></li>
-<li><a href="/ta7/Ta7M/LocalRule.lean">LocalRule.lean</a><span>Exponent constraints away from three</span></li>
-<li><a href="/ta7/Ta7M/LocalRule3.lean">LocalRule3.lean</a><span>Exponent constraints at three</span></li>
-<li><a href="/ta7/Ta7M/Prefilter.lean">Prefilter.lean</a><span>Rejecting impossible squares by congruences</span></li>
-</ul></details>
-<details class="file-section"><summary>Notes from the original formalization</summary><ul class="files">
-<li><a href="/ta7/Ta7M/HANDOFF.md">HANDOFF.md</a><span>Technical notes accompanying the modules</span></li>
-<li><a href="/ta7/Ta7M/ROADMAP.md">ROADMAP.md</a><span>Theorems and open work at the time of the snapshot</span></li>
-</ul></details>
-</div>
-</section>
-<section id="sources">
-<p class="section-index">06 &nbsp; / &nbsp; Further reading</p>
-<h2>Related work</h2>
-<p><a href="https://cs.uwaterloo.ca/journals/JIS/VOL11/Boyer/boyer.pdf#page=9">Christian Boyer, <em>New Upper Bounds for Taxicab and Cabtaxi Numbers</em></a> (2008). Figure 7 gives the candidate and its seven representations. My contribution here is the Lean proof that this list is exhaustive.</p>
-<p><a href="https://doi.org/10.5281/zenodo.25707426">Ben Diebold, <em>Cabtaxi(11) and Cabtaxi(12)</em></a> (2026). Cabtaxi allows cubes of either sign. <a href="https://github.com/bendiebold/cabtaxi-11-12/blob/cce5c8a506ebe25f93382dfd0a48be5bf5910cae/writeup/cabtaxi_11_12.md?plain=1#L437">Section 9</a> reports an independent computational check over part of the positive-cube range. I checked the exact count above independently.</p>
-<p class="note">I use AI tools to help explore arguments, write code and test proofs. The standalone proof is available above for anyone to check in Lean.</p>
-<a class="back" href="#top">Back to top ↑</a>
-</section>
-</div>
-</div>
 </article>
 </main>
 <footer><a href="https://calendly.com/sefika/30min" target="_blank" rel="noopener">Book a time</a><a href="mailto:sefika.n.ozturk@vanderbilt.edu">Email</a><a href="https://github.com/sefikaozturk" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/sefikaozturk" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/sefika_ozturk_" target="_blank" rel="noopener">X</a><a href="https://www.admonymous.co/%C5%9Fefika" target="_blank" rel="noopener">Anonymous feedback</a><a href="/intersections">Intersections</a></footer>
