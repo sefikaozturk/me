@@ -18,15 +18,15 @@ article thead th { border-bottom-color: var(--soft); }
 article tbody th, .prices td { white-space: nowrap; }
 .prices td { text-align: right; font-variant-numeric: tabular-nums; }
 .prices thead th:not(:first-child) { text-align: right; }
-.equations { font-size: 1.17em; margin: 24px 0; }
-.equations math { margin: 1em auto; }
+.equations { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 22px; margin: 26px 0 30px; }
+.equations img { display: block; max-width: 100%; height: auto; }
+#republic-day { font-size: 16px; }
 @media (max-width: 540px) {
   .events thead, .months thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .events tr, .months tr { display: grid; grid-template-columns: 1fr; padding: 10px 0; border-bottom: 1px solid var(--hair); gap: 3px; }
   article :is(.events, .months) :is(th, td) { border: 0; padding: 0; }
   .events td:last-child { color: var(--soft); }
   .months td::before { content: attr(data-label) " · "; color: var(--soft); }
-  .equations { font-size: clamp(15px, 4.7vw, 19px); }
 }
 </style>
 <!-- analytics -->
@@ -119,9 +119,7 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 </table>
 <p>October literally means 8! Double 8, very cool.</p>
 <p>Strong win for October for vibes.</p>
-<p>Now, is there a difference between being born on the 8th, 18th or 28th?</p>
-<p>We can apparently actually quantify how much people value these numbers!</p>
-<p>In Hong Kong, you can bid on license plate numbers.</p>
+<p>Now, is there a difference between being born on the 8th, 18th or 28th? We can apparently actually quantify how much people value these numbers! In Hong Kong, you can bid on license plate numbers.</p>
 <table class="prices" aria-label="Hong Kong license plate auctions">
 <thead><tr><th scope="col">License plate number</th><th scope="col">Sale price</th><th scope="col">Year</th></tr></thead>
 <tbody>
@@ -130,17 +128,10 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <tr><th scope="row">28</th><td>HK$18,100,000</td><td>2016</td></tr>
 </tbody>
 </table>
-<h3>More importantly, 28 is literally a perfect number, and perfection is beauty</h3>
+<p>More importantly, 28 is literally a perfect number, and perfection is beauty</p>
 <div class="equations">
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML" aria-label="A positive integer n is perfect if and only if the sum of its positive proper divisors equals n.">
-  <mrow><mi>n</mi><mo>∈</mo><msup><mi mathvariant="double-struck">Z</mi><mo>+</mo></msup><mtext> is perfect</mtext></mrow>
-  <mo>⟺</mo>
-  <munder><mo>∑</mo><mtable rowspacing="0"><mtr><mtd><mi>d</mi><mo>∣</mo><mi>n</mi></mtd></mtr><mtr><mtd><mn>1</mn><mo>≤</mo><mi>d</mi><mo>&lt;</mo><mi>n</mi></mtd></mtr></mtable></munder>
-  <mi>d</mi><mo>=</mo><mi>n</mi>
-</math>
-<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
-  <mn>28</mn><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>7</mn><mo>+</mo><mn>14</mn>
-</math>
+  <img src="/assets/perfect-number.svg" width="331" alt="A positive integer n is perfect if and only if n equals the sum of its positive divisors strictly less than n.">
+  <img src="/assets/perfect-28.svg" width="204" alt="28 = 1 + 2 + 4 + 7 + 14">
 </div>
 <p>The first four perfect numbers are 6, 28, 496 and 8,128. 28 is the only number eligible for consideration from the set we started with (June is the 6th month but June was eliminated due to anecdotal evidence).</p>
 <p>I would thus argue that October 28th may be the best birthday.<sup><a href="#republic-day" aria-label="Footnote">*</a></sup></p>
