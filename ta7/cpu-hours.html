@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://sefikaozturk.com/ta7/cpu-hours">
+<meta name="author" content="Şefika Öztürk">
+<title>Why was I doing the math twice? · Sefika Ozturk</title>
+<meta name="description" content="How I’m trying to make a proof about sums of cubes faster, with a little experiment you can do on paper.">
+<meta property="og:title" content="Why was I doing the math twice? · Sefika Ozturk">
+<meta property="og:description" content="How I’m trying to make a proof about sums of cubes faster, with a little experiment you can do on paper.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌊</text></svg>">
+<link rel="stylesheet" href="/style.css">
+<!-- analytics -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+// Visit any page with ?notrack to stop counting your own visits in this browser (?track undoes it).
+try { var q = location.search; if (/[?&]notrack\b/.test(q)) { localStorage.setItem("umami.disabled", "1"); localStorage.setItem("va-disable", "1"); } else if (/[?&]track\b/.test(q)) { localStorage.removeItem("umami.disabled"); localStorage.removeItem("va-disable"); } } catch (e) {}
+window.va("beforeSend", function (e) { try { return localStorage.getItem("va-disable") ? null : e; } catch (_) { return e; } });</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="7a1683a8-131f-499f-bada-f7a5398f0317" data-domains="sefikaozturk.com,www.sefikaozturk.com"></script>
+<script defer src="/events.js"></script>
+<!-- /analytics -->
+<style>
+/* Everything here belongs to the reading page. */
+article { overflow-wrap: break-word; }
+article h1 { text-wrap: balance; }
+article .byline { margin-bottom: 1.55rem; }
+article h2 { font-size: 1.4rem; line-height: 1.23; text-wrap: pretty; }
+article > p:first-of-type { text-wrap: pretty; }
+article h2:target { text-decoration: underline; text-decoration-color: var(--hair); text-underline-offset: .23em; }
+article [id] { scroll-margin-top: 1.35rem; }
+.math { margin: 1.4rem 0; font-size: 1.18em; text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+.keep { white-space: nowrap; }
+.scope { font-size: .94em; line-height: 1.56; }
+.square-test { margin: 1.8rem auto; border-block: 1px solid var(--hair); padding: 1.35rem 0 1.25rem; }
+.square-test figcaption { margin: 0 auto .96rem; text-align: center; font-size: 1.18rem; line-height: 1.36; }
+.choices { display:flex; flex-wrap:wrap; gap:.25rem .8rem; align-items:center; justify-content:center; margin: 0 auto .7rem; }
+.choices button { position:relative; min-height:2.75rem; cursor:pointer; padding:.2rem .15rem; color:var(--link); border:none; background:none; font: .93rem/1.34 var(--sans); }
+.choices button[aria-pressed="true"] { color:var(--ink); font-weight:600; }
+.choices button[aria-pressed="true"]::after { content:""; position:absolute; height:2px; bottom:.13rem; left:0; right:0; background-color:var(--ink); }
+.choices button:hover { text-decoration:underline; text-underline-offset:.24em; }
+.choices button[aria-pressed="true"]:hover { text-decoration: none; }
+.choices button:focus-visible { outline:2px solid var(--accent); outline-offset:3px; }
+[hidden] { display:none !important; }
+.square-grid { width:min(100%,25rem); margin:auto; border-collapse:collapse; table-layout:fixed; font: .94rem/1 var(--sans); font-variant-numeric:tabular-nums; }
+.square-grid th { font-weight:400; color:var(--soft); font-size: .875rem; text-align:center; padding: .55rem 0; }
+.square-grid th:first-child { width:7.2%; }
+.square-grid td { text-align:center; padding:0; border:1px solid var(--hair); height:clamp(1.65rem,7vw,2.22rem); }
+.square-grid td span { display:block; white-space:nowrap; font-weight:500; }
+.square-grid td.pass { color:#163e71; background: rgba(39,91,153,.11); }
+.square-grid td.miss { color:var(--soft); }
+.square-grid[data-view="5"] tr td:nth-child(6) {border-right: 2px solid #89775f;}
+.square-grid[data-view="5"] tbody tr:nth-child(5) td {border-bottom: 2px solid #89775f;}
+.square-grid[data-view="7"] tr td:nth-child(8) {border-right: 2px solid #89775f;}
+.square-grid[data-view="7"] tbody tr:nth-child(7) td {border-bottom: 2px solid #89775f;}
+.square-grid[data-view="exact"] td.pass { color: var(--bg); background: var(--link); }
+#grid-summary { margin: 1rem auto 0; max-width: 29rem; font: .95rem/1.52 var(--sans); color:var(--ink); }
+#grid-summary strong { font-weight:600; }
+.caption { font: .9rem/1.5 var(--sans); color:var(--soft); margin: .85rem 0 1.35rem; }
+.ledger { width:100%; border-collapse:collapse; font: .95rem/1.48 var(--sans); margin: 1.4rem auto 1.1rem; font-variant-numeric:tabular-nums; }
+.ledger th, .ledger td { padding:.51rem 0 .52rem; text-align:left; border-bottom: 1px solid var(--hair); vertical-align:baseline; font-weight:400; }
+.ledger td:last-child, .ledger th:last-child { text-align:right; white-space:nowrap; padding-left:1.1rem; }
+.ledger thead th {color:var(--soft);font-size:.875rem;}
+.ledger tr.total > * { font-weight:600; border-bottom:1px solid var(--soft); }
+.ledger tr.total:last-child > * {border:0;}
+.ledger a { text-decoration-thickness:1px; }
+@media (max-width: 430px) {
+  .square-grid { font-size:.89rem; }
+  .choices {column-gap:.65rem;}
+  .choices button {font-size:.9rem;}
+  .math { font-size:1.07em; }
+  .ledger {font-size:.9rem;}
+  .ledger td:last-child,.ledger th:last-child {padding-left:.6rem;}
+}
+@media (max-width: 365px) {
+  nav {flex-wrap:wrap;gap:.35rem .67rem;font-size:.91rem;}
+  .choices {column-gap:.5rem;}
+  .choices button {font-size:.875rem;}
+  .square-grid {width:calc(100% + 1.25rem);margin-inline:-.625rem;font-size:.875rem;letter-spacing:-.035em;}
+  .square-grid th {font-size:.875rem;}
+}
+@media print {
+  nav, footer, .choices {display:none;}
+  .square-test, .ledger tr { break-inside:avoid; }
+  article a { color: var(--ink); }
+  .square-grid td.pass {color:var(--ink) !important;}
+}
+</style>
+</head>
+<body>
+<nav><a class="home" href="/index.html">Sefika Ozturk</a><a href="/projects.html">Projects</a><a href="/writing.html">Writing</a><a href="/vibes.html">Vibes</a></nav>
+<main>
+<article>
+<h1>Why was I doing the math twice?</h1>
+<p class="byline">December 30, 2026 · <a href="/ta7">Ta(7)</a> · <a href="#hours">Hours saved</a></p>
+<p>I thought this would take me three days.</p>
+<p>I’m trying to find the smallest number you can write as the sum of two positive cubes in seven different ways. Swapping the two cubes doesn’t count. Christian Boyer found a number that works in 2006. I used Lean, a program that checks mathematical proofs, to <a href="/ta7/ExactCount.lean">prove that there are exactly seven ways</a> to do it. The difficulty is the word <i>smallest</i>.</p>
+<p>For example, I can convince you in about ten seconds that 1,729 works in two ways.</p>
+<p class="math"><span class="keep">1³ + 12³</span> = 1,729 = <span class="keep">9³ + 10³</span></p>
+<p>How long would it take you to convince me that <i>nothing smaller</i> works twice?</p>
+<p>Now imagine answering that question for seven ways, up to a number with 29 digits. My C++ search didn’t find a smaller one. I want a proof that would catch it if I’d accidentally skipped the one case that mattered.</p>
+<p>When I added up the work I could put a price on, I got <strong>59,137 CPU-hours</strong>. My laptop has eight cores. Even if all eight worked equally fast, all day, every day, that’s about 308 days. I got very nerdsniped by the question of how much of that time I actually needed.</p>
+<p>My current estimate for the same work is <strong>34,818 CPU-hours</strong>, or about 181 days on those eight imaginary, perfectly cooperative cores. These numbers come from timing pieces of the proof and estimating how often I’ll have to repeat them. I’m still working on the full proof.</p>
+<p class="caption">I worked on these experiments with AI assistants. I’ve included the <a href="#tiles">little experiment</a> I found most helpful and a <a href="#hours">breakdown of the time saved</a>.</p>
+
+<h2 id="tiles">Why do I keep seeing the same numbers?</h2>
+<p>My favorite example is something you can do on paper. Pick two numbers from 1 to 10. Square them and add them. Is the answer a square?</p>
+<p>Try 1 and 1. You get 2, which isn’t a square. Try 6 and 1. You get 37. Try 6 and 6. You get 72.</p>
+<p>You could have stopped after the first one.</p>
+<p>When you divide a square by 5, the only possible remainders are 0, 1 and 4. You can check this by squaring 0, 1, 2, 3 and 4. After that the pattern repeats. Both 1 and 6 leave a remainder of 1, so all three answers leave a remainder of 2. None of them could possibly be a square.</p>
+<p>Look at the first five rows below. Then look at the next five. Each cell shows the sum of the squares of its row and column numbers. A dot means I could rule that pair out. For this little experiment, I’m keeping (3, 4) and (4, 3) in separate cells.</p>
+<figure class="square-test" aria-labelledby="test-title">
+<figcaption id="test-title">Which sums could be squares?</figcaption>
+<div role="group" aria-label="Choose a test" class="choices" hidden><button type="button" aria-controls="pairs grid-summary" data-rule="5" aria-pressed="true">Divide by 5</button><button type="button" aria-controls="pairs grid-summary" data-rule="7" aria-pressed="false">By 7</button><button type="button" aria-controls="pairs grid-summary" data-rule="both" aria-pressed="false">Both</button><button type="button" aria-controls="pairs grid-summary" data-rule="exact" aria-pressed="false">Exact</button></div>
+<table id="pairs" class="square-grid" data-view="5" aria-label="Sum of the squares of the row and column numbers, showing remainders after division by 5" aria-describedby="grid-summary">
+<thead><tr><th scope="col" aria-label="Row and column">+</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th><th scope="col">6</th><th scope="col">7</th><th scope="col">8</th><th scope="col">9</th><th scope="col">10</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td class="miss" data-value="2" title="1² + 1² = 2" aria-label="2, ruled out"><span>·</span></td><td class="pass" data-value="5" title="1² + 2² = 5" aria-label="5, kept"><span>5</span></td><td class="pass" data-value="10" title="1² + 3² = 10" aria-label="10, kept"><span>10</span></td><td class="miss" data-value="17" title="1² + 4² = 17" aria-label="17, ruled out"><span>·</span></td><td class="pass" data-value="26" title="1² + 5² = 26" aria-label="26, kept"><span>26</span></td><td class="miss" data-value="37" title="1² + 6² = 37" aria-label="37, ruled out"><span>·</span></td><td class="pass" data-value="50" title="1² + 7² = 50" aria-label="50, kept"><span>50</span></td><td class="pass" data-value="65" title="1² + 8² = 65" aria-label="65, kept"><span>65</span></td><td class="miss" data-value="82" title="1² + 9² = 82" aria-label="82, ruled out"><span>·</span></td><td class="pass" data-value="101" title="1² + 10² = 101" aria-label="101, kept"><span>101</span></td></tr><tr><th scope="row">2</th><td class="pass" data-value="5" title="2² + 1² = 5" aria-label="5, kept"><span>5</span></td><td class="miss" data-value="8" title="2² + 2² = 8" aria-label="8, ruled out"><span>·</span></td><td class="miss" data-value="13" title="2² + 3² = 13" aria-label="13, ruled out"><span>·</span></td><td class="pass" data-value="20" title="2² + 4² = 20" aria-label="20, kept"><span>20</span></td><td class="pass" data-value="29" title="2² + 5² = 29" aria-label="29, kept"><span>29</span></td><td class="pass" data-value="40" title="2² + 6² = 40" aria-label="40, kept"><span>40</span></td><td class="miss" data-value="53" title="2² + 7² = 53" aria-label="53, ruled out"><span>·</span></td><td class="miss" data-value="68" title="2² + 8² = 68" aria-label="68, ruled out"><span>·</span></td><td class="pass" data-value="85" title="2² + 9² = 85" aria-label="85, kept"><span>85</span></td><td class="pass" data-value="104" title="2² + 10² = 104" aria-label="104, kept"><span>104</span></td></tr><tr><th scope="row">3</th><td class="pass" data-value="10" title="3² + 1² = 10" aria-label="10, kept"><span>10</span></td><td class="miss" data-value="13" title="3² + 2² = 13" aria-label="13, ruled out"><span>·</span></td><td class="miss" data-value="18" title="3² + 3² = 18" aria-label="18, ruled out"><span>·</span></td><td class="pass" data-value="25" title="3² + 4² = 25" aria-label="25, kept"><span>25</span></td><td class="pass" data-value="34" title="3² + 5² = 34" aria-label="34, kept"><span>34</span></td><td class="pass" data-value="45" title="3² + 6² = 45" aria-label="45, kept"><span>45</span></td><td class="miss" data-value="58" title="3² + 7² = 58" aria-label="58, ruled out"><span>·</span></td><td class="miss" data-value="73" title="3² + 8² = 73" aria-label="73, ruled out"><span>·</span></td><td class="pass" data-value="90" title="3² + 9² = 90" aria-label="90, kept"><span>90</span></td><td class="pass" data-value="109" title="3² + 10² = 109" aria-label="109, kept"><span>109</span></td></tr><tr><th scope="row">4</th><td class="miss" data-value="17" title="4² + 1² = 17" aria-label="17, ruled out"><span>·</span></td><td class="pass" data-value="20" title="4² + 2² = 20" aria-label="20, kept"><span>20</span></td><td class="pass" data-value="25" title="4² + 3² = 25" aria-label="25, kept"><span>25</span></td><td class="miss" data-value="32" title="4² + 4² = 32" aria-label="32, ruled out"><span>·</span></td><td class="pass" data-value="41" title="4² + 5² = 41" aria-label="41, kept"><span>41</span></td><td class="miss" data-value="52" title="4² + 6² = 52" aria-label="52, ruled out"><span>·</span></td><td class="pass" data-value="65" title="4² + 7² = 65" aria-label="65, kept"><span>65</span></td><td class="pass" data-value="80" title="4² + 8² = 80" aria-label="80, kept"><span>80</span></td><td class="miss" data-value="97" title="4² + 9² = 97" aria-label="97, ruled out"><span>·</span></td><td class="pass" data-value="116" title="4² + 10² = 116" aria-label="116, kept"><span>116</span></td></tr><tr><th scope="row">5</th><td class="pass" data-value="26" title="5² + 1² = 26" aria-label="26, kept"><span>26</span></td><td class="pass" data-value="29" title="5² + 2² = 29" aria-label="29, kept"><span>29</span></td><td class="pass" data-value="34" title="5² + 3² = 34" aria-label="34, kept"><span>34</span></td><td class="pass" data-value="41" title="5² + 4² = 41" aria-label="41, kept"><span>41</span></td><td class="pass" data-value="50" title="5² + 5² = 50" aria-label="50, kept"><span>50</span></td><td class="pass" data-value="61" title="5² + 6² = 61" aria-label="61, kept"><span>61</span></td><td class="pass" data-value="74" title="5² + 7² = 74" aria-label="74, kept"><span>74</span></td><td class="pass" data-value="89" title="5² + 8² = 89" aria-label="89, kept"><span>89</span></td><td class="pass" data-value="106" title="5² + 9² = 106" aria-label="106, kept"><span>106</span></td><td class="pass" data-value="125" title="5² + 10² = 125" aria-label="125, kept"><span>125</span></td></tr><tr><th scope="row">6</th><td class="miss" data-value="37" title="6² + 1² = 37" aria-label="37, ruled out"><span>·</span></td><td class="pass" data-value="40" title="6² + 2² = 40" aria-label="40, kept"><span>40</span></td><td class="pass" data-value="45" title="6² + 3² = 45" aria-label="45, kept"><span>45</span></td><td class="miss" data-value="52" title="6² + 4² = 52" aria-label="52, ruled out"><span>·</span></td><td class="pass" data-value="61" title="6² + 5² = 61" aria-label="61, kept"><span>61</span></td><td class="miss" data-value="72" title="6² + 6² = 72" aria-label="72, ruled out"><span>·</span></td><td class="pass" data-value="85" title="6² + 7² = 85" aria-label="85, kept"><span>85</span></td><td class="pass" data-value="100" title="6² + 8² = 100" aria-label="100, kept"><span>100</span></td><td class="miss" data-value="117" title="6² + 9² = 117" aria-label="117, ruled out"><span>·</span></td><td class="pass" data-value="136" title="6² + 10² = 136" aria-label="136, kept"><span>136</span></td></tr><tr><th scope="row">7</th><td class="pass" data-value="50" title="7² + 1² = 50" aria-label="50, kept"><span>50</span></td><td class="miss" data-value="53" title="7² + 2² = 53" aria-label="53, ruled out"><span>·</span></td><td class="miss" data-value="58" title="7² + 3² = 58" aria-label="58, ruled out"><span>·</span></td><td class="pass" data-value="65" title="7² + 4² = 65" aria-label="65, kept"><span>65</span></td><td class="pass" data-value="74" title="7² + 5² = 74" aria-label="74, kept"><span>74</span></td><td class="pass" data-value="85" title="7² + 6² = 85" aria-label="85, kept"><span>85</span></td><td class="miss" data-value="98" title="7² + 7² = 98" aria-label="98, ruled out"><span>·</span></td><td class="miss" data-value="113" title="7² + 8² = 113" aria-label="113, ruled out"><span>·</span></td><td class="pass" data-value="130" title="7² + 9² = 130" aria-label="130, kept"><span>130</span></td><td class="pass" data-value="149" title="7² + 10² = 149" aria-label="149, kept"><span>149</span></td></tr><tr><th scope="row">8</th><td class="pass" data-value="65" title="8² + 1² = 65" aria-label="65, kept"><span>65</span></td><td class="miss" data-value="68" title="8² + 2² = 68" aria-label="68, ruled out"><span>·</span></td><td class="miss" data-value="73" title="8² + 3² = 73" aria-label="73, ruled out"><span>·</span></td><td class="pass" data-value="80" title="8² + 4² = 80" aria-label="80, kept"><span>80</span></td><td class="pass" data-value="89" title="8² + 5² = 89" aria-label="89, kept"><span>89</span></td><td class="pass" data-value="100" title="8² + 6² = 100" aria-label="100, kept"><span>100</span></td><td class="miss" data-value="113" title="8² + 7² = 113" aria-label="113, ruled out"><span>·</span></td><td class="miss" data-value="128" title="8² + 8² = 128" aria-label="128, ruled out"><span>·</span></td><td class="pass" data-value="145" title="8² + 9² = 145" aria-label="145, kept"><span>145</span></td><td class="pass" data-value="164" title="8² + 10² = 164" aria-label="164, kept"><span>164</span></td></tr><tr><th scope="row">9</th><td class="miss" data-value="82" title="9² + 1² = 82" aria-label="82, ruled out"><span>·</span></td><td class="pass" data-value="85" title="9² + 2² = 85" aria-label="85, kept"><span>85</span></td><td class="pass" data-value="90" title="9² + 3² = 90" aria-label="90, kept"><span>90</span></td><td class="miss" data-value="97" title="9² + 4² = 97" aria-label="97, ruled out"><span>·</span></td><td class="pass" data-value="106" title="9² + 5² = 106" aria-label="106, kept"><span>106</span></td><td class="miss" data-value="117" title="9² + 6² = 117" aria-label="117, ruled out"><span>·</span></td><td class="pass" data-value="130" title="9² + 7² = 130" aria-label="130, kept"><span>130</span></td><td class="pass" data-value="145" title="9² + 8² = 145" aria-label="145, kept"><span>145</span></td><td class="miss" data-value="162" title="9² + 9² = 162" aria-label="162, ruled out"><span>·</span></td><td class="pass" data-value="181" title="9² + 10² = 181" aria-label="181, kept"><span>181</span></td></tr><tr><th scope="row">10</th><td class="pass" data-value="101" title="10² + 1² = 101" aria-label="101, kept"><span>101</span></td><td class="pass" data-value="104" title="10² + 2² = 104" aria-label="104, kept"><span>104</span></td><td class="pass" data-value="109" title="10² + 3² = 109" aria-label="109, kept"><span>109</span></td><td class="pass" data-value="116" title="10² + 4² = 116" aria-label="116, kept"><span>116</span></td><td class="pass" data-value="125" title="10² + 5² = 125" aria-label="125, kept"><span>125</span></td><td class="pass" data-value="136" title="10² + 6² = 136" aria-label="136, kept"><span>136</span></td><td class="pass" data-value="149" title="10² + 7² = 149" aria-label="149, kept"><span>149</span></td><td class="pass" data-value="164" title="10² + 8² = 164" aria-label="164, kept"><span>164</span></td><td class="pass" data-value="181" title="10² + 9² = 181" aria-label="181, kept"><span>181</span></td><td class="pass" data-value="200" title="10² + 10² = 200" aria-label="200, kept"><span>200</span></td></tr></tbody>
+</table>
+<p id="grid-summary" role="status" aria-live="polite" aria-atomic="true"><strong>68 of 100 pairs left. </strong><span>The first 5 × 5 square repeats four times. Each blue number could still be a square.</span></p>
+<noscript><p class="caption">Dividing by 7 leaves 46 pairs. Combining the two tests leaves 30. Checking the sums exactly leaves 25 and 100, each twice.</p></noscript>
+</figure>
+<p>Try <i>Both</i>. Thirty pairs still look plausible. For example, 1² + 7² = 50. It leaves a remainder of 0 when divided by 5 and 1 when divided by 7. A square could do both. But 50 sits right between 7² and 8².</p>
+<p>That’s why I still check the survivors. Try <i>Exact</i>. Just four are left. And if you know the 3, 4, 5 triangle, you know all four. Start with (3, 4). Swap the numbers to get (4, 3). Double both pairs and you get (6, 8) and (8, 6).</p>
+<p>Two different things about this little picture turned out to be useful.</p>
+<p><i>The pattern repeats.</i> In the real computation, one of the things I need to check has the form <span class="keep"><i>Ax</i>² + <i>Bxy</i> + <i>Cy</i>²</span>. Its remainders still repeat in both directions. I was already using bits to check a whole row at once. But I was figuring out the pattern all over again for the next row.</p>
+<p>Instead, I can work out one small tile, prove what it rules out, and repeat it across the rectangle. Give each spot a 1 if it’s still possible and a 0 if it isn’t. If one test gives <code>1011</code> and another gives <code>0110</code>, the computer can combine them into <code>0010</code> in a single operation. Only one spot needs a closer look.</p>
+<p id="rays"><i>The triangles repeat too.</i> Doubling both inputs multiplies the whole expression by four. If it was a square, it’s still a square. And if the new value is a square, its square root is even, so I can divide back down. The same idea works for tripling, quadrupling and so on. I can check that part once for a direction. I still have to check the other conditions at every size where they could differ.</p>
+<p>On the first two timed sets, the independent checker went from 217 to 92 seconds on one and from 139 to 79 on the other. The tiles alone accounted for about 1,001 hours in my estimate. Adding the trick with the triangles brought that to about 1,989 hours, including the extra time spent checking the new method. In the estimate I count the two ideas together, since they speed up some of the same work.</p>
+
+<h2 id="parity">What can you learn from the last bit?</h2>
+<p>Go back to 1 and 12. Their sum is 13 and their difference is 11. I can get the original pair back by adding and subtracting, then dividing by two.</p>
+<p class="math"><span class="keep">(13 − 11) / 2 = 1</span> &nbsp; &nbsp; <span class="keep">(13 + 11) / 2 = 12</span></p>
+<p>What if I gave you 13 and 10? You’d get 1½ and 11½. You didn’t need to divide to see the problem. One of the numbers I gave you was odd and the other was even.</p>
+<p>Here’s where squares come into a problem about cubes. Call the sum <i>s</i> and the difference <i>d</i>. If the cubes add up to <i>N</i>, a little algebra gives</p>
+<p class="math">4<i>N</i> = <i>s</i>(<i>s</i>² + 3<i>d</i>²).</p>
+<p>So if you hand me <i>N</i> and a possible sum, I can work out what the <i>square</i> of the difference would have to be. It had better be a square of a whole number. And even then I have to be able to put the pair back together.</p>
+<p>This is the kind of question I can ask before doing the expensive arithmetic. In some parts of the search an odd-or-even argument rules out a whole branch. In others I need the full calculation. I timed both versions on the same 1,792 inputs. The independent check went from about 493 to 387 CPU-seconds.</p>
+<p>I was very excited about saving 21.5% until I realized that this particular check accounted for about eight hours out of every hundred. I’d saved about <i>1.7 hours out of a hundred</i>. This is also why I stopped adding up percentages.</p>
+
+<h2 id="twice">Who’s supposed to do the calculation?</h2>
+<p>Suppose I send you a sheet of 131 additions and ask you to check the answers. Before I send it, I do all 131 additions myself. Then you do all 131 again.</p>
+<p>Now suppose we’ve agreed in advance that the only sheets I’m allowed to send you say, “Every answer on this sheet is less than seven.” You’ll catch me if I’m wrong. So why am I working out all the answers before I send them to you?</p>
+<p>This is surprisingly close to what was happening. For a whole class of checks I knew what conclusion I wanted. The program writing the proof would do the arithmetic to make sure the claim was true. Later, a fresh copy of Lean would read the proof and do the arithmetic again.</p>
+<p>I let the writer propose the answer. Lean still has to establish it. If even one calculation comes out wrong, the proof fails. I deliberately tried sending it a false claim.</p>
+<p>It failed.</p>
+<p>I group cases that share one number into what I call a row. On one real row of 6,655 inputs, the time went from about 85 minutes to 45. The two proof files were identical, down to the last byte.</p>
+<p id="candidates">I tried this in several places. Start with a possible exception. Maybe it passed all the quick tests and I have to do the long calculation to rule it out. I can give Lean the inputs and the exact calculation to check. In one test with 1,785 entries, writing and checking them took 30 seconds instead of 55.</p>
+<p id="coverage">Then there’s a different question. How do I know I found <i>all</i> the possible exceptions? Imagine circling all the blue numbers in the grid. You could check every number I circled and still have no idea whether I missed one. Lean has to check the search itself too. I found the same duplicate calculation in that part, first in two ranges and then in the smaller ones.</p>
+<p id="side">Even the little facts I used along the way had their own checks. Suppose I crossed a number off because it was too large, or relied on a particular number being prime. I still need a reason for crossing it off, or a proof that it’s prime. I was also doing some of <i>that</i> arithmetic twice.</p>
+
+<h2 id="pieces">How do I know I got the right 131 answers?</h2>
+<p>There’s a fairly awful way to get a perfectly good proof. Ask Lean the wrong question.</p>
+<p>Say I meant to check the list 2, 5, 7, 11. The first file checks 2 and 5. The second checks 5 and 11. Both proofs could be right. I even have four answers. I’ve completely missed 7.</p>
+<p>So when I split a long row into smaller proofs, I also check that putting the pieces back together gives the original list, in order. I tried switching two entries across a boundary, dropping one, repeating one and changing the table. All four failed.</p>
+<p>Splitting let me use the faster writer on rows that had been too large to handle in one go. It also costs time. In one range I allowed 45 seconds for each of 32,032 extra pieces. That’s 400 hours I had to put <i>back</i> into the estimate.</p>
+<p id="lists">I also had two ways of telling Lean which entries to check. Imagine writing a seating chart, copying out the names of everybody in a nonempty seat, then proving that your copy matches the chart. I can just point to the occupied seats in order. Lean still checks that they’re the right ones.</p>
+<p id="pool">One more thing. If I have a hundred small groups that all need the same table, I can make the table once and use it a hundred times. I’d been starting a new program and preparing it again for each group.</p>
+
+<h2 id="arithmetic">Do I even need the answer?</h2>
+<p>Suppose I tell you two positive numbers have a sum of 13 and a difference of 15. You already know I’m wrong. The smaller number would have to be negative.</p>
+<p>Here’s one of the comparisons from the actual computation, before dividing both sides by the same positive number.</p>
+<p class="math">5,514,582,074 &gt; 3,960,096,474</p>
+<p>The difference is bigger than the sum. Dividing both sides by the same number can’t change which one is bigger. So why find the divisor first?</p>
+<p>There were lots of little things like this. When I needed both <i>a + b</i> and <i>a − b</i>, I could calculate the complicated parts of <i>a</i> and <i>b</i> once. I could carry the numbers I already knew into the next step. I could also prove a general rule once and give Lean a much shorter argument each time I used it.</p>
+<p>The first version brought along a lot of extra definitions whenever I used it. I made a smaller version that brought only what the argument needed. I also used C++ to write out the calculations directly. On 768 cases, writing the proof, checking it and reading back what it said took about 175 CPU-seconds before and 110 after. The new files were actually <i>bigger</i>. Reading them took longer. I charged for that too.</p>
+
+<h2 id="files">Why did I spend so much time reading?</h2>
+<p>A proof file is mostly the same small vocabulary over and over again. Imagine writing “add the number on line 215 to the number on line 216” a million times, changing the line numbers each time.</p>
+<p>I can give “add” a short code and store the two numbers. When it’s time to check the proof, I put the original text back. I tested that I got every byte back and timed the round trip. Saving space was nice. What mattered for this estimate was that packing the files up and unpacking them got faster.</p>
+<p id="reading">There are also two different things I want to know when I read a file. Did the writer include every input I asked for? And is the theorem at the end the one I meant to prove?</p>
+<p>For the first question I wrote a reader that knows exactly what an entry looks like. It compares the numbers, the tables and their order as it goes. For the second, I made an index. Imagine making an index for a book. For most lines I only need to record where they start. I’d been taking apart every sentence to do that. Now I record the locations as I go and read the lines I need in full.</p>
+<p>I checked every one of the 1,575,844 positions in one index against the slow version. They agreed. I also tried changing the endpoint of the interval and removing a theorem the proof was supposed to use. The reader caught both. Lean still checks the proof itself.</p>
+
+<h2 id="hours">Where the hours went</h2>
+<p>These are my estimates of what each change saves after the extra work it creates. You can click any line to go back to the idea. When two versions speed up the same calculation, I count the one I’m using once.</p>
+<table class="ledger" aria-labelledby="hours"><thead><tr><th scope="col">What changed</th><th scope="col">Hours saved</th></tr></thead>
+<tbody>
+<tr><th scope="row"><a href="#parity">Use odd and even to skip impossible branches</a></th><td>1,031</td></tr>
+<tr><th scope="row"><a href="#twice">Skip the first calculation on smaller rows</a></th><td>1,426</td></tr>
+<tr><th scope="row"><a href="#twice">Write the checks for individual candidates directly</a></th><td>4,373</td></tr>
+<tr><th scope="row"><a href="#coverage">Skip the first pass through two more ranges</a></th><td>4,162</td></tr>
+<tr><th scope="row"><a href="#pieces">Split larger rows and check how the pieces fit</a></th><td>2,536</td></tr>
+<tr><th scope="row"><a href="#files">Pack and restore the proof files faster</a></th><td>1,721</td></tr>
+<tr><th scope="row"><a href="#coverage">Apply the same single check to the smallest ranges</a></th><td>1,985</td></tr>
+<tr><th scope="row"><a href="#reading">Read the original inputs faster</a></th><td>687</td></tr>
+<tr><th scope="row"><a href="#lists">Use the occupied entries in the original table</a></th><td>587</td></tr>
+<tr><th scope="row"><a href="#pieces">Extend the faster writer to higher ranges</a></th><td>380</td></tr>
+<tr><th scope="row"><a href="#pool">Prepare a shared table once</a></th><td>79</td></tr>
+<tr><th scope="row"><a href="#side">Avoid rechecking reasons for discarding cases</a></th><td>536</td></tr>
+<tr><th scope="row"><a href="#side">Avoid rechecking the prime number evidence</a></th><td>55</td></tr>
+<tr><th scope="row"><a href="#arithmetic">Simplify the arithmetic and how it’s written</a></th><td>2,459</td></tr>
+<tr><th scope="row"><a href="#reading">Index the proof for the independent reader</a></th><td>313</td></tr>
+<tr><th scope="row"><a href="#tiles">Repeat a tile and reuse a direction</a></th><td>1,989</td></tr>
+</tbody>
+<tfoot>
+<tr class="total"><th scope="row">Total projected saving</th><td>24,319</td></tr>
+<tr class="total"><th scope="row">Projected hours left from 59,137</th><td>34,818</td></tr>
+</tfoot></table>
+<p class="caption">One CPU-hour is one core working for an hour. I rounded the lines separately and used the unrounded numbers for the totals.</p>
+<p>For a while I was using a figure of about 49,700 hours. Then I got better measurements for the smaller cases and included things like reading the finished proofs back and storing them. That’s how I got to 59,137 before applying the changes above.</p>
+<p>There are two big uncertainties. I’ve timed samples of the work, and I don’t yet know whether the rest will behave like the samples. I also haven’t put a price on every remaining case or the final step of putting the whole proof together. I wouldn’t use the number above as a finish date.</p>
+
+<h2 id="sharing">Could I share more of the work?</h2>
+<p>Here’s one thing I’ve left out of the table. If two proofs each begin by proving the same hundred facts, I’d love to prove those facts once and let both use them.</p>
+<p>I put 21 pieces together in a single file, including an argument that the pieces covered exactly the intended list. Lean accepted the combined proof. I’m timing the same work separately to see how much sharing actually buys me.</p>
+<p>I keep coming back to that list with the missing 7. It would be very easy to make this computation much faster by forgetting to check something. And the whole reason I started doing it in Lean was that I wanted to know I hadn’t.</p>
+<p><a href="/ta7">What I’ve proved so far, and what’s left</a></p>
+</article>
+</main>
+<footer><a href="https://calendly.com/sefika/30min" target="_blank" rel="noopener">Book a time</a><a href="mailto:sefika.n.ozturk@vanderbilt.edu">Email</a><a href="https://github.com/sefikaozturk" target="_blank" rel="noopener">GitHub</a><a href="https://linkedin.com/in/sefikaozturk" target="_blank" rel="noopener">LinkedIn</a><a href="https://x.com/sefika_ozturk_" target="_blank" rel="noopener">X</a><a href="https://www.admonymous.co/%C5%9Fefika" target="_blank" rel="noopener">Anonymous feedback</a><a href="/intersections">Intersections</a></footer>
+<script>
+(() => {
+  "use strict";
+  const table = document.getElementById("pairs"), status = document.getElementById("grid-summary");
+  const controls = document.querySelector(".choices");
+  const names = {
+    "5": "remainders after division by 5",
+    "7": "remainders after division by 7",
+    both: "both remainder tests",
+    exact: "exact squares"
+  };
+  const text = {
+    "5": "The first 5 × 5 square repeats four times. Each blue number could still be a square.",
+    "7": "Now the pattern repeats every seven rows and every seven columns. The allowed remainders are 0, 1, 2 and 4.",
+    both: "Every blue number passes both tests. Look at 50 in row 1, column 7. Could it be a square?",
+    exact: "The four pairs are (3, 4), (4, 3), (6, 8) and (8, 6). Swapping the order counts separately in this example."
+  };
+  function possible(m) {
+    const good = new Set();
+    for (let k=0; k<m; ++k) good.add(k*k % m);
+    return n => good.has(n % m);
+  }
+  const five = possible(5), seven = possible(7);
+  const tests = { "5":five, "7":seven, both:n=>five(n)&&seven(n), exact:n=>Number.isInteger(Math.sqrt(n)) };
+  const cells = Array.from(table.querySelectorAll("td"));
+  function choose(mode) {
+    let count=0;
+    for (const cell of cells) {
+      const sum = Number(cell.dataset.value), keep = tests[mode](sum);
+      if (keep) count++;
+      cell.className = keep ? "pass" : "miss";
+      cell.firstElementChild.textContent = keep ? String(sum) : "·";
+      cell.setAttribute("aria-label", sum + (keep ? ", kept" : ", ruled out"));
+    }
+    table.dataset.view = mode;
+    table.setAttribute("aria-label","Sum of the squares of the row and column numbers, showing "+names[mode]);
+    for (const button of controls.querySelectorAll("button")) button.setAttribute("aria-pressed", String(button.dataset.rule===mode));
+    status.querySelector("strong").textContent=count+" of 100 pairs left. ";
+    status.querySelector("span").textContent=text[mode];
+  }
+  for (const button of controls.querySelectorAll("button")) button.addEventListener("click",()=>choose(button.dataset.rule));
+  choose("5");
+  controls.hidden=false;
+})();
+</script>
+</body>
+</html>
