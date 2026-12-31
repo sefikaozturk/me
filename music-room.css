@@ -60,3 +60,26 @@
 .sleeve.ondeck .lp{opacity:.24}
 .sleeve.ondeck[data-i="0"] .lp,.sleeve.ondeck[data-i="10"] .lp,.sleeve.ondeck[data-i="20"] .lp{opacity:0}
 .sleeve:focus-visible .outline{stroke:#f8dfac;stroke-width:3}
+
+/* The optional player belongs under the selected record, above its external link. */
+#spotify-slot { margin: 14px 0 4px; }
+#spotify-slot[hidden], #spotify-slot [hidden] { display: none; }
+#spotify-slot iframe { display: block; border: 0; width: 100%; border-radius: 12px; }
+#spotify-slot .embed-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+#music #spotify-slot button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--blue);
+  border-radius: 24px;
+  color: var(--blue);
+  font-size: 14px;
+}
+#music #spotify-slot button:hover { background: #1f4e8c0d; }
+#music #spotify-slot button:disabled { opacity: .7; cursor: wait; }
+#spotify-slot small { color: var(--soft); font-size: 13px; line-height: 1.4; flex: 1 1 190px; }
+#spotify-slot [role=status]:not(:empty) { color: var(--soft); font-size: 14px; margin: 8px 0; }

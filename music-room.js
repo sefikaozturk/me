@@ -303,6 +303,12 @@ const covers=[
 const sleeves=all('.sleeve').sort((a,b)=>a.getAttribute('data-i')-b.getAttribute('data-i')), cover=$('#cover'), disc=$('#moving'), tip=$('#tip')
 const num=i=>String(i+1).padStart(2,'0')
 let current=0,placed=0,busy=false
+// Load the optional player separately. Link-out and shelf controls stay independent.
+let selectEmbed
+import('./spotify-player.js').then(async ({ install }) => {
+  selectEmbed = await install(music)
+  selectEmbed(num(current))
+}).catch(() => { /* Keep the direct Spotify link if setup is unavailable. */ })
 function describe(i){
  const [name,artist,id,note]=tracks[i]
  $('#name').textContent=name
@@ -310,6 +316,7 @@ function describe(i){
  $('#note').textContent=note||''
  $('#note').hidden=!note
  $('#pos').textContent=num(i)+' / '+tracks.length
+ selectEmbed?.(num(i))
  $('#listen').href='https://open.spotify.com/'+(i===16?'album/':'track/')+id
  $('#listen').textContent=i===16?'Open album in Spotify ↗':'Open in Spotify ↗'
  sleeves.forEach((el,j)=>{
