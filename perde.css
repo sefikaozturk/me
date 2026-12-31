@@ -1,0 +1,92 @@
+/* The pocket version of Perde on Vibes. */
+#perde { margin-top: 26px; padding-top: 14px; border-top: 1px solid var(--hair); scroll-margin-top: 14px; }
+.vibes #perde summary { margin-bottom: 0; }
+#perde .caption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin: 0; }
+#perde .caption a { font: 14px/20px var(--sans); }
+#perde button, #perde select {
+  font: 14px/1.25 var(--sans); color: var(--link); background: transparent;
+  border: 1px solid var(--hair); padding: 6px 12px; border-radius: 24px;
+  min-height: 38px; touch-action: manipulation; cursor: pointer;
+}
+#perde button:disabled { opacity: .38; cursor: default; }
+#perde .tuning-row { display: flex; flex-wrap: wrap; gap: 7px; }
+#perde .tuning-row button { border-color: #1f4e8c63; flex: auto; }
+#perde button[aria-pressed="true"], #perde .listen { background: var(--link); border-color: var(--link); color: #fffaef; }
+#perde .more { border: none; padding: 0 1px; min-height: 42px; }
+#perde .more::after { content: " ＋"; }
+#perde .more[aria-expanded="true"]::after { content: " −"; }
+#perde h4 { font: 17px/1.4 var(--serif); margin: 6px 0 9px; }
+#other-tunings .tuning-row { margin-bottom: 18px; }
+#other-tunings .tuning-row button { flex: none; font-size: 13px; }
+#perde .perde-panel { background: #f6ead7; border: 1px solid var(--hair); border-radius: 14px; padding: 0 14px; }
+#perde .perde-top, #perde .perde-controls, #perde .sound-options, #perde .register {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+}
+#perde .perde-top { min-height: 82px; padding: 12px 0; }
+#perde h3 { font: 23px/1.3 var(--serif); letter-spacing: -.02em; overflow-wrap: anywhere; }
+#perde .description, #perde-help, #perde .perde-status { display: block; font: 13px/1.5 var(--sans); color: var(--soft); }
+#perde .listen { flex: none; min-height: 42px; padding: 0 15px; font-weight: 500; }
+#perde .listen::before { content: "▶"; font-size: 11px; margin-right: 7px; }
+#perde .listen.playing::before { content: "■"; }
+#perde .cabinet {
+  background: repeating-linear-gradient(1deg,#7341260c 0 1px,transparent 1px 4px),linear-gradient(#e7b886,#bd815b 67%,#a76846);
+  box-shadow: inset 0 2px 1px #ffe0b3, inset 0 -4px 0 #885137, 0 3px 6px #69412a2e;
+  padding: 10px 10px 14px; border-radius: 10px; border: 1px solid #aa7451;
+}
+#perde .manual { overflow-x: auto; border-radius: 4px; background: #473733; scrollbar-width: thin; scrollbar-color: #e8c6a0 #614431; }
+#perde .keybed { min-width: 486px; }
+#perde .keybed svg { display: block; width: 100%; height: 80px; background: linear-gradient(160deg,#34566a,#253847); }
+#perde .keybed circle { fill: #ffc8a2; }
+#perde .keybed circle.on { fill: #fff5c3; filter: drop-shadow(0 0 4px #ffcf7b); }
+#perde .piano {
+  position: relative; height: 146px; border-top: 4px solid #994938;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+#perde .key {
+  display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  border-radius: 0 0 4px 4px; border: 0; padding: 0 0 12px; position: absolute; top: 0;
+  color: #685341; background: linear-gradient(#d1bda2,#fff7e6 17%,#fffaf0 90%,#f6ead5);
+  box-shadow: inset 0 -6px #cebda5, inset 1px 0 #ffffffbd;
+  font-size: 11px; height: 100%; touch-action: none; -webkit-tap-highlight-color: transparent;
+}
+#perde .key b { font: 600 12px/1.55 var(--sans); color: var(--link); }
+#perde .key.black {
+  height: 61%; background: linear-gradient(100deg,#534942,#312d2d 23%,#272526 77%,#48403b);
+  color: #f2debe; padding-bottom: 10px; z-index: 1; font-size: 10px;
+  box-shadow: inset 0 -6px #181719, 1px 4px 4px #47281052;
+}
+#perde .key.black b { color: #fff8ef; }
+#perde .key.middle::after { content:""; position: absolute; bottom: 6px; width: 12px; border-radius: 2px; height: 3px; background: #ba614c; }
+#perde .key.on { background: #f2b995; box-shadow: inset 0 -3px #bb7657; padding-bottom: 9px; }
+#perde .key.black.on { background: #914734; box-shadow: inset 0 -3px #592c2a; padding-bottom: 7px; }
+#perde .key:focus-visible { outline: 3px solid #d5764e; outline-offset: -3px; }
+#perde .perde-controls { margin: 10px 0 6px; flex-wrap: wrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+#perde .register { gap: 4px; }
+#perde .register button { padding: 0 5px; min-width: 38px; border: none; }
+#perde .frequency { color: #883b2b; overflow-wrap: anywhere; }
+#perde .sound-options { border-top: 1px solid var(--hair); justify-content: flex-start; padding: 11px 0; }
+#perde select { background: #fffbef80; color: var(--ink); padding: 4px 7px; }
+#perde input { min-width: 36px; max-width: 116px; width: 30%; accent-color: var(--link); }
+#perde .latch { margin-left: auto; flex: none; }
+#perde-help { margin: 10px 0 0; }
+#perde .perde-status { margin: 0; }
+@media (hover: hover) {
+  #perde button:enabled:hover { box-shadow: inset 0 0 0 2px #1f4e8c42; }
+  #perde .key:enabled:hover { filter: brightness(.94); }
+}
+@media (max-width: 560px) {
+  #perde { margin-top: 22px; padding-top: 10px; }
+  #perde .perde-panel { padding: 0 9px; }
+  #perde .cabinet { padding: 7px 6px 11px; }
+  #perde .perde-top { min-height: 92px; }
+  #perde h3 { font-size: 21px; }
+  #perde .listen { font-size: 13px; padding: 0 10px; }
+  #perde .perde-controls { gap: 0 3px; font-size: 12px; }
+  #perde .register { gap: 0; }
+  #perde .sound-options { gap: 5px; }
+  #perde .tuning-row button { padding: 6px 9px; }
+}
+@media (pointer: coarse) {
+  #perde-help span { display: none; }
+  #perde-help::after { content: " Swipe the graph to move along the keyboard."; }
+}
