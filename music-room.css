@@ -1,0 +1,65 @@
+/* Only the listening room on Vibes. */
+.music { --line: var(--hair); --blue: var(--link); }
+.vibes .music summary { margin-bottom: 0; }
+#music { font: 15px/1.45 var(--sans); }
+#music p { margin: 0; }
+#music #subtitle, #music #note { margin-top: 3px; }
+#music button { background: transparent; border: 0; color: inherit; padding: 0; font: inherit; cursor: pointer; touch-action: manipulation; }
+#music #mix { background: var(--blue); color: #fff8eb; padding: 0 16px; font-size: 14px; font-weight: 500; }
+#music #mix:hover { background: #153d70; }
+#music #tools button { font-size: 22px; }
+#music .sleeve:focus-visible { outline: none; }
+.music{margin-top:26px;border-top:1px solid var(--line);padding-top:14px}
+#music{position:relative}
+#stage{width:100%;height:auto;display:block;overflow:hidden;border-radius:12px;user-select:none;-webkit-user-select:none}
+.sleeve{cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;outline:none}
+.sleeve .jacket{transition:transform .27s ease}
+@media(hover:hover){.sleeve:hover .jacket{transform:translateY(-6px)}}
+.sleeve:focus-visible .outline{stroke:var(--blue);stroke-width:2}
+.sleeve.selected .jacket{transform:translateY(-6px)}
+#hardware,#front,#behind{pointer-events:none}
+#arm{transform-origin:262px 245px;transition:transform .42s ease-in-out}
+.lowered #arm{transform:rotate(30deg)}
+.lowered #light{fill:#fa9353}
+#label{animation:vinylSpin 2.8s linear paused infinite;transform-origin:0 0}
+.lowered #label{animation-play-state:running}
+@keyframes vinylSpin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#music *{transition:none!important;animation:none!important}}
+#mix{color:var(--blue);display:flex;gap:6px;align-items:center;font-size:14px;min-height:40px}
+#mix svg{width:17px;height:17px}
+#mix:hover{text-decoration:underline;text-underline-offset:3px}
+.sleeve:focus-visible .outline{stroke-width:4}
+.sleeve.selected .jacket{transform:translate(0,-7px)}
+.sleeve:focus-visible .jacket,.sleeve:hover .jacket{transform:translate(-3px,-15px)}
+#tip{pointer-events:none;position:absolute;transform:translate(-50%,-106%);max-width:85%;width:max-content;padding:7px 11px;background:#fff6e6;color:var(--ink);border-radius:8px;box-shadow:0 2px 9px #57371b30;text-align:center;font-size:13px;line-height:1.4}
+#current{margin:18px 0 15px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+#name{font:24px/1.15 var(--serif);letter-spacing:-.015em;overflow-wrap:anywhere}
+#subtitle,#note{font-size:14px;color:var(--soft);margin-top:3px;line-height:1.35}
+#tools{display:flex;align-items:center;font-size:14px;white-space:nowrap;color:var(--blue);flex:none}
+#tools button{font-size:22px;width:35px;height:44px}
+#listen{color:inherit;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+#listen:hover{text-decoration:underline;text-underline-offset:3px}
+#pos{font-variant-numeric:tabular-nums;font-size:13px}
+#music a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+@media(max-width:540px){
+ .music{margin-top:22px;padding-top:10px}
+ #name{font-size:22px}
+ #current{display:block;margin:13px 0 5px}#tools{justify-content:flex-end}#listen{margin-right:auto}
+ #tools button{width:44px}#subtitle,#note{font-size:13px}
+}
+.track{display:flex;align-items:center;gap:16px;min-width:0}
+.track>div{min-width:0}
+#mix{background:var(--blue);color:#fff8eb;border-radius:24px;min-height:44px;justify-content:center;padding:0 16px;font-size:14px;flex:none;gap:8px;font-weight:500}
+#mix:hover{background:#153d70;text-decoration:none}
+#mix:active{transform:scale(.96)}
+#tools button{width:44px}
+@media(max-width:600px){
+ #current{display:block;margin-bottom:4px}.track{justify-content:space-between;gap:10px}
+ #tools{justify-content:flex-end}#listen{margin-right:auto}
+}
+@media(max-width:380px){#mix{padding:0 12px;font-size:13px;gap:5px}}
+.caption{font:normal 16px/20px var(--serif);color:var(--soft);padding-bottom:14px}
+.sleeve .lp{transition:opacity .25s}
+.sleeve.ondeck .lp{opacity:.24}
+.sleeve.ondeck[data-i="0"] .lp,.sleeve.ondeck[data-i="10"] .lp,.sleeve.ondeck[data-i="20"] .lp{opacity:0}
+.sleeve:focus-visible .outline{stroke:#f8dfac;stroke-width:3}
