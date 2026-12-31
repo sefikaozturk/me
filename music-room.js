@@ -92,8 +92,7 @@ const tracks=[
   [
     "Olive Tree · 橄榄树",
     "Zhu Fengbo · 朱逢博",
-    "0skJCz429p54Ezt4zx5Nk0",
-    "Track 7 on the album"
+    "57FuCCj63hHibnOKyspUzU"
   ],
   [
     "Butterflies",
@@ -317,8 +316,8 @@ function describe(i){
  $('#note').hidden=!note
  $('#pos').textContent=num(i)+' / '+tracks.length
  selectEmbed?.(num(i))
- $('#listen').href='https://open.spotify.com/'+(i===16?'album/':'track/')+id
- $('#listen').textContent=i===16?'Open album in Spotify ↗':'Open in Spotify ↗'
+ $('#listen').href='https://open.spotify.com/track/'+id
+ $('#listen').textContent='Open in Spotify ↗'
  sleeves.forEach((el,j)=>{
   el.setAttribute('aria-pressed',j===i)
   el.setAttribute('tabindex',j===i?'0':'-1')
