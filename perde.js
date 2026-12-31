@@ -171,13 +171,59 @@
       key.setAttribute('aria-label',key.title + (letters[i] ? ', press ' + letters[i] : ''));
     });
     draw();
+    prepareKeys();
     readout.textContent = label(start + keys.findIndex(k => !k.disabled));
     $('.manual').scrollLeft = 0;
   }
   down.onclick = () => retune(current.name, start-12);
   up.onclick = () => retune(current.name, start+12);
 
-  // Synthesized locally. Start audio only in response to a player gesture.
+  // Recorded single keys from Alexander Holm's Salamander Grand Piano V2.
+  // Only load the register in view. Keep playing locally if a file is still in flight.
+  const samples = new Map(), loading = new Set();
+  let decoder;
+  function sampleKey(f) {
+    return Math.max(21, Math.min(108, 3 * Math.round((69 + 12*Math.log2(f/440))/3)));
+  }
+  async function loadKey(midi) {
+    if (samples.has(midi) || loading.has(midi)) return;
+    loading.add(midi);
+    try {
+      const file = ['C','Ds','Fs','A'][midi%12/3] + (Math.floor(midi/12)-1) + '.mp3';
+      const res = await fetch('/assets/perde/' + file);
+      if (!res.ok) return;
+      const data = await res.arrayBuffer();
+      if (!decoder) decoder = context || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(2,1,44100);
+      const buffer = await decoder.decodeAudioData(data);
+      // Match attack levels across the keyboard without flattening each note's decay.
+      const dataLeft = buffer.getChannelData(0);
+      const count = Math.min(dataLeft.length, Math.floor(buffer.sampleRate*.25));
+      let energy = 0;
+      for (let i=0; i<count; i++) energy += dataLeft[i]**2;
+      const gain = Math.min(3, .085 / Math.max(.001, Math.sqrt(energy/count)));
+      samples.set(midi,{buffer,gain});
+    } catch {
+      // A failed download can be retried the next time the key is played.
+    } finally {
+      loading.delete(midi);
+    }
+  }
+  let nearby = false;
+  function prepareKeys() {
+    if (!nearby || !root.open || instrument.selectedIndex !== 0) return;
+    keys.forEach((_,i) => frequencies(start+i).forEach(f => loadKey(sampleKey(f))));
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(([entry]) => {
+      nearby = entry.isIntersecting;
+      prepareKeys();
+    }, {rootMargin:'500px 0px'});
+    observer.observe(root);
+  } else {
+    nearby = true;
+  }
+
+  // Start audio only in response to a player gesture.
   function enableSound() {
     try {
       if (!context) {
@@ -192,37 +238,86 @@
     } catch { audioError(); return false; }
   }
   function audioError() {
-    $('.perde-status').textContent = 'Sound is unavailable. Try opening the full piano.';
+    $('.perde-status').textContent = 'Sound is unavailable. Check your browser’s audio settings.';
   }
   volume.oninput = () => {
     if (output) output.gain.setTargetAtTime(volume.value/100, context.currentTime, .015);
   };
+  // Keep the hammer attack clear, with a little room sound behind the piano.
+  let pianoOutput;
+  function createPianoOutput() {
+    const tone = context.createBiquadFilter();
+    tone.type = 'highshelf';
+    tone.frequency.value = 2400;
+    tone.gain.value = -3.5;
+    tone.connect(output);
+    const room = context.createConvolver(), wet = context.createGain();
+    const rate = context.sampleRate;
+    const impulse = context.createBuffer(2, Math.floor(rate * 1.6), rate);
+    for (let ch = 0; ch < 2; ch++) {
+      const channel = impulse.getChannelData(ch);
+      for (let i = Math.floor(rate*.018); i < channel.length; i++) {
+        channel[i] = (Math.random()*2-1) * Math.exp(-4.5*i/rate);
+      }
+    }
+    room.buffer = impulse;
+    wet.gain.value = .15;
+    tone.connect(room).connect(wet).connect(output);
+    return tone;
+  }
+
   function sound(pitches) {
-    const time = context.currentTime;
     const bus = context.createGain();
-    bus.connect(output);
     const sources = [];
     const kind = instrument.selectedIndex;
-    // A brief struck attack and progressively shorter upper partials.
-    const partials = kind === 0 ? [[1,1,1.35],[2.001,.46,.68],[3.003,.21,.36],[4.009,.12,.17],[6.025,.06,.06]]
-      : kind === 1 ? [[1,.72,0]] : [[1,.8,0],[2,.15,0],[3,.35,0],[5,.14,0],[7,.07,0]];
-    for (const f of pitches) for (const [ratio, strength, decay] of partials) {
-      if (f*ratio >= context.sampleRate/2) continue;
-      const source = context.createOscillator(), envelope = context.createGain();
-      source.frequency.value = f*ratio;
-      source.connect(envelope).connect(bus);
-      const level = strength * .13 / Math.sqrt(pitches.length);
-      envelope.gain.setValueAtTime(0,time);
-      envelope.gain.linearRampToValueAtTime(level,time + (kind ? .025 : .006));
-      if (decay) envelope.gain.setTargetAtTime(0,time+.009,decay);
-      source.start(time);
-      if (decay) source.stop(time+decay*7);
-      sources.push(source);
+    if (!kind && !pianoOutput) pianoOutput = createPianoOutput();
+    bus.connect(kind ? output : pianoOutput);
+    const time = context.currentTime;
+    const scale = 1 / Math.sqrt(pitches.length);
+    for (const f of pitches) {
+      if (!kind) {
+        const target = sampleKey(f);
+        if (!samples.has(target)) loadKey(target);
+        let midi = target;
+        if (!samples.has(midi)) {
+          // Borrow a neighboring note while its closer recording loads.
+          for (const candidate of samples.keys()) {
+            if (Math.abs(candidate-target) <= 6 &&
+                (!samples.has(midi) || Math.abs(candidate-target) < Math.abs(midi-target))) midi = candidate;
+          }
+        }
+        if (samples.has(midi)) {
+          const source = context.createBufferSource(), level = context.createGain();
+          const {buffer, gain} = samples.get(midi);
+          source.buffer = buffer;
+          source.playbackRate.value = f / chromatic(midi-60);
+          level.gain.value = gain * scale;
+          source.connect(level).connect(bus);
+          source.start(time);
+          sources.push(source);
+          continue;
+        }
+      }
+      // Soft keyboard fallback for an immediate first touch on slow connections.
+      const partials = kind === 0 ? [[1,.82,1.4],[1.001,.27,.9],[2.001,.32,.64],[3.003,.13,.29],[4.009,.06,.13]]
+        : kind === 1 ? [[1,.72,0]] : [[1,.8,0],[2,.15,0],[3,.35,0],[5,.14,0],[7,.07,0]];
+      for (const [ratio, strength, decay] of partials) {
+        if (f*ratio >= context.sampleRate/2) continue;
+        const source = context.createOscillator(), envelope = context.createGain();
+        source.frequency.value = f*ratio;
+        source.connect(envelope).connect(bus);
+        envelope.gain.setValueAtTime(0,time);
+        envelope.gain.linearRampToValueAtTime(strength*.13*scale,time+(kind ? .025 : .009));
+        if (decay) envelope.gain.setTargetAtTime(0,time+.012,decay);
+        source.start(time);
+        if (decay) source.stop(time+decay*7);
+        sources.push(source);
+      }
     }
     return () => {
-      const now = context.currentTime;
-      bus.gain.setTargetAtTime(0,now+.015,kind ? .025 : .068);
-      for (const source of sources) source.stop(now+.45);
+      const release = Math.max(context.currentTime, time + (kind ? .015 : .065));
+      bus.gain.setTargetAtTime(0, release, kind ? .025 : .115);
+      for (const source of sources) source.stop(release+(kind ? .25 : .85));
     };
   }
   function light(midi,on) {
@@ -277,7 +372,7 @@
     sustained = false;
     setLatch(false);
   }
-  instrument.onchange = silence;
+  instrument.onchange = () => { silence(); prepareKeys(); };
   listen.onclick = () => {
     const wasPlaying = timer !== undefined;
     silence();
@@ -298,7 +393,7 @@
         return;
       }
       press('scale',notes[i++]);
-      timer = setTimeout(advance, i === notes.length ? 520 : count > 13 ? 155 : 245);
+      timer = setTimeout(advance, i === notes.length ? 520 : count > 13 ? 155 : 310);
     };
     advance();
   };
@@ -348,6 +443,6 @@
   function reset() { pointers.clear(); silence(); }
   window.addEventListener('blur',reset);
   document.addEventListener('visibilitychange', () => { if (document.hidden) reset(); });
-  root.addEventListener('toggle', () => { if (!root.open) reset(); });
-  retune('19-tone equal');
+  root.addEventListener('toggle', () => { if (!root.open) reset(); else prepareKeys(); });
+  retune('Lydian');
 })();
