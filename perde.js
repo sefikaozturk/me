@@ -73,7 +73,14 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = name.replace(' equal', '');
-      b.onclick = () => retune(name);
+      b.onclick = () => {
+        retune(name);
+        if (!other.hidden) {
+          more.click();
+          if (parent === other) more.focus({preventScroll:true});
+          root.scrollIntoView({block:'nearest'});
+        }
+      };
       buttons.set(name, b);
       group.append(b);
     }

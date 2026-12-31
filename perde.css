@@ -84,7 +84,9 @@
   #perde .perde-controls { gap: 0 3px; font-size: 12px; }
   #perde .register { gap: 0; }
   #perde .sound-options { gap: 5px; }
-  #perde .tuning-row button { padding: 6px 9px; }
+  #perde .tuning-row button { padding: 6px 7px; min-height: 42px; font-size: 13px; }
+  #perde > .tuning-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); }
+  #perde .register button { min-height: 42px; }
 }
 @media (pointer: coarse) {
   #perde-help span { display: none; }
