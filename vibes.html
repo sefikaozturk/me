@@ -19,8 +19,6 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <script defer src="roll.js"></script>
 <link rel="stylesheet" href="music-room.css">
 <script defer src="music-room.js"></script>
-<link rel="stylesheet" href="perde.css">
-<script defer src="perde.js"></script>
 </head>
 <body>
 <nav><a class="home" href="index.html">Sefika Ozturk</a><a href="projects.html">Projects</a><a href="writing.html">Writing</a><a href="vibes.html" aria-current="page">Vibes</a></nav>
@@ -144,43 +142,6 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <button id="prev" aria-label="Previous record">‹</button><span id="pos">01 / 30</span><button id="next" aria-label="Next record">›</button></div>
 </div>
 </div>
-</details>
-<details class="roll" id="perde" open>
-<summary>Perde</summary>
-<p class="caption">A piano you can retune.</p>
-<div class="tuning-row" role="group" aria-label="Favorite tunings"></div>
-<button class="more" type="button" aria-expanded="false" aria-controls="other-tunings">More tunings</button>
-<div id="other-tunings" hidden></div>
-<div class="perde-panel">
-  <div class="perde-top">
-    <div aria-live="polite" aria-atomic="true"><h3></h3><span class="description"></span></div>
-    <button type="button" class="listen">Hear scale</button>
-  </div>
-  <div class="cabinet">
-    <div class="manual">
-      <div class="keybed">
-        <svg viewBox="0 0 600 88" preserveAspectRatio="none" aria-hidden="true"></svg>
-        <div class="piano" role="group" aria-label="Piano keys" aria-describedby="perde-help"></div>
-      </div>
-    </div>
-  </div>
-  <div class="perde-controls">
-    <div class="register" role="group" aria-label="Keyboard range">
-      <button type="button" aria-label="Shift down twelve keys">−12</button>
-      <span aria-live="polite"></span>
-      <button type="button" aria-label="Shift up twelve keys">+12</button>
-    </div>
-    <span class="frequency"></span>
-  </div>
-  <div class="sound-options">
-    <select aria-label="Instrument"><option>Piano</option><option>Soft sine</option><option>Reed</option></select>
-    <input type="range" min="0" max="100" value="60" aria-label="Volume">
-    <button class="latch" type="button" aria-pressed="false">Latch off</button>
-  </div>
-</div>
-<p id="perde-help">Tap or slide across the keys.<span> Use the letter keys to play, Space to sustain and Esc to stop.</span></p>
-<small class="piano-credit"><a href="https://github.com/Tonejs/audio/tree/master/salamander">Salamander Grand Piano</a> by Alexander Holm · Repitched · <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a></small>
-<p role="status" class="perde-status"></p>
 </details>
 <p><img class="wide" src="assets/meme.jpg" alt="Humanity writing 'language' at the shore of the inherently indescribable nature of the universe"></p>
 </main>
