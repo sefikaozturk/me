@@ -18,8 +18,8 @@ const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": 
 const IMAGE_EXT = { "image/jpeg": ".jpg", "image/png": ".png", "image/gif": ".gif", "image/webp": ".webp" };
 
 // Pages that build themselves with JavaScript (like intersections.html) can't be edited as text; saving would freeze their output.
-// The Vercel Analytics snippet (between <!-- analytics --> markers) doesn't count.
-const editable = (html) => /<main[\s>]/.test(html) && !/<script[\s>]/i.test(html.replace(/<!-- analytics -->[\s\S]*?<!-- \/analytics -->/g, ""));
+// Analytics and the picture roll controls leave the original content editable.
+const editable = (html) => /<main[\s>]/.test(html) && !/<script[\s>]/i.test(html.replace('<script defer src="roll.js"></script>', "").replace(/<!-- analytics -->[\s\S]*?<!-- \/analytics -->/g, ""));
 
 function resolve(urlPath) {
   let p = decodeURIComponent(urlPath.split("?")[0]);
@@ -62,6 +62,7 @@ main.ed-drop{box-shadow:0 0 0 2px #1a3fbf}
   async function save() {
     const clone = main.cloneNode(true);
     clone.removeAttribute("contenteditable");
+    clone.querySelector(".roll-controls")?.remove();
     clone.classList.remove("ed-drop");
     // Only re-close dropdowns that were closed before editing; ones saved open stay open.
     clone.querySelectorAll("details[data-ed-closed]").forEach((d) => { d.removeAttribute("open"); d.removeAttribute("data-ed-closed"); });
