@@ -8,9 +8,9 @@ $('#stage').setAttribute('aria-label','Record shelf overlooking the Golden Gate 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)')
 const tracks=[
   [
-    "symptom of life",
-    "WILLOW",
-    "70nmpLYSyZ58QTUzUiB1VA"
+    "KILLING GOD WITH COMPUTERS",
+    "Grimes",
+    "45wasIhGDIplDfMXXAaiEJ"
   ],
   [
     "All Caps",
@@ -18,9 +18,9 @@ const tracks=[
     "21O0XXPEWPtePt5RMY93Ob"
   ],
   [
-    "KILLING GOD WITH COMPUTERS",
-    "Grimes",
-    "45wasIhGDIplDfMXXAaiEJ"
+    "symptom of life",
+    "WILLOW",
+    "70nmpLYSyZ58QTUzUiB1VA"
   ],
   [
     "Don’t You Worry ’Bout a Thing",
@@ -161,7 +161,7 @@ const tracks=[
     "PinkPantheress feat. WILLOW",
     "4icnlpI5IbZcRO9mpixVVW"
   ]
-],coords=[[157.5, 244.885, "#b7c8ab"], [271.0, 214.24, "#4a5365"], [304.875, 205.094, "#e3ae9d"], [338.75, 195.947, "#f3d28d"], [372.625, 186.801, "#e7afbc"], [406.5, 177.655, "#5b4849"], [440.375, 168.509, "#acbbcd"], [474.25, 159.363, "#e4c9a6"], [508.125, 150.216, "#50736a"], [542.0, 141.07, "#b2cddd"], [157.5, 385.885, "#da896e"], [271.0, 355.24, "#e7d5ab"], [304.875, 346.094, "#edc586"], [338.75, 336.947, "#785452"], [372.625, 327.801, "#b4c7a6"], [406.5, 318.655, "#f0bfac"], [440.375, 309.509, "#879464"], [474.25, 300.363, "#c5beda"], [508.125, 291.216, "#b8ced1"], [542.0, 282.07, "#bc7562"], [157.5, 526.885, "#604943"], [271.0, 496.24, "#edc882"], [304.875, 487.094, "#678391"], [338.75, 477.947, "#e4aca1"], [372.625, 468.801, "#9c4937"], [406.5, 459.655, "#b5b4ca"], [440.375, 450.509, "#ecdab9"], [474.25, 441.363, "#b7c6a8"], [508.125, 432.216, "#445d76"], [542.0, 423.07, "#f1bec9"]]
+],coords=[[157.5, 244.885, "#e3ae9d"], [271.0, 214.24, "#4a5365"], [304.875, 205.094, "#b7c8ab"], [338.75, 195.947, "#f3d28d"], [372.625, 186.801, "#e7afbc"], [406.5, 177.655, "#5b4849"], [440.375, 168.509, "#acbbcd"], [474.25, 159.363, "#e4c9a6"], [508.125, 150.216, "#50736a"], [542.0, 141.07, "#b2cddd"], [157.5, 385.885, "#da896e"], [271.0, 355.24, "#e7d5ab"], [304.875, 346.094, "#edc586"], [338.75, 336.947, "#785452"], [372.625, 327.801, "#b4c7a6"], [406.5, 318.655, "#f0bfac"], [440.375, 309.509, "#879464"], [474.25, 300.363, "#c5beda"], [508.125, 291.216, "#b8ced1"], [542.0, 282.07, "#bc7562"], [157.5, 526.885, "#604943"], [271.0, 496.24, "#edc882"], [304.875, 487.094, "#678391"], [338.75, 477.947, "#e4aca1"], [372.625, 468.801, "#9c4937"], [406.5, 459.655, "#b5b4ca"], [440.375, 450.509, "#ecdab9"], [474.25, 441.363, "#b7c6a8"], [508.125, 432.216, "#445d76"], [542.0, 423.07, "#f1bec9"]]
 // Reuse the illustrated sleeve designs and give each record its own lettering.
 const artwork=[
  "<svg viewBox=\"0 0 200 200\" width=\"120\" height=\"120\" overflow=\"hidden\">\n<rect x=\"0\" y=\"0\" width=\"200\" height=\"200\" fill=\"#b9c9ac\"/><circle cx=\"98\" cy=\"117\" r=\"67\" fill=\"#ffedc5\"/><path d=\"M139.0 117.0L159.5 125.1L137.6 127.6L155.3 140.7L133.5 137.5L147.2 154.7L127.0 146.0L135.7 166.2L118.5 152.5L121.7 174.3L108.6 156.6L106.1 178.5L98.0 158.0L89.9 178.5L87.4 156.6L74.3 174.3L77.5 152.5L60.3 166.2L69.0 146.0L48.8 154.7L62.5 137.5L40.7 140.7L58.4 127.6L36.5 125.1L57.0 117.0L36.5 108.9L58.4 106.4L40.7 93.3L62.5 96.5L48.8 79.3L69.0 88.0L60.3 67.8L77.5 81.5L74.3 59.7L87.4 77.4L89.9 55.5L98.0 76.0L106.1 55.5L108.6 77.4L121.7 59.7L118.5 81.5L135.7 67.8L127.0 88.0L147.2 79.3L133.5 96.5L155.3 93.3L137.6 106.4L159.5 108.9Z\" fill=\"#e2b56f\" stroke=\"none\" stroke-width=\"1\"/><circle cx=\"98\" cy=\"117\" r=\"42\" fill=\"#f6d6ab\"/><g transform=\"translate(98 117) rotate(0.0)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(32.72727272727273)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(65.45454545454545)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(98.18181818181819)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(130.9090909090909)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(163.63636363636363)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(196.36363636363637)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(229.0909090909091)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(261.8181818181818)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(294.54545454545456)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><g transform=\"translate(98 117) rotate(327.27272727272725)\"><ellipse rx=\"7.5\" ry=\"21\" cy=\"-23\" fill=\"#fff5de\"/></g><circle cx=\"98\" cy=\"117\" r=\"14\" fill=\"#845a47\"/>__title__<rect x=\"0\" y=\"0\" width=\"200\" height=\"200\" fill=\"url(#edgeFold)\" rx=\"0\"/></svg>",
@@ -179,16 +179,16 @@ const artwork=[
 ]
 const covers=[
  [
-  0,
-  "<text x=\"100\" y=\"33\" fill=\"#314a45\" font-family=\"Georgia,Times New Roman,serif\" font-size=\"23\" font-style=\"normal\" text-anchor=\"middle\" letter-spacing=\"1\">WILLOW</text>"
+  2,
+  "<text x=\"100\" y=\"33\" fill=\"#fff3ce\" font-family=\"Georgia,Times New Roman,serif\" font-size=\"23\" font-style=\"normal\" text-anchor=\"middle\" letter-spacing=\"1\">GRIMES</text>"
  ],
  [
   1,
   "<text x=\"100\" y=\"33\" fill=\"#6a3830\" font-family=\"Georgia,Times New Roman,serif\" font-size=\"23\" font-style=\"normal\" text-anchor=\"middle\" letter-spacing=\"1\">ALL CAPS</text>"
  ],
  [
-  2,
-  "<text x=\"100\" y=\"33\" fill=\"#fff3ce\" font-family=\"Georgia,Times New Roman,serif\" font-size=\"23\" font-style=\"normal\" text-anchor=\"middle\" letter-spacing=\"1\">GRIMES</text>"
+  0,
+  "<text x=\"100\" y=\"33\" fill=\"#314a45\" font-family=\"Georgia,Times New Roman,serif\" font-size=\"23\" font-style=\"normal\" text-anchor=\"middle\" letter-spacing=\"1\">WILLOW</text>"
  ],
  [
   3,
