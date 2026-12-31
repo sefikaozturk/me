@@ -53,43 +53,38 @@ export async function install(room) {
   panel.id = 'spotify-slot'
   panel.hidden = true
   panel.innerHTML = `
-    <div class="embed-controls">
-      <button type="button">Load Spotify player</button>
-      <small>Loading the player connects to Spotify, which may use cookies.
-        <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Spotify privacy policy ↗</a>
-      </small>
-    </div>
+    <div class="embed-mount"></div>
     <div role="status"></div>
-    <div class="embed-mount"></div>`
+    <button type="button" hidden>Try again</button>
+    <small>Spotify may use cookies. <a href="https://www.spotify.com/legal/privacy-policy/" target="_blank" rel="noopener noreferrer">Privacy policy ↗</a></small>`
   room.querySelector('#tools').before(panel)
-  const controls = panel.querySelector('.embed-controls')
-  const button = controls.querySelector('button')
+  const retry = panel.querySelector('button')
+  const section = room.closest('details')
   const status = panel.querySelector('[role=status]')
   const mount = panel.querySelector('.embed-mount')
-  let active, controller, timer, version = 0, optedIn = false
+  let active, controller, timer, version = 0, ready = false
 
   function reset() {
     version++
     clearTimeout(timer)
+    ready = false
     try { controller?.destroy() } catch { /* already detached */ }
     controller = null
     mount.replaceChildren()
     status.textContent = ''
-    controls.hidden = false
-    button.disabled = false
-    button.textContent = 'Load Spotify player'
+    retry.hidden = true
   }
 
   async function load() {
+    if (!active || section?.open === false) return
     const request = ++version
-    button.disabled = true
+    retry.hidden = true
     status.textContent = 'Loading Spotify…'
     function fallback() {
       if (request !== version) return
       reset()
-      optedIn = false
       status.textContent = 'The player couldn’t load. You can use the Spotify link below.'
-      button.textContent = 'Try again'
+      retry.hidden = false
     }
     try {
       const api = await getAPI()
@@ -104,25 +99,23 @@ export async function install(room) {
           if (request !== version) return
           clearTimeout(timer)
           status.textContent = ''
-          controls.hidden = true
-          optedIn = true
+          ready = true
         })
       })
     } catch { fallback() }
   }
 
-  button.onclick = load
-  const section = room.closest('details')
+  retry.onclick = load
   section?.addEventListener('toggle', () => {
-    if (!section.open) { optedIn = false; reset() }
+    reset()
+    if (section.open) load()
   })
   return number => {
     const next = source(slots[number])
     if (active === next) return
-    const pending = button.disabled && !controls.hidden
     active = next
     panel.hidden = !active
-    if (active && optedIn && controller && typeof controller.loadEntity === 'function') {
+    if (active && ready && typeof controller?.loadEntity === 'function') {
       try {
         const result = controller.loadEntity(active)
         const id = ++version
@@ -135,6 +128,6 @@ export async function install(room) {
       } catch { /* Recreate if switching isn't supported. */ }
     }
     reset()
-    if (active && (optedIn || pending) && section?.open !== false) load()
+    load()
   }
 }

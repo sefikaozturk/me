@@ -65,12 +65,6 @@
 #spotify-slot { margin: 14px 0 4px; }
 #spotify-slot[hidden], #spotify-slot [hidden] { display: none; }
 #spotify-slot iframe { display: block; border: 0; width: 100%; border-radius: 12px; }
-#spotify-slot .embed-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-}
 #music #spotify-slot button {
   min-height: 44px;
   padding: 0 16px;
@@ -80,6 +74,7 @@
   font-size: 14px;
 }
 #music #spotify-slot button:hover { background: #1f4e8c0d; }
-#music #spotify-slot button:disabled { opacity: .7; cursor: wait; }
-#spotify-slot small { color: var(--soft); font-size: 13px; line-height: 1.4; flex: 1 1 190px; }
+#spotify-slot small { display: block; color: var(--soft); font-size: 12px; line-height: 1.4; margin-top: 6px; }
 #spotify-slot [role=status]:not(:empty) { color: var(--soft); font-size: 14px; margin: 8px 0; }
+#spotify-slot .embed-mount:empty + [role=status]:not(:empty) { display: flex; align-items: center; min-height: 80px; margin: 0; }
+#spotify-slot .embed-mount:not(:empty) + [role=status] { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
