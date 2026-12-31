@@ -83,7 +83,7 @@ export async function install(room) {
     function fallback() {
       if (request !== version) return
       reset()
-      status.textContent = 'The player couldn’t load. You can use the Spotify link below.'
+      status.textContent = 'The Spotify player couldn’t load.'
       retry.hidden = false
     }
     try {

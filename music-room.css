@@ -35,11 +35,9 @@
 #current{margin:18px 0 4px}
 #name{font:24px/1.15 var(--serif);letter-spacing:-.015em;overflow-wrap:anywhere}
 #subtitle,#note{font-size:14px;color:var(--soft);margin-top:3px;line-height:1.35}
-#tools{display:flex;align-items:center;font-size:14px;color:var(--blue);margin-top:5px}
+#tools{display:flex;justify-content:flex-end;align-items:center;font-size:14px;color:var(--blue);margin-top:5px}
 #tools button,#pos{flex:none}
 #tools button{font-size:22px;width:44px;height:44px}
-#listen{margin-right:auto;color:inherit;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
-#listen:hover{color:var(--ink)}
 #pos{font-variant-numeric:tabular-nums;font-size:13px}
 #music a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
 @media(max-width:540px){
