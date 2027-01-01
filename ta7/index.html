@@ -26,11 +26,18 @@ window.va("beforeSend", function (e) { try { return localStorage.getItem("va-dis
 <main>
 <article>
 <h1 id="overview">Ta(7) in Lean</h1>
-<p class="byline">Work in progress · <a href="#december-18">December 18 writeup</a> · <a href="#files">Files</a></p>
+<p class="byline">Work in progress · <a href="#december-28">December 28</a> · <a href="#december-18">December 18 writeup</a> · <a href="#files">Files</a></p>
 <p id="draft-note"><i>Astra and my other AI assistants wrote this draft. I’m leaving it here for now, until I write my own version.</i></p>
 <p id="cpu-hours"><a href="/ta7/cpu-hours">Why was I doing the math twice?</a> How I’m making the computation faster, with a little experiment you can try.</p>
-<section id="december-28" aria-labelledby="latest">
-<h2 id="latest">December 28, 2026</h2>
+<section id="january-1" aria-labelledby="latest">
+<h2 id="latest">January 1, 2027</h2>
+<p>How many ways can you write Boyer’s number as a sum of two positive cubes? <a href="#verify">Exactly seven.</a> How far along am I in proving it’s the smallest number with at least seven ways? I have a much harder time giving you a number for that one.</p>
+<p>I split one part of the search into 36 intervals. When the run stopped, I had results for 12. I went back and ran the missing 24. I now have results for all 351,221 candidate pairs in those 36 intervals. Some pairs take much longer to check than others, so counting pairs tells me very little about how much time I have left.</p>
+<p>I also tried a shortcut that cut the time for one check roughly in half. Then I put it back into the proof and timed how long it took Lean to check the result. The original was faster. I’m sticking with it for now.</p>
+<p>For the parts of the computation I’ve been able to estimate, I’m down to <strong>about 30,000 CPU-hours</strong>. I’m still working through the remaining intervals. I also have to prove that they cover every possible smaller example and put the pieces together in Lean.</p>
+</section>
+<section id="december-28" aria-labelledby="december-28-title">
+<h2 id="december-28-title">December 28, 2026</h2>
 <p id="result">On December 18, I'd checked in Lean that Christian Boyer's number can be written as a sum of two positive cubes in <i>at least</i> seven ways. I've now proved in Lean that there are <strong>exactly seven</strong>.</p>
 <p id="verify" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px">
 <a href="/ta7/ExactCount.lean" download="ExactCount.lean">Download ExactCount.lean</a>
